@@ -27,11 +27,11 @@ Loading screens and videos use their numeric IDs so titles stay accurate after r
 
 Press **Alt + 6**, choose **Background → Add background**, then drag your artwork into place. **Ctrl + scroll** resizes the artwork. You can also start with **Sunset**, **Alpine** or **Aurora**, generated locally. Try **Accelerate** to check the moving needle and readability. Save your editable design locally, then stage the scenes you want. Review the file list in **Pending** before applying. The game draws speed, gear and mileage text. [Dashboard guide](USER_GUIDE_EN.md#dashboard-designer) · [Resource mapping](research/dashboard/FORMAT.md)
 
-### Image quality and dashboard colours
+### Automatic loading-screen quality and dashboard readouts
 
-Select **Standard**, **1440p** or **4K** when importing or shuffling loading screens. Standard uses improved block compression at the original size. The two higher settings use uncompressed BGRA8 and require about 14 or 32 MiB per image, plus history and backups. For a 1440p display try 1440p first. Decals have smoother transparent edges at their existing sizes.
+**Auto** considers visible detail after cropping and the game resolution. It chooses Standard (2 MiB), 1440p (14.06 MiB) or 4K (31.64 MiB) for each loading screen. Review space, keep target formats or override one image or a whole batch without shuffling the assignments.
 
-Picking a needle colour in a supported scene switches off the normal team tint for that part. Speed and mileage support normal colours and opacity. Set the top speed warning and gear colours independently using the team default or six game colours. Adjust the font, size and position of each readout on verified PC build 10351285. The game decides when to trigger the warning. New dashboard artwork stays in the workspace at source quality.
+Choose separate speed, gear and mileage fonts. Preview the five built-in styles using glyphs from your local game. Combine both English fonts with one other family per dashboard. Gear accepts any six-digit RGB colour. The top speed warning uses a separate game palette. For a different colour, compare the nearest match and confirm it before use. The game keeps its own warning threshold. Local style editing requires a supported PC layout (build 10351285).
 
 ### Getting started
 
@@ -47,9 +47,9 @@ HPR Studio 用于管理《极品飞车 14 热力追踪 重制版》PC 版的车�
 
 首次使用请核对游戏目录。生成待用版本后，点「检查并应用」，选择「启用按需备份并检查」。工作室会先保护找到的存档和配置，再在首次写入各个素材前保存并校验当时的内容。也可在首次启用前选择「完整备份」。核对共享范围后再确认应用。请勿分享运行后的工作目录。
 
-**加载图画质**　单张、批量和随机导入可选「标准」、1440p 或 4K。标准档改进了压缩和缩放，纹理仍为 2 MiB。高清档使用 BGRA8，每张约 14 或 32 MiB，另需为备份和历史留空间。1440p 屏幕优先试 1440p。车贴在原尺寸下改善透明边缘。
+**自动推荐画质**　按裁剪后可见细节和游戏分辨率，逐张推荐标准（2 MiB）、1440p（14.06 MiB）或 4K（31.64 MiB）。可预览空间占用、沿用各自规格，也能统一指定或逐张调整。改画质会保留随机配对。
 
-**仪表盘配色**　在已验证的 PC 版本 10351285 对应场景，指针选色自动关闭常态叠色。可调车速及里程的常态颜色和不透明度，极速提示和挡位可各自跟随阵营或选六种游戏色。三项读数均可选字形、调字号和位置。变色时机由游戏决定。新导入仪表图片单独保存原图。升级时请关闭旧版程序，保留整个 `workspace` 和 `backup`。
+**仪表盘读数**　车速、挡位和里程可各自切换游戏内置字形，或跟随游戏语言。预览从本机游戏读取五种字形。两款英文字体可与一种非英文字体混用。挡位支持六位 HEX，极速提示可独立选游戏色板。输入其他值时会显示近似色，确认后才采用。触发与恢复由游戏控制。样式编辑限已验证的 PC 版本 10351285 对应布局。升级时请关闭旧版，保留整个 `workspace` 和 `backup`。
 
 普通玩家请用页面顶部的[下载按钮](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.3.0/HPR-Studio-v1.3.0-Windows-x64.zip)。GitHub 的 **Code → Download ZIP** 只提供源码。自行构建请阅读[构建与分发](docs/BUILD.md)。视频转换依赖单独获取的 RAD Video Tools。首次导入视频时可按提示获取、选择已有工具或跳过。
 

@@ -175,3 +175,74 @@ test('top-speed palette only affects active warnings, including legacy team defa
  const data=serialize(layers,{})
  assert.deepEqual(withStyles(data.layers,data.styles).speed.hud,style)
 })
+
+test('local HUD typefaces follow locale until explicitly forced, including legacy drafts',async()=>{
+ const {faceFor,pointSize,gearText,odometerText,glyphRun,paintReadout}=await import('../src/dashboardFonts.ts')
+ assert.deepEqual([odometerText('ru'),odometerText('ru',true)],['985,2','456,7'])
+ assert.deepEqual([odometerText('pl'),odometerText('pl',true)],['985,2','456,7'])
+ assert.deepEqual([odometerText('en'),odometerText('zh',true)],['11,985.2','123,456.7'])
+ const {resolvedStyles,withStyles}=await import('../src/dashboard.ts')
+ for(const key of ['speed','gear','odo']){
+   assert.equal(faceFor(key,'stock','en'),key==='gear'?'gear':'speed')
+   assert.equal(faceFor(key,'alternate','de'),key==='gear'?'speed':'gear')
+   for(const locale of ['zh','ja','ru','pl','cs','hu']){
+     const expected=['zh','ja'].includes(locale)?locale:'east'
+     assert.equal(faceFor(key,'stock',locale),expected)
+     assert.equal(faceFor(key,'alternate',locale),expected)
+     for(const choice of ['speed','gear','zh','ja','east']){
+       assert.equal(faceFor(key,choice,locale),choice)
+     }
+   }
+ }
+ for(const [locale,s,g,o] of [['en',32,16,12],['ja',36,18,12],['pl',36,18,14]]){
+   assert.deepEqual(['speed','gear','odo'].map(part=>pointSize(part,locale)),[s,g,o])
+ }
+ const layers=freshLayers(['speed','gear','odo'])
+ layers.speed.hud={font:'zh',x:2,size:91,color:'#32E9D1'}
+ layers.gear.hud={font:'ja',palette:'#FFFFFF'}
+ layers.odo.hud={font:'east'}
+ const data=serialize(layers,{})
+ const resumed=withStyles(data.layers,data.styles)
+ const after=resolvedStyles({speed:{},gear:{},odo:{}},{},resumed)
+ assert.deepEqual(after,{speed:layers.speed.hud,gear:layers.gear.hud,odo:layers.odo.hud})
+ assert.deepEqual([gearText(0,4),gearText(15,-1),gearText(25,0),gearText(160,7)],['N','R','N','7'])
+ const face={strip:{},em:128,glyphs:{'1':[3,5,12,2,-1,9],',':[12,2,6,1,10,4]}}
+ assert.equal(glyphRun(face,'1,1').width,22)
+ assert.equal(glyphRun(face,'N'),undefined)
+ const ops=[],ctx={save(){},restore(){},scale(...args){ops.push(args)},drawImage(...args){ops.push(args)}}
+ assert.equal(paintReadout(ctx,{faces:{},locale:''},'odo','stock','1,1','#FFFFFF',1),false)
+ assert.equal(paintReadout(ctx,{faces:{zh:face},locale:'en'},'odo','zh','1,1','#FFFFFF',1),true)
+ assert.deepEqual(ops,[[12/128,12/128],[face.strip,3,0,5,12,-52.5,-1,5,12],
+                        [face.strip,12,0,2,6,-44.5,10,2,6],[face.strip,3,0,5,12,4,-1,5,12]])
+ // Synthetic 0.5-em digits. In HUD coordinates the slot pitch is 23 and
+ // the natural advance is 16. The same layout also handles a single digit.
+ const compact={faces:{zh:{strip:{},em:32,glyphs:{'1':[0,14,17,0,1,16]}}},locale:'en'}
+ for(const [text,expected] of [['1',[-8]],['11',[-19.5,0]],['111',[-31,-11.5,11.5]]]){
+   ops.length=0
+   assert.equal(paintReadout(ctx,compact,'speed','zh',text,'#FFFFFF',1),true)
+   assert.deepEqual(ops.slice(1).map(op=>op[5]),expected)
+ }
+})
+
+const {closestAlert,alertColours,rememberColour}=await import('../src/readoutColour.ts')
+test('named alert targets and custom gear history keep their actual colours',()=>{
+ assert.equal(new Set(alertColours).size,alertColours.length)
+ for(const c of alertColours)assert.equal(closestAlert(c.toLowerCase()),c)
+ for(const c of ['stock','#FFF','transparent','#00000000','TO,POSITIVE'])assert.equal(closestAlert(c),'')
+ assert.equal(closestAlert('#2CFF29'),'#00CC00')
+ let recent=['#FFFFFF','#32E9D1']
+ assert.deepEqual(rememberColour(recent,'#32E9D1'),['#32E9D1','#FFFFFF'])
+ assert.deepEqual(rememberColour(recent,'stock'),recent)
+ for(const c of [...alertColours,'#A855F7'])recent=rememberColour(recent,c)
+ assert.equal(recent.length,6)
+ assert.equal(recent[0],'#A855F7')
+})
+
+test('mixed readout families guard distinguishes localised and base faces',async()=>{
+ const {conflictingFaces}=await import('../src/dashboardFonts.ts')
+ for(const font of ['zh','east','ja']){
+   assert.equal(conflictingFaces({speed:{font},gear:{font:'speed'},odo:{font:'gear'}}),false)
+   assert.equal(conflictingFaces({speed:{font},gear:{font},odo:{font:'stock'}}),false)
+   for(const other of ['zh','east','ja'])assert.equal(conflictingFaces({speed:{font},odo:{font:other}}),font!==other)
+ }
+})

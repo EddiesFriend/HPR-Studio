@@ -177,15 +177,13 @@ def _axis_aligned(src, size, sx, sy, x, y):
     return canvas
 
 
-def render(image: Image.Image, size: tuple[int, int], params: dict | None = None,
-           *, transparent=False, viewport: tuple[int, int] | None = None) -> Image.Image:
-    """Edit in display space but sample directly at the final texture dimensions."""
+def placement(source_size, viewport, params, *, transparent=False):
+    """The same display-space projection drives quality estimates and final sampling."""
     if params is None:
         params = {}
     if not isinstance(params, dict):
         raise ValueError("图片编辑参数无效")
-    w, h = viewport or size
-    dx, dy = w/size[0], h/size[1]
+    w, h = viewport
     zoom = _number(params, "zoom", 1, .03, 40)
     theta = radians(_number(params, "angle", 0, -360, 360))
     x = (.5 + _number(params, "x", 0, -40, 40)) * w
@@ -193,11 +191,21 @@ def render(image: Image.Image, size: tuple[int, int], params: dict | None = None
     fit = params.get("fit", "contain" if transparent else "cover")
     if fit not in ("cover", "contain", "stretch"):
         raise ValueError("不支持该画面比例")
-    sw = w / image.width
-    sh = h / image.height
+    sw = w / source_size[0]
+    sh = h / source_size[1]
     if fit != "stretch":
         sw = sh = (max if fit == "cover" else min)(sw, sh)
-    sx, sy = zoom * sw, zoom * sh
+    return x, y, zoom*sw, zoom*sh, theta
+
+
+def render(image: Image.Image, size: tuple[int, int], params: dict | None = None,
+           *, transparent=False, viewport: tuple[int, int] | None = None) -> Image.Image:
+    """Edit in display space but sample directly at the final texture dimensions."""
+    if params is None:
+        params = {}
+    w, h = viewport or size
+    dx, dy = w/size[0], h/size[1]
+    x, y, sx, sy, theta = placement(image.size, (w,h), params, transparent=transparent)
     src = image.convert("RGBA") if image.mode != "RGBA" else image
     if not theta % radians(90):
         steps = round(theta/radians(90)) % 4

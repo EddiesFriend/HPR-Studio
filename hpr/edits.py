@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -77,7 +78,6 @@ class Edits:
         target=self.media.work/(uuid.uuid4().hex+".bin")
         try:
             raw=path.read_bytes()
-            from hashlib import sha256
             require(sha256(raw).hexdigest()==f["sha256"],"图案已改变，请重新扫描")
             task.check()
             with decals.preview(raw) as art:
@@ -124,11 +124,23 @@ class Edits:
                 output = {} if quality == "standard" else {"spec": quality}
                 progress_text = "编码单层 BC1 纹理" if fmt == "BC1" else "写入高清纹理"
             if kind=="loading" and source.kind=="picture" and pixels is not None:
-                surface=(source.sha256,width,height,fmt,json.dumps(params,sort_keys=True))
+                # Auto and explicit modes with the same output can share pixels.
+                # Retain every rendering parameter, including matte and placement.
+                settings={k:v for k,v in params.items() if k not in ("quality","autoQuality")}
+                surface=(source.sha256,width,height,fmt,json.dumps(settings,sort_keys=True))
             if surface is not None and surface in pixels:
                 progress(.50,progress_text)
+                cached=pixels[surface]
+                if not isinstance(cached,bytes):
+                    # Beyond the small RAM cache, reuse the verified immutable
+                    # candidate already needed for this batch. No extra disk copy.
+                    raw=self.open(cached).read_bytes()
+                    require(sha256(raw).hexdigest()==cached["sha256"],"编辑副本缺失或已损坏，请重新导入")
+                    offset=cached["info"]["offset"]
+                    cached=raw[offset:offset+cached["info"]["capacity"]]
+                    del raw
                 with target.open("xb") as out:
-                    out.write(loading.with_pixels(original,pixels[surface],**output))
+                    out.write(loading.with_pixels(original,cached,**output))
                 task.check()
                 progress(.86,"重新解析输出并校验")
                 verified=self.validate(f["rel"],target,original,task)
@@ -177,13 +189,16 @@ class Edits:
                 verified=self.validate(f["rel"],target,original,task)
                 if surface is not None:
                     length=verified["capacity"]
-                    if sum(map(len,pixels.values()))+length<=64*1024*1024:
+                    if sum(len(v) for v in pixels.values() if isinstance(v,bytes))+length<=64*1024*1024:
                         offset=verified["offset"]
                         pixels[surface]=encoded[offset:offset+length]
             task.check()
             source.check()
             progress(.97,"保存已校验的编辑副本")
-            return self.keep(target,f,verified,source.path.name,params=params)
+            candidate=self.keep(target,f,verified,source.path.name,params=params)
+            if surface is not None:
+                pixels.setdefault(surface,candidate)
+            return candidate
         finally:
             target.unlink(missing_ok=True)
 

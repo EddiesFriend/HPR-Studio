@@ -1,6 +1,20 @@
-# HPR Studio 1.3.0　版本说明
+# HPR Studio 1.3.1　版本说明
 
 Windows x64 · 《极品飞车 14 热力追踪 重制版》PC 版 · [中文使用说明](USER_GUIDE.md) · [English guide](USER_GUIDE_EN.md)
+
+## 1.3.1 数字字体、加载图自动推荐与挡位配色
+
+- 车速、挡位、里程可分别跟随游戏语言或指定内置字体。字体列表和驾驶预览读取本机字形。旧版字体切换保持原意。为避免加载退出，同一仪表盘可混用两款英文字体与一种非英文字体。
+- 普通图片导入加载图时默认自动推荐。单张、拖放、批量和随机替换均按可见细节及游戏分辨率逐图计算。确认页显示实际输出，支持沿用目标规格及手动指定。调整画质不会重新打乱随机分配。
+- 挡位支持任意六位 HEX。极速提示保留游戏动态变色，使用独立命名色板。输入色板外的颜色后可对照并确认近似色。
+- 升级前退出旧版，只更新程序文件。保留整个 `workspace` 和 `backup`。新设计及其历史请用 1.3.1 或更新版本管理。
+
+## 1.3.1 · Numerals, automatic quality and gear colour
+
+- Choose a built-in font or follow the game language for each readout. Samples and the live preview use local game glyphs. Existing font swaps retain their old behaviour. Combine both English fonts with one other family per dashboard to avoid crashes.
+- New pictures default to Auto for loading screens. Visible detail and game resolution determine the format per assignment. See output sizes before staging. Override a single image, set a batch or keep existing formats without reshuffling.
+- Gear accepts any six-digit RGB value. Top speed warnings retain the original trigger and use a separate game palette. Compare and confirm a nearest match for colours outside that palette.
+- Close Studio before updating. Keep the entire `workspace` and `backup` folders. Manage new designs and history with 1.3.1 or later.
 
 ## 1.3.0 画质与仪表盘配色
 

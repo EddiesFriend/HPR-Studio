@@ -34,7 +34,9 @@ def _replace_record(b, rid, at, payload, *, level=9):
 @pytest.mark.parametrize("bad", [
     None, [], {"speed": []}, {"gear": {"color": "#32E9D1"}}, {"speed": {"color": "#abc"}},
     {"speed": {"color": "#32E9D100"}}, {"gear": {"palette": "TO,HUD_RACER"}},
-    {"speed": {"font": 232330}}, {"speed": {"top": 0}}, {"needle": {"tint": True}},
+    {"speed": {"font": 232330}}, {"gear": {"font": "232743"}}, {"odo": {"font": ["zh"]}},
+    {"speed": {"font": "ja\0"}}, {"gear": {"font": "EAST"}}, {"odo": {"font": None}},
+    {"speed": {"top": 0}}, {"needle": {"tint": True}},
     {"odo": {"x": 1.0}}, {"speed": {"x": -4}}, {"gear": {"y": False}}, {"odo": {"size": 116}},
     {"speed": {"size": 101}}, {"gear": {"size": 79}}, {"odo": {"size": float("nan")}},
     {"speed": {"opacity": 49}}, {"gear": {"opacity": 50}}, {"odo": {"opacity": 101}},
@@ -59,12 +61,15 @@ def test_all_channel_values_and_locale_encodings_are_canonical():
         occupied = set()
         for field in fields:
             scope = set(range(field.span.start, field.span.stop))
+            for pos in field.mirrors:
+                assert scope.isdisjoint(range(pos, pos+4))
+                scope.update(range(pos, pos+4))
             if field.count_at is not None:
                 scope.update(range(field.count_at, field.count_at+4))
             assert occupied.isdisjoint(scope)
             occupied.update(scope)
             for val in field.options or ["#2cff29"]:
-                raw = bytearray(field.span.stop)
+                raw = bytearray(max(scope)+1)
                 field.put(raw, val)
                 assert field.get(raw) == (val if field.options else val.upper())
 
@@ -254,7 +259,8 @@ def test_overspeed_names_do_not_change_normal_readout_gear_or_conditions(group):
 
 
 @pytest.mark.parametrize("mode", ["demand", "full"])
-def test_style_workflow_with_isolated_game_copy(lab, monkeypatch, mode):
+@pytest.mark.parametrize("modern", [False, True])
+def test_style_workflow_with_isolated_game_copy(lab, monkeypatch, mode, modern):
     # The fixture deliberately has no executable or real user profile. Test
     # unsupported-build rejection before pinning the synthetic fixture's identity.
     rel = vault.DASHBOARD_PATHS[0]
@@ -269,6 +275,11 @@ def test_style_workflow_with_isolated_game_copy(lab, monkeypatch, mode):
         "images": {"needle": dashboard_api._url(Image.new("RGBA", (18, 252), "#2CFF29"))},
         "group": current["group"], "revisions": {"h1": None},
     })
+    if modern:
+        style_options = request["params"]["styles"]
+        style_options["speed"].update(font="zh", size=90, opacity=93, x=1)
+        style_options["gear"].update(font="gear", size=98, palette="#A855F7", y=-1)
+        style_options["odo"].update(font="speed", color="#FFFFFF", opacity=83)
     lab.run("stage", expected="conflict", items=[request])
     monkeypatch.setattr(stock.Stock, "build", property(lambda _: "10351285"))
     monkeypatch.setattr(stock, "_EXE_SHA256", sha256((lab.game / qa.EXE).read_bytes()).hexdigest())
@@ -284,6 +295,8 @@ def test_style_workflow_with_isolated_game_copy(lab, monkeypatch, mode):
     assert draft["styles"]["speed"]["color"] == "#32E9D1"
     assert draft["styles"]["speed"]["overspeed"] == "#00CC00"
     assert draft["styles"]["needle"]["tint"] == "off"
+    for key, params in request["params"]["styles"].items():
+        assert params.items() <= draft["styles"][key].items()
     scheme = lab.run("scheme", name="Readouts", items=[{"key": "h1"}])
     lab.running = True
     review = lab.review("h1")
@@ -306,3 +319,199 @@ def test_style_workflow_with_isolated_game_copy(lab, monkeypatch, mode):
     lab.run("apply", id=lab.review("h1", **{"from":"history", "id":written["id"]})["id"])
     assert lab.run("dashboard", key="h1")["sha"] == current["sha"]
     assert not studio.i.vault.pending_recovery()
+
+
+@pytest.mark.parametrize("part,sid,primary", [
+    ("speed", 792170, 232329), ("gear", 792171, 232330), ("odo", 792172, 232329)
+])
+def test_readout_font_vectors_are_atomic_and_legacy_defaults_are_transparent(part, sid, primary):
+    original = Bundle(_fixture("UI/GROUPS/256241.BNDL"))
+    rid = style._TEXT | sid
+    source = original._record_bytes(rid)
+    assert struct.unpack_from("<QI", source, 0x70) == (0x90, 6)
+    children = struct.unpack_from("<6Q", source, 0x90)
+    assert [struct.unpack_from("<I", source, c+0x40)[0] for c in children] == [11, 12, 7, 8, 9, 10]
+    defaults = [primary, 232743, 743047, 816492, 816492, 816492, 816492]
+    positions = [0x4C, *(c+0x34 for c in children)]
+    assert [struct.unpack_from("<I", source, p)[0] for p in positions] == defaults
+    assert [struct.unpack_from("<I", source, p+4)[0] for p in positions] == [535957, *defaults[1:]]
+    legacy = [232329 if primary == 232330 else 232330, *defaults[1:]]
+    for name, target in [("stock", defaults), ("alternate", legacy),
+                         *((name, [fid]*7) for name, fid in style.FONTS.items())]:
+        result = Bundle(dashboard.replace(original, {}, styles={part: {"font": name}}))
+        expected = bytearray(source)
+        for p, fid in zip(positions, target):
+            struct.pack_into("<I", expected, p, fid)
+        assert result._record_bytes(rid) == expected
+        assert style.read(result)[part]["font"] == name
+        assert dashboard.replace(result, {}, {part: original}) == original._data
+        for key in ("stock", "alternate"):
+            restored = Bundle(dashboard.replace(result, {}, styles={part: {"font": key}}))
+            assert style.read(restored)[part]["font"] == key
+            assert restored._record_bytes(rid)[0x50:] == source[0x50:]
+
+
+@pytest.mark.parametrize("at,value", [
+    (0xf4, 232329),      # only one locale's primary
+    (0xf8, 232329),      # secondary
+    (0x50, 232330),      # common secondary
+    (0x78, 5),           # child count
+    (0x90, 0x110),       # child pointer
+    (0x100, 12),         # child language
+    (0x2b8, 0x80000110), # child import descriptor
+])
+def test_unknown_locale_map_is_preserved_not_normalized(at, value):
+    original = Bundle(_fixture("UI/GROUPS/256241.BNDL"))
+    rid = style._TEXT | 792170
+    partial = _replace_record(original, rid, at, struct.pack("<I", value))
+    assert "speed" not in style.read(partial)
+    with pytest.raises(ValueError):
+        dashboard.validate(partial, original)
+    with pytest.raises(ValueError):
+        dashboard.replace(partial, {}, styles={"speed": {"font": "zh"}})
+    unrelated = Bundle(dashboard.replace(partial, {}, styles={"gear": {"font": "east"}}))
+    assert unrelated._record(rid) == partial._record(rid)
+
+
+@pytest.mark.parametrize("rel", [r for r in vault.DASHBOARD_PATHS if Path(r).stem not in ("792252", "792513")])
+def test_five_fonts_round_trip_all_localized_displays(rel):
+    original = Bundle(_fixture(rel))
+    changed = {"speed": {"x": 1, "size": 84, "opacity": 90, "color": "#2CFF29", "overspeed": "#FF0000"},
+               "gear": {"y": 2, "size": 88, "palette": "#00CC00"},
+               "odo": {"x": 2, "size": 101, "opacity": 98, "color": "#FF66CC"}}
+    initial = Bundle(dashboard.replace(original, {}, styles=changed))
+    before = style.read(initial)
+    for localized in ("zh", "ja", "east"):
+        for n in range(3):
+            names = ("speed", "gear", localized)
+            modes = {p: {"font": names[(n+i) % 3]} for i, p in enumerate(("speed", "gear", "odo"))}
+            _verify_fonts(rel, initial, before, modes)
+
+
+def _verify_fonts(rel, initial, before, modes):
+    result = Bundle(dashboard.replace(initial, {}, styles=modes))
+    assert style.read(result) == {p: {**spec, **modes.get(p, {})} for p, spec in before.items()}
+    assert vault.check_dashboard_delta(result, initial, rel) == {"speed", "gear", "odo"}
+    assert result._data[result._body:] == initial._data[initial._body:]
+    partial = Bundle(dashboard.replace(result, {}, styles={"gear": {"font": "stock"}}))
+    assert style.read(partial) == {**style.read(result), "gear": before["gear"]}
+    assert dashboard.replace(partial, {}, {"speed": initial, "odo": initial}) == initial._data
+
+
+@pytest.mark.parametrize("first,second", [("zh","east"), ("zh","ja"), ("ja","east")])
+def test_font_conflict_rejected_after_merging_pending_restore_and_scheme(first, second):
+    rel = "UI/GROUPS/256241.BNDL"
+    base = Bundle(_fixture(rel))
+    speed = {"speed": {"font": first}}
+    gear = {"gear": {"font": second}}
+    one = Bundle(style.patch(base, speed, {}))
+    donor = Bundle(style.patch(base, gear, {}))
+    for obj, edits, restore in (
+        (base, {**speed, **gear}, {}),
+        (one, gear, {}),
+        (one, {}, {"gear": donor}),
+        (base, speed, {"gear": donor}),
+        (base, {}, {"gear": donor, "speed": one}),
+    ):
+        with pytest.raises(ValueError, match="固定一种非英文字体"):
+            style.patch(obj, edits, restore)
+    # Independently formed package from a queue or a pre-existing user file.
+    gid = style._TEXT | 792171
+    foreign = Bundle(one._repack_records({gid: donor._record(gid)}))
+    with pytest.raises(ValueError, match="固定一种非英文字体"):
+        style.validate(foreign, one, set())
+    with pytest.raises(vault.Conflict):
+        vault.check_dashboard_delta(foreign, base, rel)
+    # Keep the user's fonts while changing unrelated fields. Allow correction
+    # when the final set is valid, even if an intermediate state is not.
+    edited = Bundle(dashboard.replace(foreign, {}, styles={"gear": {"palette": "#32E9D1"}}))
+    assert style.read(edited)["speed"]["font"] == first
+    assert style.read(edited)["gear"]["font"] == second
+    assert dashboard.replace(foreign, {}, {"gear": base}) == one._data
+    assert dashboard.replace(one, {}, {"speed": base, "gear": donor}) == donor._data
+    all_same = {p: {"font": first} for p in style.READOUTS}
+    result = Bundle(dashboard.replace(foreign, {}, styles=all_same))
+    assert all(style.read(result)[p]["font"] == first for p in style.READOUTS)
+    assert dashboard.replace(result, {}, dict.fromkeys(style.READOUTS,base)) == base._data
+
+
+@pytest.mark.parametrize("bad", ["_direct", "_rgb", None, False, 1, {}, "##33BBFF", "#000000FF",
+                                 "TO,#A855F7", "OUT", "TO,COP_4", "A855F7", "#FFF", "#FFF0A\\"])
+def test_gear_palette_never_accepts_commands_or_reserved_literals(bad):
+    with pytest.raises(ValueError):
+        style.check({"gear": {"palette": bad}})
+    with pytest.raises(ValueError):
+        style.check({"gear": {"_rgb": "#A855F7"}})
+
+
+@pytest.mark.parametrize("group", ["256241", "204710", "590257"])
+def test_local_gear_rgb_is_atomic_and_does_not_touch_overspeed(group):
+    rel = f"UI/GROUPS/{group}.BNDL"
+    original = Bundle(_fixture(rel))
+    base = Bundle(dashboard.replace(original, {}, styles={
+        "speed": {"overspeed": "#00CC00", "color": "#32E9D1", "font": "east"},
+        "gear": {"font": "gear", "size": 94, "x": 1},
+        "odo": {"font": "speed", "opacity": 86}}))
+    before = style.read(base)
+    sid = style._TEXT | 792171
+    layouts = [(style._LAYOUT | n, 0x2A20-shift) for n, shift in ((792144, 0), (792539, 0x150))
+               if (style._LAYOUT | n) in base._records]
+    for color in ("#00FF00","#32E9D1","#2CFF29","#FF66CC","#A855F7","#808080","#ED311C","#33BBFF"):
+        result = Bundle(dashboard.replace(base, {}, styles={"gear": {"palette": color.lower()}}))
+        assert style.read(result) == {**before, "gear": {**before["gear"], "palette": color}}
+        assert vault.check_dashboard_delta(result, base, rel) == {"gear"}
+        expected = bytearray(base._record_bytes(sid))
+        expected[0x54:0x60] = b"".join(style._CHANNELS[x] for x in bytes.fromhex(color[1:]))
+        assert result._record_bytes(sid) == expected
+        for rid,pos in layouts:
+            expected = bytearray(base._record_bytes(rid))
+            assert expected[pos:pos+3] == b"TO,"
+            assert expected[pos-0xA0:pos-0x9C] == struct.pack("<I",1)
+            struct.pack_into("<I", expected, pos-0xA0, 0)
+            assert result._record_bytes(rid) == expected
+            # An unpaired or mismatched colour-track edit is not a valid installation.
+            for half in (Bundle(base._repack_records({rid:result._record(rid)})),
+                         Bundle(result._repack_records({rid:base._record(rid)}))):
+                assert "gear" not in style.read(half)
+                with pytest.raises(ValueError):
+                    dashboard.validate(half, base)
+                with pytest.raises(ValueError):
+                    dashboard.replace(base, {}, {"gear": half})
+        assert dashboard.replace(result, {}, {"gear":base}) == base._data
+        assert dashboard.replace(result, {}, styles={"gear": {"palette": "stock"}}) == base._data
+        preset = Bundle(dashboard.replace(result, {}, styles={"gear": {"palette": "#FFFFFF"}}))
+        assert preset._record_bytes(sid) == base._record_bytes(sid)
+        assert style.read(preset)["gear"]["palette"] == "#FFFFFF"
+        assert dashboard.replace(preset, {}, {"gear": result}) == result._data
+
+
+def test_custom_gear_rejects_hybrid_bindings_and_preserves_unknown_records():
+    rel = "UI/GROUPS/256241.BNDL"
+    origin = Bundle(_fixture(rel))
+    layout = style._LAYOUT | 792144
+    sid = style._TEXT | 792171
+    preset = Bundle(dashboard.replace(origin, {}, styles={"gear": {"palette": "#00cc00"}}))
+    custom = Bundle(dashboard.replace(preset, {}, styles={"gear": {"palette": "#32E9D1"}}))
+    assert custom._record_bytes(layout)[0x2A20:0x2A30] == origin._record_bytes(layout)[0x2A20:0x2A30]
+    assert style.read(preset)["gear"]["palette"] == "#00CC00"
+    assert style.read(custom)["gear"]["palette"] == "#32E9D1"
+    for malformed in (
+        _replace_record(custom, layout, 0x2980, struct.pack("<I", 2)),
+        _replace_record(custom, sid, 0x58, struct.pack("<f", float("nan"))),
+        _replace_record(preset, layout, 0x2980, bytes(4)),
+        Bundle(custom._repack_records({layout: preset._record(layout)})),
+        Bundle(custom._repack_records({sid: preset._record(sid)})),
+    ):
+        assert "gear" not in style.read(malformed)
+        with pytest.raises(vault.Conflict):
+            vault.check_dashboard_delta(malformed, origin, rel)
+        with pytest.raises(ValueError):
+            dashboard.replace(malformed, {}, styles={"gear": {"size": 90}})
+        image = Image.new("RGBA", (18, 252), "#FF66CC")
+        corrected = Bundle(dashboard.replace(malformed, {"needle": image}))
+        assert corrected._record(layout) == malformed._record(layout)
+        assert corrected._record(sid) == malformed._record(sid)
+    # Changing another property must keep the selected RGB and binding mode.
+    resized = Bundle(dashboard.replace(custom, {}, styles={"gear": {"size": 93, "y": 2}}))
+    assert style.read(resized)["gear"]["palette"] == "#32E9D1"
+    assert dashboard.replace(resized, {}, {"gear": preset}) == preset._data

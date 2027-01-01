@@ -437,11 +437,11 @@ def _collect(studio, install, spec, fmt, size, batch, number, count):
         info = loading.inspect(raw)
         require(info["id"] == row["key"][1:], "加载图内部编号与选择不一致")
     elif kind == "dashboard":
-        from . import dashboard
+        from . import dashboard, dashboard_font
         raw = _read(path, value, 32 << 20)
         component = spec.get("component", "")
         require(not component or component in dashboard.metadata(raw), "请选择可编辑的仪表盘组件")
-        picture = dashboard.preview(raw, component)
+        picture = dashboard.preview(raw, component, fonts=None if component else dashboard_font.from_game(install.game))
         source["component"] = component
         info = dict(width=picture.width, height=picture.height)
     else:

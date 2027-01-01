@@ -1,5 +1,5 @@
 import {english,tr} from './locale'
-import type {Quality} from './quality'
+import type {QualityChoice} from './quality'
 export type GuideArea={name:string,points:[number,number][],optional:boolean}
 export type GuideLayout={name:string,top:number,bottom:number,areas:GuideArea[],speedwall?:GuideArea[]}
 export type Guides={schema:number,layouts:Record<string,GuideLayout>,events:Record<string,string>}
@@ -10,7 +10,7 @@ export type RefSpec={key:string,variant:Variant,from:Origin,id?:string,sha?:stri
 export type Info={
   width:number,height:number,format:string,codec?:string,fps?:number,duration?:number,frames?:number,
   audio?:number,audio_rates?:number[],levels?:number,mips?:number,internal_ids?:Record<string,string>,
-  resource_ids?:Record<string,number>,internal_id?:string,stem?:string,capacity?:number,pixel_aspect?:number
+  resource_ids?:Record<string,number>,internal_id?:string,stem?:string,capacity?:number,pixel_aspect?:number,switchable?:boolean
 }
 export type Candidate={
   key:string,variant:Variant,sha256:string,size:number,info:Info,rel:string,
@@ -41,7 +41,7 @@ export type Race={
 }
 export type Reference={backupCount?:number,backupBytes?:number,recovery?:string,draftRevisions?:Record<string,string>,id:string,label:string,when:string,items:ReviewItem[],skipped:number,running:boolean,canHot:boolean,external:boolean,dependencies?:Record<string,string>,state?:string,error?:string}
 export type ReviewItem=RefSpec & {
-  name:string,rel:string,before:string,after:string,beforeSize:number,afterSize:number,
+  name:string,rel:string,before:string,after:string,beforeSize:number,afterSize:number,texture?:Info,
   external:boolean,instruction:string,hot:string|null,iconIds?:number[],owners?:string[]
 }
 export type Scheme={id:string,name:string,description:string,items:Record<string,Candidate>,updated:string,hidden?:boolean}
@@ -64,7 +64,7 @@ export type Job={id:string,title:string,detail:string,action:string,created:numb
 export type State={ready:boolean,revision:number,problem:string,paused:boolean,gameOn:boolean,jobs:Job[],options:string[]}
 export type Page=Kind|'home'|'favorites'|'map'|'startup'|'schemes'|'history'|'backup'|'research'|'settings'|'pending'
 export interface RenderParams{
-  quality?:Quality
+  quality?:QualityChoice
   x:number;y:number;zoom:number;angle:number;fit:'cover'|'stretch'|'contain';matte:string;compensate:boolean;icon:boolean;
   start:number;end:number;fps:number;volume:number;audio:boolean;size:string;passthrough:boolean;frameGame?:boolean
 }

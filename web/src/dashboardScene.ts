@@ -1,5 +1,6 @@
 import {digitCenters,clamp,canvas,ctx,type Images,type HudStyles,type Simulation,type Surface} from './dashboard'
 import {dials,visual} from './dashboardPaint'
+import {gearText,odometerText,paintReadout,type FontBook} from './dashboardFonts'
 
 export function speedColour(speed:number,top:number,team:string,style?:HudStyles[string]){
  if(speed<top)return style?.color??'#FFFFFF'
@@ -99,7 +100,7 @@ function plate(parts:Images){
  }
  return c
 }
-export function drawGauge(p:CanvasRenderingContext2D,parts:Images,s:Simulation,styles:HudStyles={}){
+export function drawGauge(p:CanvasRenderingContext2D,parts:Images,s:Simulation,styles:HudStyles={},fonts?:FontBook){
  p.save()
  if(parts.healthBase)p.drawImage(parts.healthBase,...rects.healthBase)
  const bar=(id:string,color:string,amount:number)=>{
@@ -128,10 +129,21 @@ export function drawGauge(p:CanvasRenderingContext2D,parts:Images,s:Simulation,s
  bar('health',red,s.damage?.27:1)
  bar('bottle',styles.bottle?.tint==='off'?'#FFFFFF':s.nos>0?blue:'#648292',1)
  bar('wrench',styles.wrench?.tint==='off'?'#FFFFFF':s.damage?'#FF2418':red,1)
- // Position visible glyph bounds instead of the font baseline. These are
- // estimates for the driving readouts, which use locale-specific game fonts.
+ // The local layout centres speed in an 88-unit box ending at x=1165.
+ // These are top anchors, so font bearing and size affect the baseline.
  function text(key:string,value:string,x:number,y:number,w:number,h:number,font:string,color:string){
    const style=styles[key],ratio=(style?.size??100)/100
+   if(fonts){
+     const top=key==='gear'?560:key==='odo'?624:588
+     p.save()
+     p.globalAlpha=(style?.opacity??100)/100
+     p.translate(324+((style?.x??0)+(key==='speed'?-2:0))*unitX,(top-513+(style?.y??0))*unitY)
+     p.scale(unitX,unitY)
+     const painted=paintReadout(p,fonts,key,style?.font,value,color,ratio)
+     p.restore()
+     if(painted)return
+   }
+   // Approximate only unavailable local faces. This is labelled in the picker.
    x+=(style?.x??0)*unitX;y+=(style?.y??0)*unitY;w*=ratio;h*=ratio
    if(style?.font==='alternate'){
     const bold=key==='gear'
@@ -148,11 +160,12 @@ export function drawGauge(p:CanvasRenderingContext2D,parts:Images,s:Simulation,s
    p.restore()
  }
  const speed=String(Math.round(s.speed))
- const gear=s.gear&&s.speed>0?String(s.gear):'N'
+ const gear=gearText(s.speed,s.gear)
  const chosen=styles.gear?.palette
  text('gear',gear,324,182,gear==='1'?14:28,34,'400 52px Bahnschrift, "Segoe UI", sans-serif',chosen&&chosen!=='stock'?chosen:team)
  text('speed',speed,318,290,speed==='1'?44:73*speed.length-8,80,'600 108px Bahnschrift, "Segoe UI", sans-serif',speedColour(s.speed,s.top,team,styles.speed))
- text('odo','11,985.2',323,386,179,30,'500 42px Bahnschrift, "Segoe UI", sans-serif',styles.odo?.color??'#979797')
+ const odo=odometerText(fonts?.locale)
+ text('odo',odo,323,386,Math.round(179*odo.length/8),30,'500 42px Bahnschrift, "Segoe UI", sans-serif',styles.odo?.color??'#979797')
  if(parts.needle){
    p.translate(needleX,needleY);p.rotate(tachAngle(s.rpm))
    p.drawImage(visual('needle',parts.needle,styles.needle?.tint==='off'?'#FFFFFF':team),...rects.needle)

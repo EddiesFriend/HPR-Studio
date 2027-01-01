@@ -37,6 +37,68 @@ test('image quality keeps mixed target formats unless explicitly changed',()=>{
  assert.equal(summary([qhd,other],'hd').fixed,1)
 })
 
+test('auto applies to ordinary loading pictures, with independent pairing and protected formats',async()=>{
+ const {distribution,pairId,resolutionLabel,memoryLabel}=await import('../src/quality.ts')
+ const target={key:'l1',info:surfaces.hd}
+ assert.equal(outputQuality(target,'auto'),'auto')
+ assert.equal(outputQuality(target,'keep'),undefined)
+ assert.equal(outputQuality(target,'auto',true),undefined)
+ assert.equal(outputQuality({...target,info:{...surfaces.standard,switchable:false}},'auto'),undefined)
+ for(const key of ['h7','d1','v1'])assert.equal(outputQuality({...target,key},'auto'),undefined)
+ assert.notEqual(pairId('l1','a'),pairId('l1','b'))
+ assert.notEqual(pairId('l1','a'),pairId('l2','a'))
+ const outputs=['hd','standard','hd','qhd',null].map(quality=>({quality}))
+ assert.equal(memoryLabel(surfaces.hd.bytes),'31.64 MiB')
+ assert.equal(memoryLabel(surfaces.qhd.bytes),'14.06 MiB')
+ for(const lang of ['en','zh']){
+  language.value=lang
+  assert.equal(distribution(outputs),(lang==='en'?'Standard':'标准')+' × 1 · 1440p × 1 · 4K × 2')
+  assert.match(resolutionLabel({...surfaces.hd,source:'desktop'}),/estimate|估计/)
+ }
+})
+
+test('a late quality response never overrides a newer crop or manual selection',async()=>{
+ const {effectScope,computed,ref,nextTick}=await import('vue')
+ const {useQuality}=await import('../src/useQuality.ts')
+ const {setTimeout:delay}=await import('node:timers/promises')
+ const pending=[]
+ const originalFetch=globalThis.fetch
+ const scope=effectScope()
+ try{
+  globalThis.fetch=async(_url,options)=>new Promise(resolve=>{
+   const request=JSON.parse(options.body)
+   pending.push({request,complete:value=>resolve({json:async()=>({ok:true,value})})})
+  })
+  const mode=ref('auto')
+  const state=scope.run(()=>useQuality(computed(()=>[{key:'l1',params:{quality:mode.value}}])))
+  const result=(quality,enough)=>({outputs:{l1:{quality}},space:{enough},display:{width:2560,height:1440,source:'game'}})
+  const waitRequest=async count=>{
+   for(let n=0;n<100&&pending.length<count;n++)await delay(5)
+   assert.equal(pending.length,count)
+   return pending[count-1]
+  }
+  const old=await waitRequest(1)
+  assert.equal(old.request.action,'quality_plan')
+  mode.value='standard'
+  const recent=await waitRequest(2)
+  assert.equal(recent.request.data.items[0].params.quality,'standard')
+  recent.complete(result('standard',true))
+  await delay(0)
+  old.complete(result('hd',false))
+  await delay(0)
+  assert.equal(state.plan.value.outputs.l1.quality,'standard')
+  assert.equal(state.blocked.value,false)
+  mode.value='hd'
+  await nextTick()
+  assert.equal(state.blocked.value,true)
+  const last=await waitRequest(3)
+  assert.equal(last.request.data.display.width,2560)
+  last.complete(result('hd',false))
+  await delay(0)
+  assert.equal(state.blocked.value,true)
+ }finally{scope.stop();globalThis.fetch=originalFetch}
+})
+
 const base={note:{},meta:{},evidence:[],notes:[],events:[],scenes:[]}
 const loading={...base,key:'l1259204',kind:'loading',ref:'1259204',category:'赛事加载图',
  name:'海岸弯道',name_en:'ROADSTERS REBORN',events:['race'],files:{

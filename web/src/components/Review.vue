@@ -3,6 +3,7 @@ import {tr,text as t} from '../locale'
 import {ref,computed,watch} from 'vue'
 import {ArrowRight,Clock,Check,ShieldCheck,AlertTriangle,ChevronDown,LockKeyhole,Gamepad2,LoaderCircle,Inbox} from 'lucide-vue-next'
 import {type ReviewItem,originName,prettyBytes,versionName,title} from '../model'
+import {memoryLabel} from '../quality'
 import {review,session,db,index,byPath,mapping,fileRaces,run,notify,navigate,cancelJob,fail,rescan,backupBlock,demandBackup} from '../studio'
 import Modal from './Modal.vue'
 import Shot from './Shot.vue'
@@ -99,7 +100,9 @@ async function submit(){
       <small class="mono ellipsis muted" :title="r.rel">{{r.rel}}</small>
      </div>
      <div class="versions small muted stack gap4" :title="r.before+' → '+r.after">
-      <span>{{prettyBytes(r.beforeSize)}}</span><b class="subtle">{{prettyBytes(r.afterSize)}}</b>
+      <span>{{r.texture?memoryLabel(r.beforeSize):prettyBytes(r.beforeSize)}}</span>
+      <b class="subtle">{{r.texture?memoryLabel(r.afterSize):prettyBytes(r.afterSize)}}</b>
+      <span v-if="r.texture" class="subtle" data-output-spec>{{r.texture.width}} × {{r.texture.height}} · {{r.texture.format}}</span>
      </div>
     </div>
     <details v-if="impact.get(r.rel)?.length" class="references" data-affected>

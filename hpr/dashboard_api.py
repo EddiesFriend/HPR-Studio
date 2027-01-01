@@ -17,7 +17,7 @@ import uuid
 
 from PIL import Image
 
-from . import catalog, dashboard, dashboard_style, exports, pairing
+from . import catalog, dashboard, dashboard_font, dashboard_style, exports, pairing
 from .dashboard_bundle import Bundle
 from .edits import slot
 from .snapshot import digest, now
@@ -140,10 +140,12 @@ def read(studio, spec, task):
         images = {**reference, **images}
         styles = {**reference_styles, **styles}
         metadata = dashboard.metadata()
+    fonts = dashboard_font.from_game(install.game) if source["from"] == "current" else None
     task.check()
     require(digest(path) == value and studio.i is install, _STALE)
     return dict(sha=value, components={k: _url(im) for k, im in images.items()},
                 styles=styles, supportedStyles=style_keys,
+                fonts=fonts.previews(_url) if fonts else {}, fontLocale=fonts.locale if fonts else "",
                 metadata=metadata, supported=supported, group=group, different=different, members=len(rows))
 
 

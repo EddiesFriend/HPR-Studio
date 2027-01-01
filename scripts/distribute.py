@@ -13,7 +13,7 @@ from uuid import uuid4
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 APP, SOURCE = "HPR Studio", "HPR Studio Source"
 STEM = f"HPR-Studio-v{VERSION}-"
 APP_ZIP, SOURCE_ZIP = STEM + "Windows-x64.zip", STEM + "Source.zip"
@@ -47,7 +47,7 @@ MAPS = names("RESOURCE_MAP/", """
     decals events framing guides loading startup stock variant_names verification videos
 """, ".json")
 BACKEND = names("hpr/", """
-    __init__ annotations dashboard dashboard_api dashboard_bundle dashboard_style bcn bulk cache catalog category_icon changes decal_labels decals discovery
+    __init__ annotations auto_quality dashboard dashboard_font dashboard_api dashboard_bundle dashboard_style bcn bulk cache catalog category_icon changes decal_labels decals discovery
     edits event_check exports framing images installation library loading location matcher media
     overrides pairing picker_state server snapshot stock store tasks vault video video_filter video_rad
 """, ".py")
@@ -56,10 +56,10 @@ HOST_SRC = names("native/", """
     app.manifest build.ps1
 """) | {"branding/HprStudio.ico"}
 FRONT = (names("web/", "index.html package.json package-lock.json tsconfig.json vite.config.ts")
-         | names("web/src/", "api quality dashboard dashboardArt dashboardPaint dashboardScene compose framing guides main model navigation studio variants shuffle locale display uiEnglish engineEnglish resourceEnglish", ".ts")
+         | names("web/src/", "api quality useQuality readoutColour dashboard dashboardFonts dashboardArt dashboardPaint dashboardScene compose framing guides main model navigation studio variants shuffle locale display uiEnglish engineEnglish resourceEnglish", ".ts")
          | names("web/src/", "App.vue theme.css")
          | names("web/src/components/", """
-             Annotate BackupPrompt Backups DashboardDesigner DashboardProperties DashboardStage ReadoutControls Choice Dial Editor EventRows Export Gallery History Home ImportGroup
+             Annotate BackupPrompt Backups DashboardDesigner DashboardProperties DashboardStage ReadoutControls ReadoutFont ReadoutColour Choice Dial Editor EventRows Export Gallery History Home ImportGroup
              Inspector MapView Mark Modal Pending PictureStage QualityControl Player QuickFind Research Review
              SchemeForm Schemes Settings Shot Startup VariantSelect Viewer
          """, ".vue"))
@@ -69,7 +69,7 @@ ENGINE_SRC = BACKEND | {"branding/HprStudio.ico", "web/package.json"} | names("s
 }
 TESTS = names("tests/test_", """
     annotations assemble_notices bulk cache cache_options category_icon change_detection
-    dashboard_bundle dashboard_style loading_quality texture_quality dashboard_integration dashboard_layers decal_evidence decals discovery distribute event_check exports framing icon_edges integrity_boundary loading_limits
+    dashboard_bundle dashboard_style dashboard_font auto_quality loading_quality texture_quality dashboard_integration dashboard_layers decal_evidence decals discovery distribute event_check exports framing icon_edges integrity_boundary loading_limits
     matcher on_demand overrides pairing poster_rules safety_followup server stock studio_guard studio_library
     studio_media studio_media_images studio_queue studio_recovery studio_snapshots studio_store
     studio_versions vault vault_category video

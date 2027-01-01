@@ -131,7 +131,7 @@ def render_components(source):
     return out
 
 
-def preview(source,component=""):
+def preview(source,component="", *, fonts=None):
     b = _open(source)
     if component:
         if component not in PARTS or PARTS[component][0] not in b.rasters:
@@ -171,7 +171,7 @@ def preview(source,component=""):
             part = _tint(part,tint)
         canvas.alpha_composite(part.resize((rw,rh),Image.Resampling.LANCZOS),(x,y))
     if PARTS["needle"][0] in b.rasters:
-        _readouts(canvas, styles, team)
+        _readouts(canvas, styles, team, fonts)
         needle = b.image(PARTS["needle"][0]).crop((0,0,18,252))
         if styles.get("needle", {}).get("tint") != "off":
             needle = _tint(needle, team)
@@ -181,17 +181,25 @@ def preview(source,component=""):
     return canvas
 
 
-def _readouts(canvas, styles, team):
-    """Approximate glyph bounds for the composite preview only. No game font is embedded."""
-    font = ImageFont.load_default(size=144)
+def _readouts(canvas, styles, team, fonts=None):
+    """Render local glyphs when available, otherwise approximate their bounds."""
+    from . import dashboard_font
+    font = None
+    # Use the decimal mark observed in this locale, regardless of the font.
+    # Keep comma-decimal examples below 1000 as grouping is unconfirmed.
+    odo = "985,2" if fonts and fonts.locale in ("ru", "pl") else "11,985.2"
     for part, text, x, y, w, h in (("speed", "186", 318, 290, 211, 80),
                                   ("gear", "4", 324, 182, 28, 34),
-                                  ("odo", "11,985.2", 323, 386, 179, 30)):
+                                  ("odo", odo, 323, 386, 179, 30)):
         if part not in styles:
             continue
         options = styles[part]
         tint = options.get("palette", options.get("color"))
         color = team if tint == "stock" else tint
+        if fonts and dashboard_font.draw(canvas, fonts, part, options, text, color):
+            continue
+        if font is None:
+            font = ImageFont.load_default(size=144)
         a, b, c, d = font.getbbox(text)
         im = Image.new("RGBA", (c-a, d-b))
         alternate = options["font"] == "alternate"
@@ -206,6 +214,8 @@ def _readouts(canvas, styles, team):
                 w, h, y = 190, 70, y+7
             else:
                 w, h, y = 158, 26, y+3
+        if part == "odo":
+            w = round(w * len(text) / 8)
         scale = options["size"] / 100
         width, height = round(w * scale), round(h * scale)
         # The layout uses a nominal 194-pixel face for a 648-pixel source.

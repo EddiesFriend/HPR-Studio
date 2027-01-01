@@ -9,7 +9,7 @@ import threading
 import time
 import uuid
 
-from . import annotations, catalog, discovery, matcher, video, pairing, exports, picker_state, bulk, framing
+from . import annotations, catalog, discovery, matcher, video, pairing, exports, picker_state, bulk, framing, auto_quality
 from .changes import Changes, external, last_entries, policy
 from .edits import Edits, slot
 from .installation import Installation, safe_dir
@@ -377,6 +377,9 @@ class Studio:
 
     def poster(self,s,width,role=""):
         kind,p,sha=self.resolve(s)
+        if kind=="dashboard":
+            from .dashboard_font import from_game
+            return self.media.poster(kind,p,sha,width,role=role,stop=self.stop.is_set,fonts=from_game(self.i.game))
         return self.media.poster(kind,p,sha,width,role=role,stop=self.stop.is_set)
 
     def preview(self,s,task):
@@ -389,12 +392,17 @@ class Studio:
         return {**result,"original":info,"sha":sha}
 
 
-    def stage(self,items,task: Task):
+    def stage(self,items,task: Task,display=None):
         self.check()
         require(isinstance(items,list) and 1<=len(items)<=2500,"请选择要准备的素材")
         done={}
         revisions={}
         i=self.i
+        # Recompute the estimate independently, including the live disk figures.
+        # Do this before staging even the first member of a mixed import.
+        plan=auto_quality.plan(i,self.media,items,display)
+        if plan:
+            require(plan["space"]["enough"], "可用空间不足，请降低加载图画质或释放磁盘空间")
         assets=i.db.assets() if any(x.get("key","").startswith("d") for x in items if isinstance(x,dict)) else {}
         seen=set()
         # Private to this transaction. No stale encoding can cross imports.
@@ -440,7 +448,16 @@ class Studio:
                 if (src.path,src.sha256) not in seen:
                     src.check(deep=True)
                     seen.add((src.path,src.sha256))
-                draft=self.changes.edits.prepare(src,path,f,item.get("params",{}),task,progress,pixels)
+                params=item.get("params",{})
+                if key.startswith("l") and params.get("quality")=="auto":
+                    row=plan["outputs"][key]
+                    params={**params, "quality":row["quality"], "autoQuality":row["auto"]}
+                draft=self.changes.edits.prepare(src,path,f,params,task,progress,pixels)
+                if key.startswith("l"):
+                    row=plan["outputs"][key]
+                    require(draft["size"]==row["size"] and all(
+                        draft["info"][field]==row[field] for field in ("width","height","format")),
+                        "生成的加载图与预计规格不符，请重新扫描")
             if i.base and not i.awaiting(f):
                 first=i.base.verified_file(f["rel"])
                 if not key.startswith("v"):
@@ -622,6 +639,10 @@ class Studio:
         i=self.i
         db=i.db
         logic=self.changes
+        if action=="quality_display":
+            return auto_quality.detect(i.game)
+        if action=="quality_plan":
+            return auto_quality.plan(i,self.media,d["items"],d.get("display"))
         if action=="rad_intro":
             # This independent flag survives fast closes, delayed UI preference writes
             # and rescans. It records the prompt only, never consent to download.
@@ -631,7 +652,10 @@ class Studio:
                 return c.execute("INSERT OR IGNORE INTO kv VALUES ('system','rad_intro','true',?)",
                                  (now(),)).rowcount==1
         if action=="pref":
+            display=d.get("qualityDisplay","")
+            auto_quality.override(display)
             prefs=dict(compact=d.get("compact") is True, scale=max(.7,min(1.65,float(d.get("scale",1)))),
+                       qualityDisplay=display or "",
                        mode="list" if d.get("mode")=="list" else "grid",
                        motion=d.get("motion") is not False, defaultMovie="std" if d.get("defaultMovie")=="std" else "4k",
                        checker=d.get("checker") if d.get("checker") in ("dark","light") else "pattern",
@@ -713,7 +737,7 @@ class Studio:
         if action=="export":
             return submit("导出本地素材",lambda t:exports.export(self,d,t))
         if action=="stage":
-            return submit("转换并校验素材",lambda t:self.stage(d["items"],t))
+            return submit("转换并校验素材",lambda t:self.stage(d["items"],t,d.get("display")))
         if action=="scheme":
             return submit("保存自定义方案",lambda t:self.save_scheme(d,t))
         if action=="review":

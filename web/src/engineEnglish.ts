@@ -30,6 +30,7 @@ const messages: Readonly<Record<string,string>> = {
   "退出赛事，回到警察任务选择界面后应用，再进入同一赛事。实测 Escape to the Beach。": "Leave the event and return to the cop mission selection screen before applying. Re-enter the same event. Tested on Escape to the Beach.",
   // Dashboard Designer
   "仪表盘包内还有其他改动或结构异常，已停止替换。请保留文件副本，检查其他模组后重新扫描。": "The dashboard file contains other changes or an unsupported structure. Replacement stopped. Keep a copy, check other mods and rescan.",
+  "同一仪表盘只能固定一种非英文字体。请将其余读数改为英文字体或跟随游戏语言，再试一次。": "Pin only one non-English family per dashboard. Choose English or Game language for the other readouts.",
   "仪表盘配色或文字参数不受支持": "Unsupported dashboard tint or text settings.",
   "仪表盘文字或配色布局与已验证版本不一致，已保留当前文件": "This dashboard has an unfamiliar text or color layout. Your file is unchanged.",
   "仪表盘样式修改超出所选组件": "Style changes extend beyond your selection.",
@@ -615,6 +616,9 @@ const messages: Readonly<Record<string,string>> = {
   "加载图数据长度与纹理尺寸或索引不符": "The loading screen data length does not match the texture dimensions or index.",
   "高清加载图头部与已验证的结构不符": "The high-resolution loading screen has an unsupported file header.",
   "该加载图不支持所选画质": "This loading screen does not support the selected quality.",
+  "请填写有效的游戏分辨率": "Enter a valid game resolution.",
+  "可用空间不足，请降低加载图画质或释放磁盘空间": "Not enough free space. Lower the loading screen quality or free up space.",
+  "生成的加载图与预计规格不符，请重新扫描": "The generated loading screen does not match the planned output. Rescan and try again.",
   "加载图头部不支持此规格切换": "This loading screen's header does not support changing its texture format or resolution.",
   "纹理名称、内部 ID 或尾表损坏": "The texture name, internal ID or end table is damaged.",
   "加载图头部、资源 ID 或尾表发生改变": "The loading screen header, resource ID or end table changed.",

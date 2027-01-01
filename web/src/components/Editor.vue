@@ -14,7 +14,8 @@ import {matchedFrame,dragScale} from '../framing'
 import {api} from '../api'
 import PictureStage from './PictureStage.vue'
 import QualityControl from './QualityControl.vue'
-import {outputQuality,proofWidth,surfaces} from '../quality'
+import {outputQuality,proofWidth} from '../quality'
+import {useQuality} from '../useQuality'
 import Player from './Player.vue'
 import Choice from './Choice.vue'
 import Dial from './Dial.vue'
@@ -40,7 +41,8 @@ const uniqueDraft=computed(()=>pickList.value.filter(t=>index.value.get(t.key)?.
 const sizeOptions=[{value:'native',label:tr('与目标相同')},{value:'720',label:'1280 × 720'},{value:'1080',label:'1920 × 1080'},{value:'1440',label:'2560 × 1440'},{value:'2160',label:'3840 × 2160'}]
 const initial:RenderParams={x:movie?.5:0,y:movie?.5:0,zoom:1,angle:0,fit:decal?'contain':'cover',
  matte:'#101114',compensate:false,icon:decal&&entry.targets.every(t=>!!index.value.get(t.key)?.meta?.cat_file),start:0,end:duration,fps:movie?Math.min(60,primary.info.fps||30):30,
- volume:1,audio:false,size:'native',passthrough:pack,frameGame:false,quality:undefined}
+ volume:1,audio:false,size:'native',passthrough:pack,frameGame:false,
+ quality:loading?(pack?'keep':'auto'):undefined}
 const options=reactive<RenderParams>({...initial})
 const disabled=computed(()=>processing.value||options.passthrough)
 const job=computed(()=>session.value.jobs.find(j=>j.id===jobId.value))
@@ -52,6 +54,12 @@ const framing=computed(()=>!movie?undefined:priorMovie.value?matchedFrame(db.val
 const screenFrame=computed(()=>inGame.value?framing.value:undefined)
 const correction=computed(()=>options.frameGame?calibrated.value:undefined)
 const conform=computed(()=>priorMovie.value?undefined:correction.value)
+const candidates=computed(()=>pickList.value.map(t=>({key:t.key,variant:t.variant,source:source.id,
+ baseSha:t.sha256,draftRev:t.draftRev??null,
+ params:{...options,quality:outputQuality(t,options.quality,options.passthrough),picker:decal&&options.icon,
+  frameGame:!!correction.value,aperture:correction.value?.aperture}})))
+const {plan:output,error:qualityError,pending:estimating,blocked:qualityBlocked,retry:retryQuality}=
+ useQuality(computed(()=>loading?candidates.value:[]))
 const display=computed(()=>loading||movie&&(options.size!=='native'||!!correction.value)?16/9:ratio(f.value.info))
 watch(calibrated,frame=>{if(!frame)options.frameGame=false},{flush:'sync'})
 watch(correction,frame=>{if(frame)inGame.value=true})
@@ -64,6 +72,8 @@ const zoomLimit=computed(()=>movie?8:40)
 const zoomMin=movie?1:.03
 const infoLine=computed(()=>[source.info.format||source.info.codec,dimensions(source.info),movie?((source.info.fps||0).toFixed(2)+' fps'):prettyBytes(source.bytes)].join(' · '))
 const different=computed(()=>JSON.stringify(options)!==JSON.stringify(initial))
+const resettable=computed(()=>JSON.stringify(options)!==JSON.stringify({...initial,
+ passthrough:options.passthrough,quality:options.quality}))
 const undo=ref<RenderParams[]>([]),redo=ref<RenderParams[]>([])
 let lastChange=0,updating=false
 let saved:RenderParams={...options}
@@ -83,7 +93,7 @@ function history(dir:number){
  dest.value.push({...options});updating=true
  Object.assign(options,old);updating=false;lastChange=0
 }
-function reset(){lastChange=0;Object.assign(options,initial,{passthrough:options.passthrough})}
+function reset(){lastChange=0;Object.assign(options,initial,{passthrough:options.passthrough,quality:options.quality})}
 function setFit(fit:RenderParams['fit']){
  lastChange=0;Object.assign(options,{fit,x:initial.x,y:initial.y,zoom:1})
 }
@@ -134,16 +144,16 @@ function close(){
  else go()
 }
 function requestStage(){
- if(processing.value||setting.value||!pickList.value.length)return
+ if(processing.value||setting.value||!pickList.value.length||qualityBlocked.value)return
  if(uniqueDraft.value.length)confirmAction(tr('更新待应用版本？'),tr('有 ')+uniqueDraft.value.length+tr(' 个目标已有待用版本。新素材全部通过校验后才会更新待应用列表，已保存的方案不受影响。',uniqueDraft.value.length),tr('更新'),prepare)
  else prepare()
 }
 async function prepare(){
+ if(qualityBlocked.value)return
  processing.value=true;error.value=''
- const items=pickList.value.map(t=>({key:t.key,variant:t.variant,source:source.id,baseSha:t.sha256,draftRev:t.draftRev??null,
-  params:{...options,quality:outputQuality(t,options.quality,options.passthrough),picker:decal&&options.icon,frameGame:!!correction.value,aperture:correction.value?.aperture}}))
+ const items=candidates.value
  try{
-  const done=await run('stage',{items},{refresh:true,focus:true,onId:id=>jobId.value=id})
+  const done=await run('stage',{items,display:output.value?.display},{refresh:true,focus:true,onId:id=>jobId.value=id})
   const open=editor.value===entry
   if(open){editor.value=undefined;checked.value=[];variant.value=f.value.variant}
   notify(done.count+tr(' 份素材已转换并校验，尚未写入游戏。',done.count),'success',tr('查看待应用'),()=>navigate('pending'))
@@ -163,8 +173,7 @@ function keys(e:KeyboardEvent){
  if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();history(1);return}
  if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();requestStage();return}
  if(movie||options.passthrough)return
- const mode=outputQuality(f.value,options.quality)
- const width=mode?surfaces[mode].width:f.value.info.width
+ const width=output.value?.outputs[f.value.key]?.width||f.value.info.width
  const dx=(e.shiftKey?10:1)/width,dy=dx*display.value
  switch(e.key){
   case 'ArrowLeft':options.x=clip(options.x-dx,-40,40);break
@@ -216,7 +225,7 @@ onBeforeUnmount(()=>{
     <button v-if="framing" class="tool" data-screen-view :class="{on:inGame}" :aria-pressed="inGame" :title="framing.description+tr('。只切换预览，不改变输出。')" @click="inGame=!inGame"><Scan/>{{tr("游戏取景 · 16∶9")}}</button>
     <button v-if="!movie" class="icon" :class="{on:thirds}" @click="thirds=!thirds" :title="tr('三分线')"><Grid2X2/></button>
     <button v-if="loading" class="tool" :class="{on:guides}" data-guides @click="guides=!guides" :title="tr('遮挡区参考 · 辅助线不会保存到图片')"><PanelTop/>{{tr("遮挡区")}}</button>
-    <button class="tool" :disabled="processing||!different" @click="reset"><RefreshCw/>{{tr("重置")}}</button>
+    <button class="tool" :disabled="processing||!resettable" @click="reset"><RefreshCw/>{{tr("重置")}}</button>
    </div>
    <div v-if="movie&&!options.passthrough" class="timeline">
     <div class="trim-info row">
@@ -269,8 +278,9 @@ onBeforeUnmount(()=>{
     </div>
     <p v-if="movie" class="hint"><Info/>{{tr("菜单还使用独立的音乐列表。这里只处理视频内的音轨，游戏是否播放取决于场景。")}}</p>
     <p class="callout" v-if="movie&&['1254886','1254887'].includes(a.ref)">{{tr("在实测样本中，普通 1254886 与 4K 目录的 1254887 内容相符。两个目录里的同号片段可能用途不同，请逐版预览。")}}</p>
+    <QualityControl v-if="loading" v-model="options.quality" :targets="pickList" :disabled="processing"
+      :plan="output" :pending="estimating" :allow-auto="!pack" :error="qualityError" @retry="retryQuality"/>
     <template v-if="!options.passthrough">
-     <QualityControl v-if="loading" v-model="options.quality" :targets="pickList" :disabled="processing"/>
      <div class="stack gap12">
       <div class="spread"><h4>{{tr("画面适配")}}</h4><button class="link" :disabled="processing" @click="options.x=options.y=initial.x">{{tr("居中")}}</button></div>
       <div class="segment wide">
@@ -323,7 +333,7 @@ onBeforeUnmount(()=>{
     </template>
     <template v-else>
      <div class="hint"><ShieldCheck/>{{tr("先生成可预览的版本，确认后再写入游戏。")}}</div>
-     <button class="btn primary large" @click="requestStage" data-stage :disabled="!pickList.length||setting"><FileCheck/>{{movie?tr('转换并校验'):tr('生成待用版本')}}{{isBatch?' · '+pickList.length+tr(' 项',pickList.length):''}}</button>
+     <button class="btn primary large" @click="requestStage" data-stage :disabled="!pickList.length||setting||qualityBlocked"><FileCheck/>{{movie?tr('转换并校验'):tr('生成待用版本')}}{{isBatch?' · '+pickList.length+tr(' 项',pickList.length):''}}</button>
     </template>
    </div>
   </aside>

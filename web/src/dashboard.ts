@@ -4,10 +4,14 @@ export interface ComponentInfo {
   width:number; height:number; zh:string; en:string; group:string; mask?:string
 }
 export type Components = Record<string,ComponentInfo>
-export type ReadoutStyle={color?:string,opacity?:number,size?:number,x?:number,y?:number,palette?:string,overspeed?:string,tint?:'off'|'stock',font?:'stock'|'alternate'}
+export type FontFaceKey='speed'|'gear'|'zh'|'ja'|'east'
+export type ReadoutFontKey='stock'|'alternate'|FontFaceKey
+export type GlyphStrip<T>={strip:T,em:number,glyphs:Record<string,[number,number,number,number,number,number]>}
+export type ReadoutStyle={color?:string,opacity?:number,size?:number,x?:number,y?:number,palette?:string,overspeed?:string,tint?:'off'|'stock',font?:ReadoutFontKey}
 export type HudStyles=Record<string,ReadoutStyle>
 export const isReadout=(id:string)=>['speed','gear','odo'].includes(id)
-export type DashboardAssets = {styles:HudStyles,supportedStyles:string[],sha:string,group:string,members:number,different:string[],supported:string[],components:Record<string,string>,metadata:Components}
+export type DashboardAssets = {styles:HudStyles,supportedStyles:string[],sha:string,group:string,members:number,different:string[],supported:string[],components:Record<string,string>,metadata:Components,
+  fonts?:Partial<Record<FontFaceKey,GlyphStrip<string>>>,fontLocale?:string}
 export type Surface = HTMLImageElement | HTMLCanvasElement
 export type Images = Record<string,Surface>
 export type Fit = 'contain'|'cover'|'stretch'

@@ -17,9 +17,16 @@ import zlib
 from .dashboard_bundle import Bundle, _check
 
 READOUTS = frozenset(("speed", "gear", "odo"))
+FONTS = {"speed": 232329, "gear": 232330, "zh": 743047, "ja": 232743, "east": 816492}
+# Preserve named targets from earlier designs. Only the gear supports direct RGB.
 _GEAR_COLORS = {
     "#FFFFFF": b"COP_3", "#FFF5D8": b"RACER_2", "#FC8539": b"RACER_4",
     "#42B4FF": b"COP_4", "#00CC00": b"POSITIVE", "#FF0000": b"NEGATIVE",
+    "#A5E1FF": b"COP_1", "#E3F2FF": b"COP_5", "#FFEEBA": b"RACER_6",
+    "#000000": b"GHOST", "#0000FF": b"COP", "#6BDBFF": b"DEFAULT",
+    "#213451": b"PLAYER", "#9FC6ED": b"PRIMARY_1", "#73B3EB": b"PRIMARY_2",
+    "#5690C3": b"PRIMARY_3", "#E6EDF2": b"PRIMARY_4", "#0C4C7C": b"MAP_RACED",
+    "#505050": b"LOCKED", "#D6ECFF": b"PORSCHE",
 }
 
 # Ordered record identities, types, uncompressed lengths, import descriptors
@@ -55,6 +62,7 @@ _ORIGINAL = {
 _INVALID = "仪表盘配色或文字参数不受支持"
 _UNKNOWN = "仪表盘文字或配色布局与已验证版本不一致，已保留当前文件"
 _OUTSIDE = "仪表盘样式修改超出所选组件"
+_FONT_CONFLICT = "同一仪表盘只能固定一种非英文字体。请将其余读数改为英文字体或跟随游戏语言，再试一次。"
 
 
 def _linear(s: float) -> bytes:
@@ -75,6 +83,7 @@ class _Field:
     default: str | int
     options: dict | None = None
     count_at: int | None = None
+    mirrors: tuple[int, ...] = ()
 
     def encode(self, value) -> bytes:
         if self.options is not None:
@@ -85,12 +94,19 @@ class _Field:
 
     def put(self, raw: bytearray, value) -> None:
         data = self.encode(value)
-        raw[self.span] = data
+        if self.mirrors:
+            for i, pos in enumerate((self.start, *self.mirrors)):
+                raw[pos:pos+4] = data[4*i:4*i+4]
+        else:
+            raw[self.span] = data
         if self.count_at is not None:
             struct.pack_into("<I", raw, self.count_at, len(data.rstrip(b"\0"))+4)
 
     def get(self, raw: bytes):
-        data = bytes(raw[self.span])
+        if self.mirrors:
+            data = b"".join(raw[p:p+4] for p in (self.start, *self.mirrors))
+        else:
+            data = bytes(raw[self.span])
         if self.count_at is not None:
             _check(raw[self.count_at:self.count_at+4] ==
                    struct.pack("<I", len(data.rstrip(b"\0"))+4), _UNKNOWN)
@@ -106,7 +122,7 @@ class _Field:
 
     @property
     def span(self) -> slice:
-        return slice(self.start, self.start + len(self.encode(self.default)))
+        return slice(self.start, self.start + (4 if self.mirrors else len(self.encode(self.default))))
 
 
 def _static(part: str, name_at: int, team: bytes) -> _Field:
@@ -131,9 +147,17 @@ def _scale(part, base, locales, upper=100):
 
 
 def _font(part):
+    # Treat the seven primary references as a single closed set of vectors.
+    # Legacy "alternate" switched only the default. Preserve that exact shape
+    # on old drafts. Locale ordering, secondary references, table pointers,
+    # and all import descriptors are pinned by the canonical record digest.
     normal, alternate = (232330, 232329) if part == "gear" else (232329, 232330)
-    return _Field(part, "font", 0x4C, "stock",
-                  {"stock": struct.pack("<I", normal), "alternate": struct.pack("<I", alternate)})
+    localized = (232743, 743047, 816492, 816492, 816492, 816492)
+    return _Field(part, "font", 0x4C, "stock", {
+        "stock": struct.pack("<7I", normal, *localized),
+        "alternate": struct.pack("<7I", alternate, *localized),
+        **{name: struct.pack("<I", fid)*7 for name, fid in FONTS.items()},
+    }, mirrors=tuple(0xF4 + i*0x50 for i in range(6)))
 
 
 def _opacity(part):
@@ -152,7 +176,7 @@ def _fields():
     records = {
         _TEXT | 792170: [_Field("speed", "color", 0x54, "#FFFFFF"), _opacity("speed"), _font("speed"),
                          *_scale("speed", 32, [36]*6)],
-        _TEXT | 792171: [_font("gear"), *_scale("gear", 16, [18]*6)],
+        _TEXT | 792171: [_Field("gear", "_rgb", 0x54, "#FFFFFF"), _font("gear"), *_scale("gear", 16, [18]*6)],
         _TEXT | 792172: [_Field("odo", "color", 0x54, "#979797"), _opacity("odo"), _font("odo"),
                          *_scale("odo", 12, [12]*3 + [14]*3, 115)],
         _LAYOUT | 792252: [_static("wrench", 0x1E71, b"HUD_RACER")],
@@ -162,6 +186,10 @@ def _fields():
         records[_LAYOUT | number] = [
             _static("needle", 0x3541-shift, team),
             _swatch("bottle", "tint", 0x3A70-shift, b"HUD_BOOSTBAR_FLASH", {"off": b"COP_3"}),
+            # This list binds exactly one *initial* faction tint (no trigger).
+            # A custom base RGB omits the binding, retaining all command bytes,
+            # the gear data provider and transition/condition records verbatim.
+            _Field("gear", "_direct", 0x2980-shift, False, {False: struct.pack("<I", 1), True: bytes(4)}),
             _swatch("gear", "palette", 0x2A20-shift, team, _GEAR_COLORS),
             # Paired speed readouts have 16-byte TO slots. Use only their
             # colour names. The speed ratio condition and reset are immutable.
@@ -179,7 +207,8 @@ _FIELDS = _fields()
 _SCHEMA = {f.part: {} for group in _FIELDS.values() for f in group}
 for _group in _FIELDS.values():
     for _field in _group:
-        _SCHEMA[_field.part][_field.key] = _field
+        if not _field.key.startswith("_"):
+            _SCHEMA[_field.part][_field.key] = _field
 
 
 def check(styles) -> None:
@@ -187,7 +216,11 @@ def check(styles) -> None:
     for part, props in styles.items():
         _check(isinstance(props, dict) and props and props.keys() <= _SCHEMA[part].keys(), _INVALID)
         for key, value in props.items():
-            _SCHEMA[part][key].encode(value)
+            if part == "gear" and key == "palette":
+                _check(isinstance(value, str) and (value == "stock" or
+                       re.fullmatch(r"#[0-9A-Fa-f]{6}", value)), _INVALID)
+            else:
+                _SCHEMA[part][key].encode(value)
 
 
 def _check_record(rid, raw):
@@ -219,12 +252,40 @@ def read(bundle: Bundle) -> dict:
                 # A shared container can contain separate racer/cop records.
                 # Never flatten conflicting custom choices into a single value.
                 unsupported.add(part)
+    if "gear" in result:
+        # Check the RGB, the binding count in every layout and the named
+        # target together. Partial external edits must remain unsupported.
+        gear = result["gear"]
+        base, direct = gear.pop("_rgb", None), gear.pop("_direct", None)
+        if direct is True and gear.get("palette") == "stock" and base and base not in _GEAR_COLORS:
+            gear["palette"] = base
+        elif direct is not False or base != "#FFFFFF" or "palette" not in gear:
+            unsupported.add("gear")
     return {k: v for k, v in result.items() if k not in unsupported}
 
 
 def cop_only(bundle: Bundle) -> bool:
     """Use the police palette only when a dial has no racer counterpart."""
     return (_LAYOUT | 792539) in bundle._records and (_LAYOUT | 792144) not in bundle._records
+
+
+def _check_font_merge(original: Bundle, changed: dict[str, str]) -> None:
+    # Mixing distinct localized fonts has crashed the PC HUD on entry. Check
+    # the completed group, not individual input layers. Leave unrelated edits
+    # to existing third-party designs alone and allow correction in one step.
+    if not changed:
+        return
+    fonts = set(changed.values())
+    for part, number in (("speed", 792170), ("gear", 792171), ("odo", 792172)):
+        rid = _TEXT | number
+        if part not in changed and rid in original._records:
+            raw = original._record_bytes(rid)
+            try:
+                fonts.add(_SCHEMA[part]["font"].get(raw))
+            except ValueError:
+                # Foreign font mapping. Preserve the unsupported component.
+                continue
+    _check(len(fonts & {"zh", "ja", "east"}) <= 1, _FONT_CONFLICT)
 
 
 def patch(bundle: Bundle, styles: dict, restore: dict[str, Bundle]) -> bytes:
@@ -236,9 +297,21 @@ def patch(bundle: Bundle, styles: dict, restore: dict[str, Bundle]) -> bytes:
     _check(selected <= available.keys(), _UNKNOWN)
     for part, props in styles.items():
         _check(props.keys() <= available[part].keys(), _UNKNOWN)
+    # Translate one public choice into both records. Named targets keep the
+    # original colour track. All other choices stay in the local TextStyle.
+    if "palette" in styles.get("gear", {}):
+        color = styles["gear"]["palette"]
+        if color != "stock":
+            color = color.upper()
+        direct = color != "stock" and color not in _GEAR_COLORS
+        gear = {**styles["gear"], "_rgb": color if direct else "#FFFFFF",
+                "_direct": direct, "palette": "stock" if direct else color}
+        styles = {**styles, "gear": gear}
+    if "gear" in restore:
+        _check("gear" in read(restore["gear"]), _UNKNOWN)
     for donor in set(restore.values()):
         _check(bundle._structure_id() == donor._structure_id(), _UNKNOWN)
-    packed = {}
+    packed, fonts = {}, {}
     for rid in _FIELDS.keys() & bundle._records.keys():
         fields = [f for f in _FIELDS[rid] if f.part in selected]
         if not fields:
@@ -257,18 +330,22 @@ def patch(bundle: Bundle, styles: dict, restore: dict[str, Bundle]) -> bytes:
             elif f.key in styles[f.part]:
                 f.put(updated, styles[f.part][f.key])
         if raw != updated:
-            _check_record(rid, updated)
+            values = _check_record(rid, updated)
+            for f in fields:
+                if f.key == "font" and f.get(raw) != values[f.part, f.key]:
+                    fonts[f.part] = values[f.part, f.key]
             # Recover the original compressed stream when the last change in a
             # shared record is undone, even with a different zlib build.
             match = next((d for d, data in donors.items() if updated == data), None)
             packed[rid] = match._record(rid) if match else zlib.compress(updated, 9)
+    _check_font_merge(bundle, fonts)
     return bundle._repack_records(packed)
 
 
 def validate(candidate: Bundle, original: Bundle, allowed_rids, allowed_parts=None, *,
              rel=None, changed=None) -> set[int]:
     """Prove the entire candidate equals an approved visual delta plus approved pixels."""
-    packed, touched = {}, set()
+    packed, touched, fonts = {}, set(), {}
     for rid in _FIELDS.keys() & original._records.keys() & candidate._records.keys():
         if candidate._record(rid) == original._record(rid):
             continue
@@ -280,6 +357,7 @@ def validate(candidate: Bundle, original: Bundle, allowed_rids, allowed_parts=No
         old = _check_record(rid, original._record_bytes(rid))
         new = _check_record(rid, candidate._record_bytes(rid))
         parts = {part for (part, key), value in new.items() if value != old[part, key]}
+        fonts.update({p: v for (p, k), v in new.items() if k == "font" and v != old[p, k]})
         _check(bool(parts) and (allowed_parts is None or parts <= set(allowed_parts)), _OUTSIDE)
         touched.update(parts)
         packed[rid] = candidate._record(rid)
@@ -287,6 +365,7 @@ def validate(candidate: Bundle, original: Bundle, allowed_rids, allowed_parts=No
         # A valid edit must still be unambiguous across both layouts and all
         # language/unit mirrors. Reject a one-sided foreign change.
         _check(touched <= read(candidate).keys() & read(original).keys(), _UNKNOWN)
+        _check_font_merge(original, fonts)
     result = candidate._validate_streams(original, allowed_rids, packed)
     if changed is not None:
         changed.update(touched)

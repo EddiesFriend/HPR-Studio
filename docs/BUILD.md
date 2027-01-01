@@ -1,10 +1,10 @@
-# HPR Studio 1.3.0 构建与分发
+# HPR Studio 1.3.1 构建与分发
 
-本说明供 Windows x64 维护者使用。只使用软件时，完整解压 `HPR-Studio-v1.3.0-Windows-x64.zip`，从可写目录启动 `HPR Studio.exe`。详见 [中文说明](../USER_GUIDE.md)、[英文说明](../USER_GUIDE_EN.md) 和 [版本说明](../RELEASE_NOTES.md)。
+本说明供 Windows x64 维护者使用。只使用软件时，完整解压 `HPR-Studio-v1.3.1-Windows-x64.zip`，从可写目录启动 `HPR Studio.exe`。详见 [中文说明](../USER_GUIDE.md)、[英文说明](../USER_GUIDE_EN.md) 和 [版本说明](../RELEASE_NOTES.md)。
 
 ## 源码和依赖
 
-从克隆的仓库根目录或 `HPR-Studio-v1.3.0-Source.zip` 的 `HPR Studio Source` 根目录执行下列 PowerShell 命令。选一个较短的全新工作路径，避免工具链路径长度限制。源码包保留开发宿主、生产代码、自动测试、测试使用的自有分析辅助代码、索引数据和第三方声明。该包不含编译器、开发环境、游戏文件、实拍、用户资料或 RAD Video Tools。
+从克隆的仓库根目录或 `HPR-Studio-v1.3.1-Source.zip` 的 `HPR Studio Source` 根目录执行下列 PowerShell 命令。选一个较短的全新工作路径，避免工具链路径长度限制。源码包保留开发宿主、生产代码、自动测试、测试使用的自有分析辅助代码、索引数据和第三方声明。该包不含编译器、开发环境、游戏文件、实拍、用户资料或 RAD Video Tools。
 
 | 部分 | 所需输入 |
 |---|---|
@@ -52,7 +52,8 @@ Pop-Location
 
 ```powershell
 $env:HPR_DASHBOARD_GAME = $env:HPR_GAME
-& $python -B -m pytest -q -rs -p no:cacheprovider tests/test_dashboard_bundle.py tests/test_dashboard_integration.py tests/test_dashboard_layers.py
+$env:HPR_FONT_GAME = $env:HPR_GAME
+& $python -B -m pytest -q -rs -p no:cacheprovider tests/test_dashboard_bundle.py tests/test_dashboard_integration.py tests/test_dashboard_layers.py tests/test_dashboard_style.py tests/test_dashboard_font.py tests/test_auto_quality.py
 ```
 
 [容器读写](../hpr/dashboard_bundle.py)校验压缩流和分段边界，[组件处理](../hpr/dashboard.py)限制像素区域，[设计器接口](../hpr/dashboard_api.py)按场景生成待用版本。调整遮罩或场景关联后，先检查未选区域、场景草稿、局部恢复、原有方案、写入冲突和崩溃回退。热替换策略测试仅在隔离副本模拟进程状态和安装版本。程序测试通过后还需在实际驾驶画面检查动态效果，并核对实验后的逐文件校验值。
@@ -67,15 +68,15 @@ $env:HPR_DASHBOARD_GAME = $env:HPR_GAME
 
 ```powershell
 $manifest = 'tmp\engine_package\run-0123456789ab\payload.json'
-& $python -I -B scripts\distribute.py --engine-manifest $manifest --licenses tmp\licensed-release\licenses --output release\v1.3.0
-& $python -I -B scripts\distribute.py --verify release\v1.3.0
+& $python -I -B scripts\distribute.py --engine-manifest $manifest --licenses tmp\licensed-release\licenses --output release\v1.3.1
+& $python -I -B scripts\distribute.py --verify release\v1.3.1
 ```
 
 | 结果 | 核对范围 |
 |---|---|
-| `release/v1.3.0/HPR Studio/` | 便携版逐文件展开，便于离线检查。正式试运行使用另一个新目录，避免在核对树中产生工作区。 |
-| `HPR-Studio-v1.3.0-Windows-x64.zip` | 包含正式宿主、两份 SDK DLL、冻结引擎、Vite 构建、十份 `RESOURCE_MAP`、使用和版本说明、完整发布许可。 |
-| `HPR-Studio-v1.3.0-Source.zip` | 包含 `README.md` 和前述开发材料。`packaging/base-licenses/` 只保留四份装配前后不同的文件，其余基础内容从已核验的 `licenses/` 还原。 |
+| `release/v1.3.1/HPR Studio/` | 便携版逐文件展开，便于离线检查。正式试运行使用另一个新目录，避免在核对树中产生工作区。 |
+| `HPR-Studio-v1.3.1-Windows-x64.zip` | 包含正式宿主、两份 SDK DLL、冻结引擎、Vite 构建、十份 `RESOURCE_MAP`、使用和版本说明、完整发布许可。 |
+| `HPR-Studio-v1.3.1-Source.zip` | 包含 `README.md` 和前述开发材料。`packaging/base-licenses/` 只保留四份装配前后不同的文件，其余基础内容从已核验的 `licenses/` 还原。 |
 | `FILES-SHA256.txt`、`SOURCE-SHA256.txt` | 分别记录两个 ZIP 每个成员的 SHA-256，路径含顶层目录。 |
 | `SHA256SUMS.txt` | 记录两个 ZIP、两份逐文件清单、外层说明和 MIT 许可。后续单独附加的验收报告和截图不属于软件包，不进入此清单。 |
 

@@ -191,7 +191,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(raw)
                 return
             file=app.poster(args,width,args.pop("role",""))
-            return self.sendfile(file,cache=bool(args.get("sha")))
+            # A dashboard SHA alone does not identify the installed font atlases or locale.
+            return self.sendfile(file,cache=bool(args.get("sha")) and not file.name.startswith("dashboard-"))
         endpoint=endpoint or "index.html"
         if not re.fullmatch(r"(?:assets/)?[\w-]+\.[A-Za-z0-9]{2,5}",endpoint,re.ASCII):
             raise FileNotFoundError

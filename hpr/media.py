@@ -285,7 +285,7 @@ class Media:
         except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
             return False
 
-    def poster(self, kind: str, path: Path, sha: str, width: int, *, role="", picture=None, stop=None):
+    def poster(self, kind: str, path: Path, sha: str, width: int, *, role="", picture=None, stop=None, fonts=None):
         """Cache by bytes, never by file modification time alone."""
         proof = kind=="loading" and width in (2048, 2560, 3840)
         require(isinstance(width,int) and (96<=width<=2560 or proof or (kind=='picture' and width==32768)) and HASH.fullmatch(sha), "预览参数错误")
@@ -297,7 +297,7 @@ class Media:
         suffix = ".png" if lossless else ".jpg"
         identity = self._timed_keys.get(sha,sha) if kind=="video" else sha
         if kind == "dashboard":
-            identity = sha256(("dashboard-v130-"+sha).encode("ascii")).hexdigest()
+            identity = sha256(("dashboard-v131-"+sha+(fonts.stamp if fonts else "")).encode("ascii")).hexdigest()
         dest = self.cache/f"{kind}-{role}{identity}-{width}-2{suffix}"
         def checkpoint():
             if stop and stop():
@@ -336,7 +336,7 @@ class Media:
                             pic = video.thumbnail(path, width, rad=self.rad, work=self.work, cancelled=stop, **timing)
                 elif kind=="dashboard":
                     from . import dashboard
-                    pic = dashboard.preview(path)
+                    pic = dashboard.preview(path, fonts=fonts) if fonts else dashboard.preview(path)
                 elif kind=="loading":
                     pic = loading.preview(path, width=width)
                 elif kind=="picture":

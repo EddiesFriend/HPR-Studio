@@ -5,7 +5,7 @@ from threading import RLock
 import time
 import uuid
 
-from . import catalog, pairing
+from . import catalog, pairing, loading
 from .edits import Edits,slot
 from .installation import Installation, check_targets
 from .snapshot import now, digest
@@ -130,6 +130,7 @@ class Changes:
         latest=last_entries(self.i.vault.history(),self.i.base.seal["manifest_sha256"])
         seen=set()
         entries=[]
+        textures={}
         selected=[]
         revisions={}
         pages=pairing.Pages(self.i,self.edits,assets)
@@ -175,6 +176,17 @@ class Changes:
             if change.output==change.expected:
                 continue
             require(change.source.is_file() and digest(change.source)==change.output, "目标版本文件已损坏")
+            if not replay and key.startswith("l"):
+                # UI-only metadata. Never alter persisted consent/replay records.
+                try:
+                    surface=loading.inspect(change.source)
+                except ValueError:
+                    # A sealed original or undo file may use a third-party layout.
+                    # Missing display metadata must not block a verified restore.
+                    if sel["from"] not in ("baseline","history","stock"):
+                        raise
+                else:
+                    textures[key]={k:surface[k] for k in ("width","height","format","capacity")}
             changed_styles = set()
             if f["rel"].upper() in DASHBOARD_KEYS:
                 # Reject out-of-scope changes before offering confirmation or
@@ -224,7 +236,8 @@ class Changes:
             self._reviews[review["id"]]=review
         # Keep the approval and replay rows byte-for-byte comparable with
         # previously authorized queues, including mixed batches with icons.
-        return {**review,"items":[{**row,"name":target_name(row)} for row in entries]}
+        return {**review,"items":[{**row,"name":target_name(row),
+                **({"texture":textures[row["key"]]} if row["key"] in textures else {})} for row in entries]}
 
     def page_preview(self,tid,key,icon):
         with self._lock:

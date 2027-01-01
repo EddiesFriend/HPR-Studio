@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,onBeforeUnmount,onMounted,ref,shallowRef,watch} from 'vue'
+import {computed,onBeforeUnmount,onMounted,provide,ref,shallowRef,watch} from 'vue'
 import {Undo2,Redo2,RotateCcw,Save,FolderOpen,Eye,EyeOff,Layers3,Check,
  ArrowRight,Image,Hash,Gauge,Sun,PanelTop,BatteryMedium,Wrench,Clock3,Scan,RefreshCw,
  Circle,CircleDot,Flame,Paintbrush,Activity,Zap} from 'lucide-vue-next'
@@ -11,6 +11,7 @@ import {index,assets,current as entry,run,notify,fail,pick,choose,imageFilter,re
 import {copScene,clamp,decode,decodeMap,freshLayers,hasEffect,removeImage,resetLayer,serialize,snapshot,
  resolvedStyles,isReadout,withStyles,type HudStyles,type DashboardAssets,type Images,type Layers,type SavedDesign,type Surface} from '../dashboard'
 import {backdrop,type Backdrop} from '../dashboardArt'
+import {decodeFonts,emptyBook,fontKey,conflictingFaces} from '../dashboardFonts'
 import {asStage,paintPart,palette,themes,type Theme} from '../dashboardPaint'
 import ReadoutControls from './ReadoutControls.vue'
 import DashboardProperties from './DashboardProperties.vue'
@@ -20,6 +21,7 @@ import DashboardStage from './DashboardStage.vue'
 // re-mounts the page after Studio has checked for unsaved edits.
 const specific=index.value.get(entry.value)?.kind==='dashboard'
 const origin=specific?entry.value:'h1'
+const previewCop=ref(copScene(origin))
 const file=computed(()=>index.value.get(origin)?.files.file)
 const mayRestore=computed(()=>!!file.value?.baseline&&!stale.value&&!backupBlock.value)
 const members=computed(()=>assets.value.filter(a=>a.kind==='dashboard').flatMap(a=>a.files.file?[a.files.file]:[]))
@@ -28,7 +30,10 @@ const baseDisk=ref(''),data=shallowRef<DashboardAssets>(),saved=shallowRef<Saved
 const current=shallowRef<Images>({}),baseline=shallowRef<Images>({}),masks=shallowRef<Images>({})
 const pictures:Images={},sources:Record<string,string>={},thumbs:Record<string,string>={}
 const baselineStyles=shallowRef<HudStyles>({})
+const fonts=shallowRef(emptyBook())
+provide(fontKey,fonts)
 const styleSet=computed(()=>resolvedStyles(data.value?.styles??{},baselineStyles.value,effective.value))
+const fontConflict=computed(()=>conflictingFaces(styleSet.value))
 const scene=shallowRef<Surface>()
 const selected=ref('face'),busy=ref(false),problem=ref(''),stale=computed(()=>!!data.value&&disk.value!==baseDisk.value)
 const layers=ref<Layers>({}),layer=computed(()=>layers.value[selected.value])
@@ -196,13 +201,14 @@ function open(auto=true,keep=false){
    const version=disk.value
    const recovery=keep?serialize(layers.value,sources):undefined
    const a=await run<DashboardAssets>('dashboard',{...spec(f),sha:f.sha256})
-   const [images,clips]=await Promise.all([decodeMap(a.components),decodeMap(Object.fromEntries(
+   const [images,clips,book]=await Promise.all([decodeMap(a.components),decodeMap(Object.fromEntries(
     Object.entries(a.metadata).filter(([,m])=>!!m.mask).map(([id,m])=>[id,m.mask!])
-   ))])
+   )),decodeFonts(a)])
    if(!alive)return
    const originals=recovery&&Object.values(recovery.layers).some(l=>l.restore)?await readBaseline():{}
    if(!alive)return
    current.value=images;masks.value=clips;baseline.value=originals;cache.clear()
+   fonts.value=book
    data.value=a;baseDisk.value=version;staged.value=undefined;chooseScope.value=false
    if(recovery){
      setState(withStyles(recovery.layers,recovery.styles),true)
@@ -313,13 +319,13 @@ const ready=computed(()=>{
 })
 const previousDrafts=computed(()=>targets.value.filter(f=>!!f.draft).length)
 function showScope(){
- if(busy.value||!changed.value.length||stale.value)return
+ if(busy.value||!changed.value.length||stale.value||fontConflict.value)return
  scopeRevisions=revisions.value
  scope.value=specific?[origin]:available.value.map(f=>f.key)
  chooseScope.value=true
 }
 function stage(){
- if(busy.value||!targets.value.length||stale.value||missing.value.length||restoring.value&&backupBlock.value)return
+ if(busy.value||fontConflict.value||!targets.value.length||stale.value||missing.value.length||restoring.value&&backupBlock.value)return
  const doStage=()=>execute(async()=>{
    const d=data.value!
    const f=file.value!
@@ -429,7 +435,7 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
       <button class="tool small" :disabled="!restoreTargets.length||!!backupBlock" :title="t('只恢复有备份且已修改的仪表盘','Restore changed dashboards that have backups')" @click="restoreAll" data-db-restore-all><Clock3/><span>{{demandBackup?t('恢复已备份表盘','Restore backups'):t('恢复全部仪表盘','Restore all parts')}}</span></button>
      </div>
     </div>
-    <DashboardStage :styles="styleSet" :original-styles="data.styles" :cop="copScene(origin)" :inert="chooseScope" :parts="parts" :current="current" :masks="masks" :scene="scene" :selected="selected"
+    <DashboardStage @team="cop=>previewCop=cop" :styles="styleSet" :original-styles="data.styles" :cop="copScene(origin)" :inert="chooseScope" :parts="parts" :current="current" :masks="masks" :scene="scene" :selected="selected"
      :can-move="!!layer.source&&!layer.off&&!layer.hidden" :disabled="busy||chooseScope" @select="selectPart"
      @move="move" @zoom-image="zoomArtwork" @scene="!chooseScope&&importArt(true)"/>
     <aside class="db-right stack">
@@ -457,11 +463,12 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
       </div>
      </template>
      <template v-else>
-      <ReadoutControls v-if="isReadout(selected)" :key="selected" :id="selected" :label="label(selected)" :layer="layer" :style-value="styleSet[selected]" :can-restore="mayRestore" @reset="layers[selected]=resetLayer()" @restore="restore"/>
+      <ReadoutControls v-if="isReadout(selected)" :cop="previewCop" :key="selected" :id="selected" :label="label(selected)" :layer="layer" :style-value="styleSet[selected]" :can-restore="mayRestore" @reset="layers[selected]=resetLayer()" @restore="restore"/>
       <DashboardProperties v-else :supports-tint="data.supportedStyles.includes(selected)" :current-tint="styleSet[selected]?.tint" :key="selected" :layer="layer" :id="selected" :info="data.metadata[selected]"
        :digits="canBlend?layers.numbers:undefined" :src="data.components[selected]" :art="layer.source?thumbs[layer.source]:undefined" :can-restore="mayRestore" :restore-hint="backupBlock||(stale?t('请刷新后重试。','Reload before restoring.'):demandBackup?t('此场景尚未保护。首次写入前会自动备份。如需恢复其他场景，请通过搜索打开相应仪表盘。','This scene will be backed up before its first write. Use search to open another dashboard to restore.'):undefined)"
        @import="importArt()" @backdrop="preset" @reset="layers[selected]=resetLayer()" @restore="restore" @export="exportPart" @unify="c=>palette(layers,[c,c,c])"/>
       <div class="db-actions stack gap8">
+       <div v-if="fontConflict" role="alert" class="hint accent" data-db-incompatible>{{t('混用中文、日文和东欧字体可能导致游戏退出。请只固定其中一种，其余读数可选英文。','Mixing Chinese, Japanese and Eastern European fonts can crash the game. Keep one of those families and use English for the other readouts.')}}</div>
        <template v-if="ready.length">
         <div class="spread">
          <button class="tool small" @click="showScope">{{t('调整范围','Change scope')}}</button>
@@ -471,7 +478,7 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
        </template>
        <template v-else>
         <span class="small muted">{{changed.length?t('已改 '+changed.length+' 项 · 生成后可检查再应用',changed.length+' edited · Review before applying'):t('已载入游戏当前组件','Current game parts loaded')}}</span>
-        <button class="btn primary large" :disabled="!changed.length||stale" @click="showScope" data-db-prepare>{{t('生成待用版本','Stage changes')}}<ArrowRight/></button>
+        <button class="btn primary large" :disabled="!changed.length||stale||fontConflict" @click="showScope" data-db-prepare>{{t('生成待用版本','Stage changes')}}<ArrowRight/></button>
        </template>
       </div>
      </template>

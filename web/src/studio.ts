@@ -92,7 +92,7 @@ export function versionTargets(j:Transaction){
 export const checked=ref<string[]>([])
 export const editingBusy=ref(false),searchVisible=ref(false),tasksVisible=ref(false),jobFocus=ref('')
 const defaultPreferences={compact:false,scale:1,mode:'grid',checker:'pattern',motion:true,
- theme:'amber',defaultMovie:'4k',recent:[] as string[]}
+ theme:'amber',defaultMovie:'4k',qualityDisplay:'',recent:[] as string[]}
 export const prefs=reactive({...defaultPreferences})
 export const selectedRace=ref('')
 export const notice=shallowRef<{message:string,level:'error'|'success'|'info',action?:string,click?:()=>void}>()

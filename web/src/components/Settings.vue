@@ -4,8 +4,32 @@ import {computed,ref,watch} from 'vue'
 import {Languages,FolderOpen,RefreshCw,ShieldCheck,HardDrive,Settings2,Palette,Clapperboard,Keyboard,Info,Check,Download,Archive,Activity,FileSearch} from 'lucide-vue-next'
 import {changingLanguage,setLanguage,db,session,assets,prefs,connect,configuring,activeJobs,rescan,navigate,preferences,radSetup,systemDpi,confirmAction,notify,run,fail} from '../studio'
 import {prettyBytes,shortTime,files,kindName,buildLabel} from '../model'
+import {api} from '../api'
+import {resolutionLabel,type GameDisplay} from '../quality'
 import Mark from './Mark.vue'
 const info=computed(()=>db.value!.details)
+const display=ref<GameDisplay>(),resolutionError=ref('')
+const presets=['1280x720','1600x900','1920x1080','2560x1440','3440x1440','3840x2160','7680x4320']
+const custom=ref(!!prefs.qualityDisplay&&!presets.includes(prefs.qualityDisplay))
+const manual=ref(prefs.qualityDisplay?prefs.qualityDisplay.split('x').map(Number):[1920,1080])
+const valid=computed(()=>{
+ const [w,h]=manual.value
+ return Number.isInteger(w)&&Number.isInteger(h)&&w>=640&&h>=360&&Math.max(w,h)<=16384&&w/h>=.5&&w/h<=6
+})
+async function detect(){
+ try{
+  display.value=await api<GameDisplay>('quality_display')
+  if(!custom.value&&!prefs.qualityDisplay)manual.value=[display.value.width,display.value.height]
+ }catch(e){resolutionError.value=(e as Error).message}
+}
+void detect()
+function chooseResolution(e:Event){
+ const v=(e.target as HTMLSelectElement).value
+ custom.value=v==='custom'
+ if(custom.value)return
+ if(v)manual.value=v.split('x').map(Number)
+ preferences({qualityDisplay:v})
+}
 const scan=computed(()=>info.value.scan)
 const issues=computed(()=>assets.value.flatMap(a=>files(a).filter(f=>f.error)))
 const active=computed(()=>activeJobs.value.some(j=>j.action==='scan'||j.action==='open'))
@@ -52,6 +76,25 @@ function clearRecent(){confirmAction(tr('清空最近打开？'),tr('只移除�
       <small class="muted">{{buildLabel(info.build)}}</small>
      </div>
      <button class="btn" @click="connect()" :disabled="!!activeJobs.length" :title="tr('切换到另一安装目录')"><FolderOpen/>{{tr("选择目录")}}</button>
+    </div>
+    <div class="group stack gap8" data-recommendation>
+     <div class="spread">
+      <div class="grow stack gap6"><b>{{text('加载图画质参考分辨率','Game resolution for loading screens')}}</b>
+       <small class="muted">{{text('仅用于自动推荐，不会更改游戏设置。','Used by Auto quality only. Your game settings stay unchanged.')}}</small>
+      </div>
+      <select class="pick" data-quality-display :aria-label="text('参考分辨率','Reference resolution')" :value="custom?'custom':prefs.qualityDisplay" @change="chooseResolution">
+       <option value="">{{text('自动识别','Detect automatically')}}</option>
+       <option v-for="p in presets" :key="p" :value="p">{{p.replace('x',' × ')}}</option>
+       <option value="custom">{{text('自定义','Custom')}}</option>
+      </select>
+     </div>
+     <div class="row resolution" v-if="custom">
+      <input class="text" v-model.number="manual[0]" type="number" min="640" max="16384" :aria-label="text('宽度','Width')"/> ×
+      <input class="text" v-model.number="manual[1]" type="number" min="360" max="16384" :aria-label="text('高度','Height')"/>
+      <button class="btn small" :disabled="!valid||prefs.qualityDisplay===manual.join('x')" @click="preferences({qualityDisplay:manual.join('x')})">{{text('使用此分辨率','Use resolution')}}</button>
+      <small v-if="!valid" class="danger">{{text('请检查宽度、高度和比例。','Check dimensions and aspect ratio.')}}</small>
+     </div>
+     <small class="muted">{{prefs.qualityDisplay?text('手动指定','Manual')+' · '+prefs.qualityDisplay.replace('x',' × '):display?resolutionLabel(display):resolutionError}}</small>
     </div>
     <div class="group row">
      <div class="grow stack gap6"><b>{{tr("素材索引")}}</b>
@@ -141,13 +184,16 @@ function clearRecent(){confirmAction(tr('清空最近打开？'),tr('只移除�
    </div>
   </article>
   <article class="about stack">
-   <div class="row"><Mark/><b class="race">HPR Studio</b><span class="race muted">1.3.0　/　Windows x64　·　{{Math.round(systemDpi/96*100)}}%</span></div>
+   <div class="row"><Mark/><b class="race">HPR Studio</b><span class="race muted">1.3.1　/　Windows x64　·　{{Math.round(systemDpi/96*100)}}%</span></div>
    <p class="small">{{tr("独立的本地素材管理工具，与 Electronic Arts 或游戏开发商无隶属关系。请仅使用你有权使用的素材。")}}</p>
    <p class="small">{{tr("使用 Microsoft Edge WebView2、PyAV 与 FFmpeg 9.1 动态库。FFmpeg 按 GNU LGPL 2.1 或更高版本提供，许可、对应源码及替换方法位于程序目录下的 licenses/media-runtime。第三方声明见 licenses 文件夹。")}}</p>
   </article>
  </div></section>
 </template>
 <style scoped>
+.resolution{flex-wrap:wrap}
+.resolution input{width:92px}
+.group .pick,.group option{color:var(--ink);background:var(--plate)}
 .override{display:block;word-break:break-word;padding:3px 0}
 .meter{height:5px;border-radius:6px;background:var(--raised,#353841);overflow:hidden}.meter i{display:block;height:100%;background:var(--brand);min-width:0}
 #cache-limit{width:104px}

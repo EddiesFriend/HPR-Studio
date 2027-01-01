@@ -5,6 +5,7 @@ import {Download,X,ArrowRight,Eye,Layers3,FolderPlus,Trash2,Inbox,Gamepad2,Check
 import {drafts,db,exportFiles,index,see,openAsset,applyDrafts,navigate,hideDraft,notify,pinScheme,session,reload,confirmAction,pendingReview,pendingBatch,backupBlock} from '../studio'
 import {prettyBytes,title,versionName,kindName,shortTime,dimensions,sameDraft,secondaryRef,details} from '../model'
 import {api} from '../api'
+import {memoryLabel} from '../quality'
 import Shot from './Shot.vue'
 const queued=computed(()=>new Set(db.value!.queue.flatMap(p=>[...p.items.map(x=>x.rel),...Object.keys(p.dependencies||{})])))
 const available=computed(()=>drafts.value.filter(f=>!queued.value.has(f.rel)))
@@ -84,13 +85,14 @@ function unqueue(id:string){
        <b class="ellipsis">{{title(index.get(f.key)!,f.variant)}}</b><ArrowUpRight/>
       </button>
       <small class="muted ellipsis">{{details(kindName[index.get(f.key)!.kind],secondaryRef(index.get(f.key)!),f.variant==='file'?'':versionName[f.variant],f.draft!.name)}}</small>
+      <small v-if="f.key.startsWith('l')" class="compact-output muted">{{dimensions(f.draft!.info)}} · {{f.draft!.info.format}} · {{memoryLabel(f.draft!.size)}}</small>
       <span v-if="sameDraft(f)" class="small muted">{{tr("与当前内容一致，应用时跳过")}}</span>
       <span v-else-if="f.sha256!==f.draft!.expected" class="danger small">{{tr("目标已变化，请重新准备")}}</span>
       <span v-else-if="queued.has(f.rel)" class="accent small">{{tr("已排队")}}</span>
      </div>
      <div class="stack small muted gap4 params">
       <span>{{dimensions(f.draft!.info)}} · {{f.draft!.info.format||f.draft!.info.codec}}</span>
-      <span>{{prettyBytes(f.draft!.size)}} · {{shortTime(f.draft!.updated)}}</span>
+      <span>{{f.key.startsWith('l')?memoryLabel(f.draft!.size):prettyBytes(f.draft!.size)}} · {{shortTime(f.draft!.updated)}}</span>
      </div>
      <button class="icon" @click="see(f,'draft')" :title="tr('预览待用版本')"><Eye/></button>
      <button class="icon" @click="hideDraft([f])" :title="tr('移出此项')" :disabled="queued.has(f.rel)"><X/></button>
@@ -117,5 +119,6 @@ summary{color:var(--muted);cursor:pointer;font-size:.9rem}details>div{padding-to
 .destination:hover{color:var(--accent)}
 .destination svg{width:15px;opacity:.62}
 .params{min-width:191px;text-align:right}
-@media(max-width:1120px){.draft{gap:10px}.params{display:none}}
+.compact-output{display:none}
+@media(max-width:1120px){.draft{gap:10px}.params{display:none}.compact-output{display:block}}
 </style>

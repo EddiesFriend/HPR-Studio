@@ -1,4 +1,4 @@
-# HPR Studio 1.3.0 · User guide
+# HPR Studio 1.3.1 · User guide
 
 Windows x64 · Need for Speed Hot Pursuit Remastered for PC · [中文使用说明](USER_GUIDE.md)
 
@@ -14,7 +14,7 @@ Use your own images and clips for car decals, event loading screens, dashboard a
 
 **Language.** Studio uses your Windows display language by default. It shows Simplified Chinese for Chinese display languages, including Traditional Chinese, and English otherwise. In **Settings → Language** (设置 → 界面语言), choose **English**, **中文** or **Use Windows**. Studio saves this choice in the workspace. Switching clears the current library filters and leaves your game language and notes unchanged.
 
-**Updating from 1.2.1 or earlier.** Check and pause any exit queue, wait for active writes to finish and close Studio. To retain your records, update all application files in the original Studio folder, keeping `backup` and `workspace` in their original locations. Reopen Studio, press **F5** and verify the game path, backup, drafts and queue before you resume. Avoid merging workspaces from different installations. Do not open a new on-demand workspace in an older release.
+**Updating from 1.3.0 or earlier.** Check and pause any exit queue, wait for active writes to finish and close Studio. Update all application files in the original Studio folder, keeping `backup` and `workspace` in their original locations. Reopen Studio, press **F5** and verify the game path, backup, drafts and queue before you resume. Staged files and presets retain their output quality. Older dashboard drafts keep their font settings. Avoid merging workspaces from different installations. Do not open a new on-demand workspace in an older release.
 
 **Choose the scope once for each build.** New workspaces default to on-demand backup. You can choose **Full backup** before setup. Studio keeps existing full backups linked.
 
@@ -48,13 +48,21 @@ Import a picture and use **Overlay** to keep important details clear of titles, 
 
 ### Output quality
 
+**Auto** is the default for new pictures. Studio shows the recommended output next to it. After correcting photo orientation, Studio considers how much original detail is visible in the crop and how many pixels the game can display. Moving, scaling, rotating or changing the fit updates the recommendation. Expand **Space estimate** to compare the source dimensions with the effective area.
+
+For example, a 4K landscape image filling a 1080p or 1440p game screen usually gets **1440p**. This preserves fine lines and gradients while saving about 17.58 MiB per image compared with 4K. In a 4K game, the same picture gets **4K** at its default size, **1440p** at 2× zoom and **Standard** at 3×. Enlarging a small picture cannot restore missing detail.
+
+Studio reads the game's saved resolution first. If you see **Desktop estimate** or **Fallback estimate**, or the value differs from your game, go to **Settings → Game resolution for loading screens**. Pick a preset or choose **Custom**, enter the width and height and click **Use resolution**. This only affects recommendations. Your game settings stay unchanged.
+
 | Setting | Game texture | Per image | Best for |
 |---|---|---:|---|
 | Standard | 2048×2048 BC1 | 2 MiB | Large batches or limited space. Use a 2048×1152 image or larger |
 | 1440p | 2560×1440 BGRA8 | 14.06 MiB | 1440p displays, artwork, photos and small type. Start with a 2560×1440 image |
 | 4K | 3840×2160 BGRA8 | 31.64 MiB | Detailed 4K originals |
 
-Choose a setting for a single image, batch or shuffle. Leave the current selection or choose **Keep each** to retain different resolutions across a batch. To switch back, stage the original image again at **Standard** and apply. A complete BNDL keeps its own format. Allow extra disk space for backups, history and staged files. For example, 24 screens at 4K use about 759 MiB of texture data. In a test copy, staging and history still used about 1.50 GiB after applying and restoring that batch. Try a few images first. Upscaling cannot bring back lost detail.
+- **Choose manually.** A specific quality setting stays selected as you edit. Select **Keep target** to retain the existing size and format, or **Keep each** for mixed targets. Importing a complete BNDL preserves its own format. Custom textures that cannot switch formats keep their original settings.
+- **Batch import.** Both **Match by ID** and **Shuffle** calculate quality for each picture after pairing. Check the counts and total texture size, then use the menu on each row to override individual choices. Choosing a setting for the whole batch clears those overrides.
+- **Before and after staging.** The table counts texture data only. Expand **Space estimate** to check the space needed for drafts, backups, writing and rollback. If space is low, lower the quality or free up space and click **Recheck**. Staged files keep their output when you change the reference resolution, apply on exit or switch presets. To change quality, stage the original picture again and apply.
 
 Open the generated image in **Pending** and check it at 1:1. Decals, icons and dashboards keep their original texture sizes. Use transparent PNG artwork at least as large as the decal and edit from the original whenever possible.
 
@@ -62,7 +70,7 @@ Open the generated image in **Pending** and check it at 1:1. Decals, icons and d
 
 1. In **Loading screens**, choose filters such as **Scene → Multiplayer** and **Mode → Most Wanted**. Click **Shuffle** and choose up to 128 local pictures, such as PNG, JPEG or WebP. Filenames can be anything.
 2. The import window starts with the library filters. Adjust **Scene**, **Mode**, **Side**, **Region**, **Status** or the search text. Check **Images**, **Screens** and the event entry count. Each distinct screen counts once. The assignment uses the game's event links, independent of your personal annotations.
-3. Compare the pictures on the left to the targets on the right. Choose **Scaling** and use **Reshuffle** to try another order. Click **Stage versions**. Check any prompt about replacing existing drafts. The pending list updates only after all items pass verification.
+3. Compare the pictures on the left with the targets on the right. Choose **Scaling** and **Output quality**. Changing quality keeps the pairing. **Reshuffle** pairs the pictures again, clears individual overrides and recalculates the output. Check the list, click **Stage versions** and review any prompt about replacing drafts. The pending list updates only after all items pass verification.
 4. Studio opens **Pending** with only this batch selected. Check the finished images. To keep a particular event outside your filters unchanged, deselect its shared loading screen. You can **Save preset** to reuse this exact assignment. Select **Review and apply** when ready.
 
 | Images compared with screens | Result |
@@ -100,11 +108,20 @@ Any commercial use of RAD Video Tools requires a separate license in advance. Sh
 
 ## Dashboard Designer
 
-**Live readouts.** On verified PC build 10351285 you can set the normal colour and 50–100% opacity of speed and mileage. Under Speed, choose a **Top speed colour** and preview it with **Overspeed**. The warning and gear can each follow the team or use one of six game colours. Each readout offers two game fonts, size and small position adjustments. The preview approximates the glyphs. Game language and warnings can change the result. The game controls when to switch colours and when to switch back. The green warning has been tested in a race. The five other warning colours have not been individually triggered.
+Press **Alt + 6**. If you have a custom dashboard, choose **Save in-game set** first to keep the current files for each scene together. The editor shows one reference dashboard. A scene warning means other files contain different artwork.
+
+### Live readouts
+
+Select **Speed**, **Gear** or **Mileage** under **Live readouts** on the left. The following controls are available on verified PC build 10351285.
+
+- **Numeral font.** Each readout defaults to **Game language**. Choose **English speed**, **English gear**, **Chinese**, **Japanese** or **Eastern Europe** independently. Compare the samples with the dashboard preview and adjust **Size** and **Fine positioning**. To restore just one font, choose **Game language** on that readout. Other adjustments stay in place. If an older draft shows **Legacy swap**, it changes only the default font. Select a specific font to override language settings.
+- **Preview differences.** Samples come from your installed game fonts. Studio estimates the language from installation settings. The launch language can differ. If you see **No sample**, the preview may use approximate glyphs. You can combine both English fonts with one other family. Selecting Chinese and Eastern European fonts together crashed the game during testing. Studio therefore allows one fixed family among Chinese, Japanese and Eastern Europe per design. Test a single event after a language change.
+- **Readout colours.** Normal speed, gear and mileage accept the colour picker, six-digit HEX, RGB and recent colours from this session. For example, type `#A855F7` under **Gear colour** and press Enter. Speed and mileage also support 50–100% opacity.
+- **Top speed colour.** Choose it separately under **Speed**. The warning uses the game palette. For a colour outside that palette, compare **Requested**, the suggested match and the current output. Click **Use nearest** to accept the suggestion or **Cancel** to keep the current colour. Toggle **Overspeed** in the preview to compare states. The game decides when to switch colours and when to return to normal as you slow down. Gear and the warning can each use **Team colour**.
 
 For separate Racer and Cop designs, open the corresponding scene and stage only the intended targets. Modes that share one file change together. Changing the needle tint leaves the global palette intact. Exit the game before applying text or tint changes for the most predictable result.
 
-Press **Alt + 6**. If you have a custom dashboard, choose **Save in-game set** first to keep the current files for each scene together. The editor shows one reference dashboard. A scene warning means other files contain different artwork.
+### Design and apply
 
 1. **Add a background.** Choose **Background → Add background** or drop a PNG, JPG, WebP or compatible DDS. Or open **Studio artwork** for **Sunset**, **Alpine** and **Aurora**, generated locally. Studio clips the artwork to the existing dial plate, keeping the separate marks and needle. **Fill** crops the edges to preserve proportions. **Fit** keeps the whole image. **Stretch** changes its proportions.
 2. **Frame your image.** Drag the artwork to move it. Use **Ctrl + scroll** to resize it and **Shift + drag** to pan the preview. The right panel lets you rotate, flip, centre, adjust position and control image and plate opacity. Disable an image temporarily to see the plate or remove it from the design. For bright artwork, try **Darken readout areas** on the plate. An opaque image may obscure the redline. **Blend RPM digit backing** also edits the RPM digits to help them blend into the background. It requires visible digits without a replacement image.
@@ -147,7 +164,7 @@ If game files change, press **F5** and reload the designer. Opening an older des
 
 ## What Studio changes in the game
 
-Studio replaces decal textures and linked icons, loading screens, dashboard textures and video files. It reads event links from game data. It does not patch the executable or DLLs, inject code into the game process, change race rules or vehicle performance, or overwrite saves. Asset changes still affect local game files. No guarantee about online play is implied. To keep an installation unchanged, use previews and exports without applying changes to it.
+Studio changes decal textures and linked icons, loading screens, dashboard textures and local display styles, and video files. Readout edits leave shared game fonts and the global colour palette intact. Studio reads event links from game data. It does not patch the executable or DLLs, inject code into the game process, change race rules or vehicle performance, or overwrite saves. Asset changes still affect local game files. No guarantee about online play is implied. To keep an installation unchanged, use previews and exports without applying changes to it.
 
 ## Requirements and troubleshooting
 

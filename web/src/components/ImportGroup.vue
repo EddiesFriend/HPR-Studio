@@ -9,7 +9,8 @@ import {api} from '../api'
 import {type Asset,type FileItem,type Source,type Variant,capitalize,dimensions,files,kindName,title,versionName,secondaryRef,details} from '../model'
 import Choice from './Choice.vue'
 import QualityControl from './QualityControl.vue'
-import {outputQuality,type Quality} from '../quality'
+import {outputQuality,qualityLabel,qualities,pairId,currentQuality,type QualityChoice} from '../quality'
+import {useQuality} from '../useQuality'
 import Modal from './Modal.vue'
 import Shot from './Shot.vue'
 
@@ -25,7 +26,15 @@ const job=computed(()=>session.value.jobs.find(j=>j.id===jobId.value))
 let disposed=false
 const entries=computed(()=>assets.value.filter(a=>a.kind===kind))
 const loading=kind==='loading',random=ref(loading&&!!group.random)
-const quality=ref<Quality>()
+const quality=ref<QualityChoice>('auto')
+const overrides=ref<Record<string,QualityChoice>>({})
+const rowId=(row:Row)=>pairId(row.key,row.source?.id||'')
+const choiceFor=(row:Row)=>overrides.value[rowId(row)]||quality.value
+function override(row:Row,e:Event){
+ const v=(e.target as HTMLSelectElement).value as QualityChoice
+ if(v===quality.value)delete overrides.value[rowId(row)]
+ else overrides.value[rowId(row)]=v
+}
 const clear={scene:'',mode:'',faction:'',region:'',query:'',state:''}
 const scope=reactive({...clear,...(loading&&nowPage.value==='loading'?filters:{})})
 const optionsFor=(k:'scene'|'region'|'mode')=>Array.from(new Set((db.value?.events||[]).map(e=>e[k]).filter(Boolean)))
@@ -42,6 +51,7 @@ const order=ref<number[]>([])
 const targetCount=computed(()=>impact.value.targets.length)
 const extra=computed(()=>random.value?Math.max(0,rows.value.length-targetCount.value):0)
 function reshuffle(retry=true){
+ overrides.value={}
  const next=distribute(rows.value.length,targetCount.value)
  if(retry&&rows.value.length>1&&next.length&&next.every((v,i)=>v===order.value[i])){
   // A second click should give a visibly different plan, even with two files.
@@ -107,6 +117,21 @@ const report=computed(()=>{
   return {...p,issue}
  })
 })
+const candidates=computed(()=>report.value.flatMap(({row,targets,issue})=>issue?[]:targets.map(f=>({
+ key:f.key,variant:f.variant,baseSha:f.sha256,draftRev:f.draftRev??null,source:row.source!.id,
+ params:{fit:fit.value,passthrough:passthrough(row.source),picker:icon.value,icon:icon.value,
+  quality:outputQuality(f,choiceFor(row),passthrough(row.source)),
+  compensate:compensate.value,audio:audio.value&&!!row.source?.info.audio,matte:'#101114'}
+}))))
+const {plan:output,error:qualityError,pending:estimating,blocked:qualityBlocked,retry:retryQuality}=
+ useQuality(computed(()=>loading?candidates.value:[]))
+const hasOverrides=computed(()=>report.value.some(({row,issue})=>!issue&&overrides.value[rowId(row)]))
+function rowLabel(row:Row,k:QualityChoice){
+ const actual=output.value?.outputs[row.key]
+ if((k==='auto'||k==='keep')&&choiceFor(row)===k&&actual?.quality&&!estimating.value)
+  return (k==='auto'?copy('自动','Auto'):copy('沿用','Keep'))+' · '+qualityLabel(actual.quality)
+ return qualityLabel(k)
+}
 async function choose(n:number){
  matchRow.value=matchRow.value===n?-1:n
  if(matchRow.value<0)return
@@ -127,10 +152,10 @@ function release(row:Row){if(row.source?.url)void api('unpin',{url:row.source.ur
 function close(){if(!busy.value)importGroup.value=undefined}
 function selectionStamp(){
  return JSON.stringify([random.value,fit.value,quality.value,icon.value,compensate.value,audio.value,
-  report.value.map(({row,targets})=>[row.source?.id,targets.map(f=>[f.rel,f.sha256,f.draftRev])])])
+  report.value.map(({row,targets})=>[row.source?.id,choiceFor(row),targets.map(f=>[f.rel,f.sha256,f.draftRev])])])
 }
 function request(){
- if(busy.value||invalid.value.length||!intended.value.length)return
+ if(busy.value||invalid.value.length||!intended.value.length||qualityBlocked.value)return
  matchRow.value=-1
  if(pending.value||extra.value){
   const expected=selectionStamp()
@@ -146,17 +171,12 @@ function request(){
  else prepare()
 }
 async function prepare(){
- if(invalid.value.length||!intended.value.length)return
+ if(invalid.value.length||!intended.value.length||qualityBlocked.value)return
  error.value='';mode.value='prepare';jobId.value=''
- const items=report.value.flatMap(({row,targets})=>targets.map(f=>({
-  key:f.key,variant:f.variant,baseSha:f.sha256,draftRev:f.draftRev??null,source:row.source!.id,
-  params:{fit:fit.value,passthrough:passthrough(row.source),picker:icon.value,icon:icon.value,
-   quality:outputQuality(f,quality.value,passthrough(row.source)),
-   compensate:compensate.value,audio:audio.value&&!!row.source?.info.audio,matte:'#101114'}
- })))
+ const items=candidates.value
  try{
   const selected=intended.value.map(f=>f.rel)
-  const done=await run('stage',{items},{refresh:true,focus:true,onId:id=>jobId.value=id})
+  const done=await run('stage',{items,display:output.value?.display},{refresh:true,focus:true,onId:id=>jobId.value=id})
   checked.value=[];importGroup.value=undefined;pendingBatch.value=selected;navigate('pending')
   notify(tr('已生成并校验 ')+done.count+tr(' 份待用版本，尚未改动游戏。',done.count),'success')
  }catch(e){error.value=(e as Error).message+tr('。待应用列表保持不变。')}
@@ -221,9 +241,10 @@ onBeforeUnmount(()=>{disposed=true;rows.value.forEach(release)})
     <span v-if="invalid.length" class="small accent">{{invalid.length}} {{tr("项需处理",invalid.length)}}</span>
     <span v-else class="small muted">{{tr("将生成")}} {{intended.length}} {{tr("个版本",intended.length)}}{{pending?tr(' · 替换 ')+pending+tr(' 个草稿',pending):''}}</span>
    </div>
-   <div v-if="loading&&pictures.length&&!busy" class="picture-options">
-    <QualityControl v-model="quality" :targets="pictures" compact/>
-    <div class="row gap8">
+   <div v-if="loading&&candidates.length&&!busy" class="picture-options">
+    <QualityControl v-model="quality" :targets="pictures" compact allow-auto :plan="output" :pending="estimating"
+     :error="qualityError" :overrides="hasOverrides" @retry="retryQuality" @uniform="overrides={}"/>
+    <div class="row gap8" v-if="pictures.length">
      <small class="muted">{{tr("画面适配")}}</small>
      <div class="segment">
       <button v-for="(label,key) of fitLabels" :key="key" :class="{active:fit===key}" @click="fit=key">{{label}}</button>
@@ -232,7 +253,7 @@ onBeforeUnmount(()=>{disposed=true;rows.value.forEach(release)})
    </div>
    <div v-if="report.length" class="sheet scroll" :class="{shuffled:random}">
     <div class="entry" v-for="({row,a,targets,issue},n) of report" :key="random?row.key:row.source?.id||n">
-     <div class="pair row gap12" :class="{problem:!!issue}" data-import-row>
+     <div class="pair row gap12" :class="{problem:!!issue,picture:loading}" data-import-row>
       <div class="post" :class="{checker:decal,pattern:decal}">
        <img v-if="row.source" :src="row.source.url" alt="" loading="lazy" decoding="async"/>
        <ImageOff v-else class="muted"/>
@@ -252,6 +273,11 @@ onBeforeUnmount(()=>{disposed=true;rows.value.forEach(release)})
        </div>
        <ChevronDown v-if="!random" class="muted"/>
       </button>
+      <select v-if="loading&&!issue&&row.source?.kind==='picture'&&targets[0]&&currentQuality(targets[0].info)&&!output?.outputs[row.key]?.fixed"
+       class="pick per-row" :aria-label="row.name+' · '+copy('输出画质','Output quality')" data-quality-row
+       :value="choiceFor(row)" :disabled="busy" @change="override(row,$event)">
+       <option v-for="k in (['auto',...qualities,'keep'] as QualityChoice[])" :key="k" :value="k">{{rowLabel(row,k)}}</option>
+      </select>
       <Choice v-if="video&&a" v-model="row.variant" :label="tr('目标目录')" :options="variants(a)" :placeholder="variants(a).some(o=>o.value===row.variant)?undefined:tr('请选择')" :disabled="busy" class="which"/>
       <button v-if="!random" class="icon small" :title="tr('从本次配对移除')" :disabled="busy" @click="remove(n)"><X/></button>
      </div>
@@ -292,7 +318,7 @@ onBeforeUnmount(()=>{disposed=true;rows.value.forEach(release)})
    <button class="btn" v-if="busy" :disabled="!job?.canCancel" @click="cancelJob(jobId)">{{tr("取消任务")}}</button>
    <template v-else>
     <button class="btn" @click="close">{{tr("关闭")}}</button>
-    <button v-if="rows.length" class="btn primary" data-prepare-group :disabled="!!invalid.length||!intended.length" @click="request"><FileCheck/>{{tr("生成待用版本")}}</button>
+    <button v-if="rows.length" class="btn primary" data-prepare-group :disabled="!!invalid.length||!intended.length||qualityBlocked" @click="request"><FileCheck/>{{tr("生成待用版本")}}</button>
    </template>
   </template>
  </Modal>
@@ -335,7 +361,11 @@ onBeforeUnmount(()=>{disposed=true;rows.value.forEach(release)})
 .targets .on{color:var(--accent)}
 .targets .shot{width:54px;height:36px}
 .setup{gap:20px}
-.picture-options{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.picture-options{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px}
+.picture .target{flex-basis:32%}
+.per-row{flex:none;width:128px;cursor:pointer;font-size:.89rem;padding:5px}
+.per-row option{color:var(--ink);background:var(--plate)}
+@media(max-width:815px){.picture .target{flex-basis:29%}.picture{gap:7px}.picture .target .shot{width:48px;height:36px}}
 @media(max-width:925px){.picture-options{grid-template-columns:1fr;gap:6px}}
 .which{width:85px}
 @media(max-height:620px){.sheet{max-height:186px}.pair{padding-block:4px}.options{padding-block:6px}.targets{max-height:108px}}

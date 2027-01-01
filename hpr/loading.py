@@ -79,12 +79,27 @@ def inspect(source: Path | bytes):
     m = re.fullmatch(rb'<ResourceStringTable>\s*<Resource id="([\da-fA-F]{16})" type="RwRaster" name="(\d+)"/>\s*</ResourceStringTable>\s*', xml)
     if not m or int(m[1],16) != obj[0]:
         raise ValueError("纹理名称、内部 ID 或尾表损坏")
-    return dict(id=m[2].decode(), internal_id=f"{obj[0]:08X}", width=w, height=h, format="BGRA8" if hd else "BC1",
+    surface = (w, h, "BGRA8" if hd else "BC1")
+    return dict(id=m[2].decode(), internal_id=f"{obj[0]:08X}", width=w, height=h, format=surface[2],
+                switchable=surface in _BY_SURFACE and data[:body] == _canonical_header(obj[0], surface),
                 mips=1, offset=body, capacity=plain[1], editable=True, ratio="16:9")
 
 
 def _surface(info):
     return info["width"], info["height"], info["format"]
+
+
+def known(info):
+    return _surface(info) in _BY_SURFACE
+
+
+def switchable(info, path: Path):
+    """Old indexes lack this flag. Read one header without rescanning the library."""
+    if not known(info):
+        return False
+    with path.open("rb") as stream:
+        return info["offset"] == 256 and stream.read(256) == _canonical_header(
+            int(info["internal_id"], 16), _surface(info))
 
 
 def spec(source) -> str:

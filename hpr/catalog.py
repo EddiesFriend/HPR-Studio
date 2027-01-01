@@ -189,6 +189,13 @@ def inspect(game, rel, base: Snapshot | None, previous=None, *, deep=False):
         row.update(size=size, mtime=stamp, identity=inode)
         if (previous and not deep and marker and previous.get("rel") == rel
                 and previous["baseline"] == row["baseline"] and _matches(previous, version)):
+            if kind == "loading" and "switchable" not in previous["info"]:
+                # Populate the old index once. A manual batch setting must skip
+                # custom headers even when their dimensions match a stock mode.
+                info = previous["info"]
+                can_switch = loading.switchable(info, p)
+                require(file_version(p) == version, "读取过程中素材被修改，请刷新索引")
+                return {**previous, "info": {**info, "switchable": can_switch}}, False
             return previous, False
         if kind in ("extra", "decal"):
             info = decals.inspect(p)

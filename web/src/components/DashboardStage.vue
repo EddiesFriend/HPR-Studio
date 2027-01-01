@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import {computed,onBeforeUnmount,onMounted,ref,reactive,watch} from 'vue'
+import {computed,inject,onBeforeUnmount,onMounted,ref,reactive,watch} from 'vue'
 import {Play,Pause,Split,Sun,Moon,ImagePlus,Scan,ZoomIn,ZoomOut,Crosshair,Wrench,Gauge,Eye,Move,Info,SlidersHorizontal,CarFront,ShieldCheck} from 'lucide-vue-next'
 import {text as t} from '../locale'
 import {clamp,ctx,acceleration,startState,type Images,type Surface,type HudStyles} from '../dashboard'
 import {artMovement,dimensions,drawGauge,road,selection,partAt,type View,type Layout} from '../dashboardScene'
+import {fontKey} from '../dashboardFonts'
 import Choice from './Choice.vue'
 import Dial from './Dial.vue'
 const p=defineProps<{styles:HudStyles,originalStyles:HudStyles,parts:Images,current:Images,masks:Images,selected:string,scene?:Surface,canMove:boolean,disabled:boolean,cop:boolean}>()
-const emit=defineEmits<{select:[id:string],move:[x:number,y:number],scene:[],zoomImage:[factor:number]}>()
+const emit=defineEmits<{team:[cop:boolean],select:[id:string],move:[x:number,y:number],scene:[],zoomImage:[factor:number]}>()
 const screen=ref<HTMLCanvasElement>()
+const fonts=inject(fontKey)!
 const settings=ref(false),compact=ref(false),showControls=ref(true)
 const simulation=reactive(startState(p.cop)),playing=ref(false)
+watch(()=>simulation.cop,cop=>emit('team',cop))
 const view=ref<View>('studio'),aspect=ref('16:9'),zoom=ref(1),pan=reactive({x:0,y:0})
 const compare=ref(false),cut=ref(.5),before=ref(false),highlight=ref(false),focus=ref(false)
 const sceneRatio=computed(()=>{const [a,b]=aspect.value.split(':').map(Number);return a/b})
@@ -21,11 +24,11 @@ const choices=computed(()=>[
  ...(p.scene?[{value:'custom',label:t('我的截图','My screenshot')}]:[])
 ])
 const bg=computed(()=>view.value==='studio'?undefined:view.value==='custom'?p.scene:road(view.value,sceneRatio.value))
-const hints=computed(()=>t('车速、挡位和里程为模拟文字。0 挡表示空挡。游戏字体随语言变化，极速提示的触发、红区和弧条由车辆及游戏状态决定。','Speed, gear and mileage are simulated. Gear 0 is neutral. Fonts, warning thresholds, redline and bars depend on the game, language and car.'))
+const hints=computed(()=>t('挡位 −1 为倒挡，0 为空挡。读数为模拟值，字距和位置可能与游戏略有不同。极速提示、红区和弧条由车辆及游戏状态决定。','Gear −1 is reverse, 0 is neutral. Simulated text spacing and placement may differ slightly in game. Alerts, redline and bars depend on the game and car.'))
 const sliders=computed(()=>[
  {key:'speed' as const,label:t('车速','Speed'),min:0,max:400,step:1,unit:'km/h'},
  {key:'rpm' as const,label:t('转速','Rev speed'),min:0,max:9500,step:50,unit:'rpm'},
- {key:'gear' as const,label:t('挡位','Gear'),min:0,max:7,step:1,unit:''},
+ {key:'gear' as const,label:t('挡位','Gear'),min:-1,max:7,step:1,unit:simulation.gear<0?'R':!simulation.gear?'N':''},
  {key:'nos' as const,label:t('氮气','Nitrous'),min:0,max:100,step:1,unit:'%'}
 ])
 const size=reactive({w:0,h:0})
@@ -54,7 +57,7 @@ function adjust(key:'speed'|'rpm'|'gear'|'nos',v:number){
 function paint(context:CanvasRenderingContext2D,frame:Layout,art:Images,selected=false){
  context.save()
  context.translate(frame.x,frame.y);context.scale(frame.scale,frame.scale)
- drawGauge(context,art,simulation,art===p.current?p.originalStyles:p.styles)
+ drawGauge(context,art,simulation,art===p.current?p.originalStyles:p.styles,fonts.value)
  if(selected&&view.value==='studio'&&(highlight.value||focus.value))selection(context,p.selected,simulation,frame.scale)
  context.restore()
 }
@@ -97,7 +100,7 @@ function resize(){
  size.w=r.width;size.h=r.height;request()
 }
 watch(()=>p.parts,()=>{before.value=false})
-watch([layout,()=>p.styles,()=>p.originalStyles,()=>p.parts,()=>p.current,bg,simulation,compare,cut,before,highlight,focus],request)
+watch([layout,fonts,()=>p.styles,()=>p.originalStyles,()=>p.parts,()=>p.current,bg,simulation,compare,cut,before,highlight,focus],request)
 watch(()=>p.selected,()=>{
  highlight.value=true
  window.clearTimeout(flash);flash=window.setTimeout(()=>highlight.value=false,900)
@@ -140,7 +143,7 @@ function grab(e:PointerEvent){
    }
  }
  c.onpointerup=()=>{
-   if(!moved&&e.button===0&&id&&p.parts[id])emit('select',id)
+   if(!moved&&e.button===0&&id&&(p.parts[id]||p.styles[id]))emit('select',id)
  }
  c.onlostpointercapture=()=>{c.onpointermove=null;c.onpointerup=null}
 }
@@ -169,7 +172,7 @@ function grab(e:PointerEvent){
   </div>
   <div class="zoom row gap4">
    <span v-if="canMove&&view==='studio'&&!before&&!compare" class="row gap6 small muted ellipsis" :title="t('拖动图片，Ctrl + 滚轮缩放图片，Shift + 拖动平移视图','Drag artwork, Ctrl + wheel to resize, Shift + drag to pan')"><Move/><span class="ellipsis">{{t('拖动图片 · Ctrl + 滚轮缩放','Drag art · Ctrl + scroll to size')}}</span></span>
-   <span v-else class="row gap6 small muted" :title="hints"><Info/><span class="ellipsis">{{t('模拟预览 · 文字由游戏绘制','Simulation · Game draws text')}}</span></span>
+   <span v-else class="row gap6 small muted" :title="hints"><Info/><span class="ellipsis">{{Object.keys(fonts.faces).length===5?t('模拟预览 · 游戏字形','Simulation · Game glyphs'):t('模拟预览 · 部分字形为估计','Simulation · Estimated glyphs')}}</span></span>
    <span class="grow"/>
    <button class="icon small" :title="t('缩小预览','Zoom out')" @click="zoomPreview(zoom/1.25)" :disabled="zoom<=.5"><ZoomOut/></button>
    <button class="tool small race" @click="fit" :title="t('重置视图','Reset view')">{{Math.round(zoom*100)}}%</button>
