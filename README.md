@@ -1,10 +1,14 @@
 # HPR Studio
 
-**Windows x64 · 简体中文 / English · v1.1.1**
+[![Download HPR Studio 1.1.1 for Windows x64](https://img.shields.io/badge/Download_for_Windows-x64%20%20%7C%20%20v1.1.1-ff943f?style=for-the-badge&labelColor=24272d)](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.1.1/HPR-Studio-v1.1.1-Windows-x64.zip)
+
+**[下载 Windows x64 运行包 · ZIP · 44 MB](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.1.1/HPR-Studio-v1.1.1-Windows-x64.zip)** · [Release notes / 版本说明](https://github.com/EddiesFriend/HPR-Studio/releases/tag/v1.1.1)
+
+Extract the entire ZIP, then run **HPR Studio.exe**. 完整解压后双击 **HPR Studio.exe**。
 
 A desktop asset editor for the PC edition of **Need for Speed Hot Pursuit Remastered**. Preview your own artwork in context, review every affected file, and undo changes from local history.
 
-[English guide](USER_GUIDE_EN.md) · [中文使用说明](USER_GUIDE.md) · [Release notes](RELEASE_NOTES.md) · [Build on Windows](docs/BUILD.md) · [MIT](LICENSE)
+[English guide](USER_GUIDE_EN.md) · [中文使用说明](USER_GUIDE.md) · [Changelog](RELEASE_NOTES.md) · [Build on Windows](docs/BUILD.md) · [MIT](LICENSE)
 
 ## What you can edit
 
@@ -18,7 +22,7 @@ Loading screens and videos use their numeric IDs so titles stay accurate after r
 
 ### Getting started
 
-- **Testing the Windows build?** Extract the entire Windows x64 ZIP to a writable local folder outside the game. Launch `HPR Studio.exe`, check your game path and inspect the backup page. A verified backup is required before writing. It preserves your existing edits.
+- **Windows users** · Extract the entire Windows x64 ZIP to a writable local folder outside the game. Launch `HPR Studio.exe`, check your game path and inspect the backup page. A verified backup is required before writing. It preserves your existing edits.
 - **Cloned this repository?** This is the source tree. Follow the [Windows build instructions](docs/BUILD.md) for the WebView2 host, Vue frontend, Python engine and media runtime. The GitHub source ZIP does not include a runnable app.
 - **Video conversion** uses [RAD Video Tools](https://www.radgametools.com/bnkdown.htm), obtained separately. If needed, Studio offers one-time setup on your first import. You can skip it and enable it later in Settings. Your media stays local.
 
@@ -26,9 +30,9 @@ Loading screens and videos use their numeric IDs so titles stay accurate after r
 
 HPR Studio 用于管理《极品飞车 14 热力追踪 重制版》PC 版的车贴、赛事加载图和背景视频。可从透明图生成车贴及关联图标，按赛事条件批量分配加载图，也可以分别替换普通与 4K 目录中的视频。素材库默认显示加载图和视频的数字 ID，保留赛事、场景和个人标注。
 
-内测用户请完整解压 Windows x64 包，双击 **HPR Studio.exe**，先核对游戏目录和备份。生成待用版本后，检查所有共用该素材的赛事，再确认应用。首次接管备份保留当时已有的修改。请勿分享运行后的工作目录。
+首次使用请先核对游戏目录和备份。生成待用版本后，检查所有共用该素材的赛事，再确认应用。首次接管备份保留当时已有的修改。请勿分享运行后的工作目录。
 
-GitHub 的 **Download ZIP** 提供源码。自行构建请阅读[构建与分发](docs/BUILD.md)。视频转换依赖单独获取的 RAD Video Tools。首次导入视频时可按提示获取、选择已有工具或跳过。
+普通玩家请用页面顶部的[下载按钮](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.1.1/HPR-Studio-v1.1.1-Windows-x64.zip)。GitHub 的 **Code → Download ZIP** 只提供源码。自行构建请阅读[构建与分发](docs/BUILD.md)。视频转换依赖单独获取的 RAD Video Tools。首次导入视频时可按提示获取、选择已有工具或跳过。
 
 ## Scope and licensing
 
