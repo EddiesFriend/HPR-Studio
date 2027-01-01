@@ -26,6 +26,8 @@ import Research from './components/Research.vue'
 import Settings from './components/Settings.vue'
 import History from './components/History.vue'
 import Backups from './components/Backups.vue'
+import BackupPrompt from './components/BackupPrompt.vue'
+import {backupBlock,backupPrompt,demandBackup} from './studio'
 import Schemes from './components/Schemes.vue'
 import SchemeForm from './components/SchemeForm.vue'
 import ExportDialog from './components/Export.vue'
@@ -33,7 +35,7 @@ import ImportGroup from './components/ImportGroup.vue'
 import {dashboardDirty,focusTick,showInspector,exportItems,importGroup,radWelcome,radSetup,radProblem,radProgress,configuring,dismissRad} from './studio'
 const drag=ref(0)
 const active=computed(()=>activeJobs.value.find(j=>j.id===jobFocus.value)||activeJobs.value[0])
-const incomplete=computed(()=>!db.value?.details.backup||!!db.value?.details.interrupted.length||!!db.value?.details.problems.length)
+const incomplete=computed(()=>!db.value?.details.backup||!!backupBlock.value||!!db.value?.details.problems.length)
 const waiting=computed(()=>drafts.value.length)
 const statusNames={get waiting(){return tr('排队中')},get working(){return tr('进行中')},get failed(){return tr('失败')},get cancelled(){return tr('已取消')},get conflict(){return tr('冲突')},get done(){return tr('完成')}}
 const gallery=computed(()=>collection.includes(nowPage.value))
@@ -51,7 +53,7 @@ function keys(e:KeyboardEvent){
  if(e.key==='Escape'&&tasksVisible.value){tasksVisible.value=false;return}
  if(overlay.value||!db.value)return
  if((e.key==='k'||e.key==='K')&&e.ctrlKey){e.preventDefault();searchVisible.value=true;return}
- if((e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable]'))return
+ if(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable]'))return
  if(e.altKey&&e.key.length===1){
   const target=allPages.find(p=>p.hotkey===e.key)
   if(target){e.preventDefault();navigate(target.id)}
@@ -106,7 +108,7 @@ onUnmounted(()=>window.removeEventListener('keydown',keys))
     </nav>
     <main class="surface grow">
      <button v-if="incomplete&&!['backup','settings'].includes(nowPage)" class="warnbar" @click="navigate('backup')">
-      <ShieldAlert/>{{db.details.interrupted.length?tr('发现中断的写入，请先恢复'):db.details.backup?tr('备份或游戏版本需要检查'):tr('请先建立完整备份，当前可浏览和编辑素材')}}<ArrowRight/>
+      <ShieldAlert/>{{db.details.interrupted.length?tr('发现中断的写入，请先恢复'):db.details.backup||backupBlock?tr('备份或游戏版本需要检查'):text('可先浏览和编辑素材，首次应用时设置备份','Browse and edit now. Set up backup the first time you apply.')}}<ArrowRight/>
      </button>
      <div class="grow region">
       <Home v-if="nowPage==='home'"/>
@@ -154,7 +156,7 @@ onUnmounted(()=>window.removeEventListener('keydown',keys))
    <div class="row gap6" :class="{positive:session.gameOn}"><Gamepad2/><span>{{session.gameOn?tr('游戏运行中'):tr('游戏未运行')}}</span></div>
    <span class="sep"/>
    <button class="row gap6" :class="{accent:incomplete}" @click="navigate('backup')">
-    <ShieldCheck v-if="!incomplete"/><ShieldAlert v-else/>{{incomplete?tr('检查备份'):tr('已关联首次备份')}}
+    <ShieldCheck v-if="!incomplete"/><ShieldAlert v-else/>{{incomplete?tr('检查备份'):demandBackup?text('按需备份','On-demand backup'):text('完整备份','Full backup')}}
    </button>
    <span class="grow"/>
    <button class="active-task ellipsis" v-if="active" @click="tasksVisible=true"><LoaderCircle class="spinner accent"/><span class="ellipsis">{{active.title}} · {{active.detail}}</span><b class="mono">{{taskLabel(active.progress)}}</b></button>
@@ -169,6 +171,7 @@ onUnmounted(()=>window.removeEventListener('keydown',keys))
   <QuickFind v-if="searchVisible"/>
   <Annotate v-if="annotated" :key="annotated"/>
   <SchemeForm v-if="schemeItems"/>
+  <BackupPrompt v-if="backupPrompt"/>
   <Review v-if="review"/>
   <ExportDialog v-if="exportItems"/>
   <ImportGroup v-if="importGroup"/>

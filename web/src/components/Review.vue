@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import {tr} from '../locale'
+import {tr,text as t} from '../locale'
 import {ref,computed,watch} from 'vue'
 import {ArrowRight,Clock,Check,ShieldCheck,AlertTriangle,ChevronDown,LockKeyhole,Gamepad2,LoaderCircle,Inbox} from 'lucide-vue-next'
 import {type ReviewItem,originName,prettyBytes,versionName,title} from '../model'
-import {review,session,db,index,byPath,mapping,fileRaces,run,notify,navigate,cancelJob,fail,rescan} from '../studio'
+import {review,session,db,index,byPath,mapping,fileRaces,run,notify,navigate,cancelJob,fail,rescan,backupBlock,demandBackup} from '../studio'
 import Modal from './Modal.vue'
 import Shot from './Shot.vue'
 const plan=review.value!
+const backupId=db.value?.details.backup?.manifest_sha256
+const recovery=ref('')
+const backupIssue=computed(()=>!applying.value&&(recovery.value==='backup'||!!backupBlock.value||db.value?.details.backup?.manifest_sha256!==backupId))
+function manage(){review.value=undefined;navigate('backup')}
 const game=ref(plan.running)
 const applying=ref(false),left=ref(false),external=ref(false),error=ref(''),jobId=ref('')
 const mode=ref<'after'|'live'|'now'>(game.value?'after':'now')
@@ -20,7 +24,7 @@ const stale=computed(()=>{
   return index.value.get(key)?.files[v as ReviewItem['variant']]?.draftRev!==revision
  })
 })
-const permitted=computed(()=>!stale.value&&!applying.value&&(!needsScene.value||plan.canHot&&left.value)&&(!plan.external||external.value))
+const permitted=computed(()=>!backupIssue.value&&!stale.value&&!applying.value&&(!needsScene.value||plan.canHot&&left.value)&&(!plan.external||external.value))
 const progress=computed(()=>session.value.jobs.find(j=>j.id===jobId.value))
 const sources=(r:any)=>r.id?{id:String(r.id)}:undefined
 const showCount=ref(10)
@@ -54,9 +58,14 @@ async function submit(){
    notify(session.value.paused?tr('已保存至暂停中的队列，请在待应用中恢复执行。'):tr('已加入退出队列。保持工作室打开，游戏退出后会再次核验。'),'success',tr('查看队列'),()=>navigate('pending'))
   }else{
    const detail=value.hot?value.instructions.join(' '):tr('启动游戏后查看实际效果。')
-   notify(tr('已写入并复核 ')+value.count+tr(' 个文件。',value.count)+detail,'success',tr('查看记录'),()=>navigate('history'))
+   notify(tr('已写入并复核 ')+value.count+tr(' 个文件。',value.count)+t('',' ')+detail,'success',tr('查看记录'),()=>navigate('history'))
   }
- }catch(e){error.value=(e as Error).message;applying.value=false}
+ }catch(e){
+  error.value=(e as Error).message
+  const job=e as {recovery?:string,status?:string}
+  recovery.value=job.recovery||(job.status==='conflict'?'scan':'')
+  applying.value=false
+ }
 }
 </script>
 <template>
@@ -81,7 +90,7 @@ async function submit(){
      </template>
      <div class="stack gap4 grow">
       <div class="row gap6">
-       <b class="ellipsis">{{r.from==='icons'?r.name:index.get(r.key)?title(index.get(r.key)!,r.variant):r.name}}</b><small class="muted">{{versionName[r.variant]}} · {{originName[r.from]}}</small><span v-if="r.external" class="badge danger">{{tr("外部改动")}}</span>
+       <b class="wrap">{{r.from==='icons'?r.name:index.get(r.key)?title(index.get(r.key)!,r.variant):r.name}}</b><small class="muted">{{versionName[r.variant]}} · {{demandBackup&&r.from==='baseline'?t('首次写入前','Before first write'):originName[r.from]}}</small><span v-if="r.external" class="badge danger">{{tr("外部改动")}}</span>
       </div>
       <button v-if="r.owners&&r.owners.length>1" type="button" class="row gap4 link small peek" :aria-expanded="visibleSlots.includes(r.rel)" data-slots @click="toggleRow(r.rel)">
        {{visibleSlots.includes(r.rel)?tr('收起对比'):tr('查看全部 ')+r.owners.length+tr(' 个图标',r.owners.length)}}<ChevronDown/>
@@ -112,6 +121,12 @@ async function submit(){
     </div>
     <button v-if="plan.items.length>showCount" class="tool small fill" @click="showCount+=40">{{tr("继续查看 · 剩余")}} {{plan.items.length-showCount}} {{tr("个",plan.items.length-showCount)}}</button>
    </div>
+   <div class="stack gap6 backup-cost" v-if="demandBackup" data-backup-plan>
+    <div class="row gap8"><ShieldCheck class="positive"/><b>{{t('按需备份','On-demand backup')}}</b>
+     <b class="accent" v-if="plan.backupCount">{{plan.backupCount}} {{tr('个文件',plan.backupCount)}} · {{prettyBytes(plan.backupBytes??0,2)}}</b>
+    </div>
+    <p class="small">{{plan.backupCount?t('写入前会自动备份并校验这些文件的当前版本。退出队列会在执行时备份。','Studio will back up and verify these new targets before writing. Queued changes are backed up when the queue runs.'):t('将复用已经保护的副本。','Studio will reuse the existing backups.')}}</p>
+   </div>
    <div class="hint"><ShieldCheck class="positive"/>{{tr("将先为每个目标保留当前版本。写入后逐项复核，可从修改记录恢复。")}}</div>
    <div v-if="game" class="running stack gap12">
     <div class="row"><Gamepad2 class="positive"/><b class="grow">{{tr("游戏运行中")}}</b>
@@ -135,24 +150,27 @@ async function submit(){
     <div class="row"><AlertTriangle/>{{tr("检测到外部改动，可能来自其他工具。请确认左侧的当前内容。")}}</div>
     <label class="check"><input type="checkbox" v-model="external" :disabled="applying"/>{{tr("我已核对改动，同意保留现有副本后替换")}}</label>
    </div>
-   <div class="callout error" v-if="error"><AlertTriangle/>{{error}}</div>
+   <div class="callout error" v-if="error||backupIssue"><AlertTriangle/>{{error||backupBlock||tr('备份或游戏版本需要检查')}}</div>
    <div class="stack gap6" v-if="applying">
     <div class="spread small"><span>{{progress?.detail||tr('复核待应用内容')}}</span><b class="race">{{Math.floor(100*(progress?.progress||0))}}%</b></div>
     <div class="progress"><i :style="{width:100*(progress?.progress||0)+'%'}"/></div>
    </div>
   </div>
   <template #actions>
-   <span class="grow muted small" v-if="!error">{{mode==='after'?tr('授权游戏退出后应用所列版本'):tr('仅写入列表内的游戏素材')}}</span>
+   <span class="grow muted small" v-if="!error&&!backupIssue">{{mode==='after'?tr('授权游戏退出后应用所列版本'):tr('仅写入列表内的游戏素材')}}</span>
    <button v-if="applying" class="btn" :disabled="!progress?.canCancel" @click="cancelJob(jobId)">{{progress?.canCancel?tr('取消准备'):tr('正在提交')}}</button>
    <template v-else>
-    <button class="btn" @click="review=undefined">{{error?tr('关闭'):tr('取消')}}</button>
-    <button v-if="error" class="btn primary" @click="review=undefined;rescan(true)">{{tr("重新核对索引")}}</button>
-    <button v-else class="btn primary" :disabled="!permitted" data-commit @click="submit"><Check/>{{label}}</button>
+    <button class="btn" @click="review=undefined">{{error||backupIssue?tr('关闭'):tr('取消')}}</button>
+    <button v-if="backupIssue" class="btn primary" @click="manage" data-backup-manage>{{tr("备份管理")}}</button>
+    <button v-else-if="error&&recovery==='scan'" class="btn primary" @click="review=undefined;rescan(true)">{{tr("重新核对索引")}}</button>
+    <button v-else-if="!error" class="btn primary" :disabled="!permitted" data-commit @click="submit"><Check/>{{label}}</button>
    </template>
   </template>
  </Modal>
 </template>
 <style scoped>
+.backup-cost{border:var(--line);border-radius:7px;padding:11px 14px;background:#ffffff03}
+.backup-cost b.accent{margin-left:auto}
 .diffs{border-block:var(--line);max-height:min(36vh,425px);min-height:68px;flex-shrink:0}
 .diff{padding:10px 1px}
 .file-change:not(:last-child){border-bottom:var(--line)}

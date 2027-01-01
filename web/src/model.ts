@@ -38,7 +38,7 @@ export type Race={
   map_x:number,map_z:number,loading_ids:string[],status:string,evidence:string,road_ids:number[],weather:string[],
   hours?:number,tier_zh:string,anchors:{id:number,x:number,z:number}[]
 }
-export type Reference={draftRevisions?:Record<string,string>,id:string,label:string,when:string,items:ReviewItem[],skipped:number,running:boolean,canHot:boolean,external:boolean,dependencies?:Record<string,string>,state?:string,error?:string}
+export type Reference={backupCount?:number,backupBytes?:number,recovery?:string,draftRevisions?:Record<string,string>,id:string,label:string,when:string,items:ReviewItem[],skipped:number,running:boolean,canHot:boolean,external:boolean,dependencies?:Record<string,string>,state?:string,error?:string}
 export type ReviewItem=RefSpec & {
   name:string,rel:string,before:string,after:string,beforeSize:number,afterSize:number,
   external:boolean,instruction:string,hot:string|null,iconIds?:number[],owners?:string[]
@@ -52,13 +52,14 @@ export type Library={
   framing?:Record<string,Framing>,
   revision:number,assets:Asset[],events:Race[],rad:string,schemes:Scheme[],queue:Reference[],
   details:{
+    blockReason?:string,incompleteCount?:number,
     game:string,data:string,build:{buildid:string,ea_version:string,platform:string},backup:any,otherBackups:any[],
-    history:Transaction[],versionChanged:boolean,profilesChanged?:boolean,missingProfiles?:string[],profileBackups?:any[],matchingBackup?:{path:string,count:number,started_at:string}|null,interrupted:string[],verified:any,problems:string[],scan:any,free:number,gameFree:number
+    history:Transaction[],versionChanged:boolean,profilesChanged?:boolean,missingProfiles?:string[],profileBackups?:any[],matchingBackup?:{path:string,count:number,started_at:string,mode?:'full'|'demand'}|null,interrupted:string[],verified:any,problems:string[],scan:any,free:number,gameFree:number
   },stock:{available:boolean,reason:string,total?:number,matched?:number,when?:string},sources:Record<string,string>,
   startup:any,guides:Guides|null,imports:{id:string,when:string,count:number}[],preferences?:Record<string,any>
 }
 export type Job={id:string,title:string,detail:string,action:string,created:number,finished:number,canCancel:boolean,
-  status:'waiting'|'working'|'failed'|'cancelled'|'conflict'|'done',progress:number,error:string,result?:any}
+  recovery?:string,status:'waiting'|'working'|'failed'|'cancelled'|'conflict'|'done',progress:number,error:string,result?:any}
 export type State={ready:boolean,revision:number,problem:string,paused:boolean,gameOn:boolean,jobs:Job[],options:string[]}
 export type Page=Kind|'home'|'favorites'|'map'|'startup'|'schemes'|'history'|'backup'|'research'|'settings'|'pending'
 export interface RenderParams{
@@ -119,4 +120,3 @@ export const ownsSlot=(t:Transaction,key:string)=>!!t.context?.sources?.some(s=>
 export const onlyIcon=(t:Transaction,f:FileItem)=>ownsSlot(t,f.key)&&!t.items.some(x=>x.rel===f.rel)
 export const fileLabel=(f:FileItem)=>f.variant==='file'?f.info.format||tr('文件'):versionName[f.variant]+tr(' 目录')
 export const capitalize=(name:string)=>name?.toLowerCase().replace(/(^|\s)([a-z])/g,(_,a,b)=>a+b.toUpperCase())||'—'
-

@@ -15,7 +15,7 @@ from .snapshot import Snapshot, make_snapshot, GAME_EXE, digest, now
 from .stock import Stock
 from .store import Database
 from .tasks import Task, explain
-from .vault import Vault, require, running, read_json, Conflict, RESOURCE
+from .vault import Vault, require, running, read_json, Conflict, RESOURCE, CATEGORY
 
 
 def safe_dir(base: Path, *parts):
@@ -124,13 +124,14 @@ class Installation:
         self._extra={}
         self._builds={}
         self._missing_receipts=set()
+        self.incomplete_count=0
         pinned=self.db.get("system","anchor")
         anchors={}
         for path in sorted(self.backups.iterdir()):
             if not path.is_dir() or path.resolve()!=path:
                 continue
             if not (path/"verified.json").is_file():
-                self.problems.append(path.name+" · 缺少校验完成标记")
+                self.incomplete_count+=1
                 continue
             try:
                 archive=Snapshot(path)
@@ -158,6 +159,7 @@ class Installation:
         if self.base:
             stamp=self.base.seal["manifest_sha256"]
             self.profiles=list(self._extra.get(stamp,{}).values())
+            self.base.include_assets([s for s in self.profiles if s.asset_batch])
             self.vault=Vault(self.base,self.game,self.data,version_guard=self.check_metadata,
                              supplements=self.profiles)
             # A sealed version takes precedence over observations made later
@@ -173,7 +175,7 @@ class Installation:
             if found-known:
                 self.db.put("system",receipts,sorted(known|found))
             if self._missing_receipts:
-                self.problems.append("已关联的补充备份缺失或损坏。请将完整的补充备份目录放回 backup 后重新打开工作室。")
+                self.problems.append("已关联的素材或资料备份缺失或损坏。请将备份目录放回原处后重新打开工作室。")
         self._update_coverage(current)
 
     def _matching(self, current, *, allow_legacy=False):
@@ -218,7 +220,7 @@ class Installation:
             require(current["state"] in (4,4+64,4+128,4+128+64), "Steam 安装状态正在变化，请稍后再试")
 
     def check_install(self):
-        require(self.base and self.vault, "尚未关联通过校验的接管前版本，请先建立完整备份")
+        require(self.base and self.vault, "请在备份管理中启用按需备份或建立完整备份")
         require(self.db.get("system","anchor",{}).get("id")==self.base.seal["manifest_sha256"],
                 "已关联备份发生切换，请重新打开工作室")
         require(self.db.get("system","unsafe")!=self.base.seal["manifest_sha256"],
@@ -251,7 +253,8 @@ class Installation:
         self.db.put("system","verified",result)
         return result
 
-    def create(self, task: Task, *, new_version=False):
+    def create(self, task: Task, *, new_version=False, mode="full"):
+        require(mode in ("full", "demand"), "请选择按需备份或完整备份")
         require(not running(),"请先退出游戏，再备份安装目录和档案")
         self.update_build()
         require(self.build.get("state") in (None,4), "Steam 安装状态正在变化，请稍后再试")
@@ -315,7 +318,8 @@ class Installation:
             result=make_snapshot(self.backups/name,sources,
                                  lambda v,n,s,p:task.update(offset+(.945-offset)*v/max(n,1),s+" · "+p),task.cancelled,
                                  before_seal=before_seal, cache_root=self.data, build=self.build,
-                                 supplement=supplement, seal_guard=seal_guard)
+                                 supplement=supplement, seal_guard=seal_guard,
+                                 demand=mode=="demand" and not supplement)
             target=supplement.seal["manifest_sha256"] if supplement else result["manifest_sha256"]
         with self.db.lock:
             self._connect(target)
@@ -325,6 +329,71 @@ class Installation:
             if self.db.get("system","unsafe")==target:
                 self.db.remove("system","unsafe")
         return result
+
+    def awaiting(self, row):
+        """True only for a genuinely new, editable file on a demand installation."""
+        rel=row["rel"]
+        return bool(self.base and self.base.demand and not self._missing_receipts
+                    and not row["baseline"] and rel not in self.base.files
+                    and (RESOURCE.fullmatch(rel) or CATEGORY.fullmatch(rel)))
+
+    def protect_targets(self, expected, task):
+        """Seal a new immutable batch after approval, before opening a write transaction.
+
+        The game paths here have been resolved from the index and checked against
+        the approved hashes. A sealed batch survives a cancelled or failed apply.
+        No historical file can silently acquire a replacement baseline.
+        """
+        if not self.base.demand:
+            return
+        needed={rel:value for rel,value in expected.items() if rel not in self.base.files}
+        if not needed:
+            return
+        stamp=self.base.seal["manifest_sha256"]
+        require(not self._missing_receipts and not self.vault.pending_recovery(),
+                "请先恢复缺失的备份或中断的写入")
+        old={item["rel"].casefold() for job in self.vault.history() if job.get("seal")==stamp
+             for item in job["items"]}
+        rows=self.db.physical()
+        for rel,value in needed.items():
+            task.check()
+            row=rows.get(rel)
+            require(row and self.awaiting(row) and row["sha256"]==value and not row["error"]
+                    and rel.casefold() not in old, "素材已变化或首次备份缺失，已停止应用")
+            # Catch queued edits made stale by another program before allocating
+            # a directory. The copy and independent reread still verify SHA-256.
+            path=catalog.mapped_path(self.game,rel)
+            require(catalog.matches_index(path,row) or digest(path)==value,
+                    "目标文件已变化，请重新扫描后再比较")
+        task.check()
+        name=time.strftime("%Y-%m-%d-%H%M%S")+"-"+uuid.uuid4().hex[:6]
+        target=self.backups/name
+        def guard():
+            task.check()
+            self.check_metadata()
+            check_targets(self.game,expected)
+        result=make_snapshot(target,{"game":self.game},
+                             lambda v,n,s,p:task.update(.09+.22*v/max(n,1),"按需备份 · "+s+" · "+p),
+                             task.cancelled,cache_root=self.data,supplement=self.base,
+                             assets=needed,seal_guard=guard)
+        batch=Snapshot(target).bind_cache(self.data)
+        token=result["manifest_sha256"]
+        require(batch.seal["manifest_sha256"]==token and
+                {k:r["sha256"] for k,r in batch.files.items()}==needed,
+                "按需备份未通过校验，未写入游戏")
+        with self.db.lock:
+            self.check_metadata()
+            receipts="profile_archives:"+stamp
+            with self.db.transaction() as c:
+                self.db.put_in(c,"system",receipts,sorted({*self.db.get("system",receipts,[]),token}))
+                for rel,value in needed.items():
+                    changed=c.execute("UPDATE files SET baseline=? WHERE rel=? AND sha256=? AND baseline=''",
+                                      (value,rel,value))
+                    require(changed.rowcount==1,"备份时目标文件已变化，请重新扫描")
+            self.base.include_assets([batch])
+            self.profiles.append(batch)
+            self._extra.setdefault(stamp,{})[token]=batch
+            self.vault.supplements=(*self.vault.supplements,batch)
 
     def verify(self,task: Task):
         require(self.base, "尚无首次备份")
@@ -351,17 +420,26 @@ class Installation:
         base=self.base
         seal=base.seal["manifest_sha256"]
         cached=self.db.get("system","stock",{})
-        rows=[k for k in base.files if RESOURCE.fullmatch(k)]
+        rows=[k for k in base.files.copy() if RESOURCE.fullmatch(k)]
+        hashes={k:base.files[k]["sha256"] for k in rows} if base.demand else {}
         # Existing v1.1 workspaces have no verdict for the newly allowed HUD
         # files. An identical game build does not imply an unchanged target set.
         if (cached.get("seal")==seal and cached.get("build")==self.stock.build
-                and set(cached.get("files", {}))==set(rows)):
+                and set(cached.get("files", {}))==set(rows) and cached.get("assetHashes",{})==hashes):
             return cached
         out=dict(seal=seal,build=self.stock.build,files={})
+        if base.demand:
+            out["assetHashes"]=hashes
         for i,rel in enumerate(rows):
             task.check()
             task.update((i+1)/len(rows),"比对本机 Steam 清单 · "+Path(rel).name)
-            verdict=self.stock.matches(rel,base.path/"game"/rel)
+            # Each sealed batch only adds files. Reuse earlier verdicts for the
+            # same anchor and manifest rather than re-reading previous videos.
+            if (base.demand and cached.get("seal")==seal and cached.get("build")==self.stock.build
+                    and rel in cached.get("files",{}) and cached.get("assetHashes",{}).get(rel)==hashes[rel]):
+                verdict=cached["files"][rel]
+            else:
+                verdict=self.stock.matches(rel,base.asset_path(rel))
             out["files"][rel]=verdict
         require(base is self.base and self.stock.available,"安装信息有变，已中止比对")
         out.update(matched=sum(v is True for v in out["files"].values()),total=len(rows),when=now())
@@ -373,8 +451,17 @@ class Installation:
             if not archive:
                 return None
             stamp=archive.seal["manifest_sha256"]
-            return {**summary(archive),"capturedBuild":dict(self._builds[stamp]),
-                    "profileBackups":[summary(b) for b in self._extra.get(stamp,{}).values()]}
+            extra=list(self._extra.get(stamp,{}).values())
+            count=sum(b.seal["count"] for b in extra if b.asset_batch)
+            size=sum(b.seal["bytes"] for b in extra if b.asset_batch)
+            record=summary(archive)
+            if archive.demand:
+                record.update(bytes=record["bytes"]+size,count=record["count"]+count,
+                              sources={**record["sources"],"game":dict(files=count,bytes=size)})
+            return {**record,"capturedBuild":dict(self._builds[stamp]),
+                    "mode":"demand" if archive.demand else "full",
+                    "protectedCount":count,"protectedBytes":size,
+                    "profileBackups":[summary(b) for b in extra if not b.asset_batch]}
 
         history=self.vault.history() if self.vault else []
         problems=list(self.problems)
@@ -392,12 +479,18 @@ class Installation:
             problems.append("发现未备份的存档或配置目录。请退出游戏，在备份管理中补充存档与配置。")
         if self.base and self.db.get("system","unsafe")==self.base.seal["manifest_sha256"]:
             problems.append("备份复核未通过，已暂停写入。")
+        blocked=(not self.base and self.db.get("system","anchor") or self.version_changed or
+                 self._missing_receipts or self.missing_profiles or
+                 (self.base and self.db.get("system","unsafe")==self.base.seal["manifest_sha256"]) or
+                 any(j["state"] in ("committing","interrupted","damaged") for j in history))
         return dict(game=str(self.game),build=self.build,backup=describe(self.base),
+                    blockReason=(next(iter(problems),"请先在备份管理中恢复中断的写入") if blocked else ""),
+                    incompleteCount=self.incomplete_count,
                     otherBackups=[describe(b) for b in self.snapshots if b!=self.base],
                     problems=list(dict.fromkeys(problems)), versionChanged=self.version_changed,
                     profilesChanged=bool(self.missing_profiles),
                     missingProfiles=[str(path) for path in self.missing_profiles.values()],
-                    profileBackups=[summary(b) for b in self.profiles],
+                    profileBackups=[summary(b) for b in self.profiles if not b.asset_batch],
                     matchingBackup=describe(self.matching_backup),
                     verified=verified, data=str(self.data),
                     free=shutil.disk_usage(self.data).free,

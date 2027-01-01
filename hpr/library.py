@@ -204,14 +204,25 @@ class Studio:
         def handle(t):
             stats=i.verify_stock(t)
             self.touch()
-            return {k:v for k,v in stats.items() if k!="files"}
+            return {k:v for k,v in stats.items() if k not in ("files","assetHashes")}
         if not self.stop.is_set():
-            self.jobs.submit("stock","核对 Steam 本地资源清单",handle,key="stock:"+str(i.game),parallel=True)
+            try:
+                self.jobs.submit("stock","核对 Steam 本地资源清单",handle,key="stock:"+str(i.game),parallel=True)
+            except Busy:
+                # The next scan can retry. A completed write must stay successful.
+                logging.debug("Local manifest check deferred")
 
     def scan(self,task,deep=False):
         self.check()
         i=self.i
         i.update_build()
+        # A user can restore the original backup directory while Studio is
+        # running. Refresh the pinned association as well as the asset index.
+        if not i.base or i._missing_receipts:
+            with i.db.lock:
+                i._connect()
+            if i.vault:
+                self.changes.reconcile()
         report=catalog.scan(i.db,i.game,i.base,i.defs,task,deep=deep)
         self.touch()
         if i.base:
@@ -240,10 +251,13 @@ class Studio:
                     plans=i.db.entries("queue")
                     for tid,plan in reversed(list(plans.items())):
                         if plan["state"]=="waiting":
-                            def run(t,tid=tid,i=i):
+                            def run(t,tid=tid,i=i,capture=plan.get("backupCount")):
                                 try:
                                     if i is self.i and not self.paused:
-                                        return self.changes.drain(tid,t)
+                                        result=self.changes.drain(tid,t)
+                                        if capture and result:
+                                            self.schedule_stock()
+                                        return result
                                 finally:
                                     self.touch()
                             self.jobs.submit("queue_apply","退出后应用 · "+plan["label"],run,key="q:"+tid)
@@ -285,7 +299,9 @@ class Studio:
                     f["external"]=external(f,latest)
                     f["previous"]=latest.get(rel,("",))[0]
                     f["modified"]=bool(f["baseline"] and f["sha256"]!=f["baseline"])
-                    f["stock"]=certified["files"].get(rel) if consistent else None
+                    proven=consistent and (not i.base.demand or
+                                           certified.get("assetHashes",{}).get(rel)==f["baseline"])
+                    f["stock"]=certified["files"].get(rel) if proven else None
                     f["stockCopy"]=bool(f["stock"] is True or (stock_ready and key in known))
                     f["hot"],f["instruction"]=policy(asset,f["variant"])
                     if f["hot"] and not stock_ready:
@@ -303,7 +319,7 @@ class Studio:
                 guides=i.defs/"guides.json"
                 return dict(revision=self.revision,assets=list(assets.values()),events=links,details=records,
                             rad=str(self.media.rad or ""),queue=list(queue.values()),schemes=list(schemes.values()),
-                            stock={**{k:v for k,v in certified.items() if k!="files"},
+                            stock={**{k:v for k,v in certified.items() if k not in ("files","assetHashes")},
                                    "available":stock_ready,"reason":stock_reason},
                             sources={k:str(p) for k,p in discovery.sources_for(i.game).items()},
                             preferences=i.db.get("system","preferences",{}),
@@ -425,7 +441,7 @@ class Studio:
                     src.check(deep=True)
                     seen.add((src.path,src.sha256))
                 draft=self.changes.edits.prepare(src,path,f,item.get("params",{}),task,progress,pixels)
-            if i.base:
+            if i.base and not i.awaiting(f):
                 first=i.base.verified_file(f["rel"])
                 if not key.startswith("v"):
                     self.changes.edits.validate(f["rel"],self.changes.edits.open(draft),first,task)
@@ -541,7 +557,7 @@ class Studio:
     def maintain(self,action,d,t):
         i=self.i
         if action=="backup":
-            result=i.create(t,new_version=d.get("newVersion") is True)
+            result=i.create(t,new_version=d.get("newVersion") is True,mode=d.get("mode","full"))
             self.scan(t)
             return result
         if action=="verify":
@@ -572,10 +588,11 @@ class Studio:
             return dict(path=str(path))
         if action=="stock_import":
             f=i.db.file(d["key"],d.get("variant","file"))
-            require(i.vault,"请先建立完整备份")
+            require(i.vault,"请在备份管理中启用按需备份或建立完整备份")
             path=local_file(d.get("path"),{Path(f["rel"]).suffix.lower()})
             require(i.stock.matches(f["rel"],path) is True, "文件与相应版本的 Steam 本地清单不符，未导入")
-            info=self.changes.edits.validate(f["rel"],path,i.base.verified_file(f["rel"]),t)
+            initial=catalog.mapped_path(i.game,f["rel"]) if i.awaiting(f) else i.base.verified_file(f["rel"])
+            info=self.changes.edits.validate(f["rel"],path,initial,t)
             copied=self.changes.edits.keep(path,f,info,path.name,origin="stock")
             require(i.stock.matches(f["rel"],self.changes.edits.open(copied)) is True,"原版候选复核失败")
             i.db.put("stock_copy",slot(f["key"],f["variant"]),copied)
@@ -708,7 +725,10 @@ class Studio:
                     self.touch()
                     return dict(queued=True,id=plan["id"])
                 try:
-                    return logic.apply(plan,t)
+                    result=logic.apply(plan,t)
+                    if plan.get("backupCount"):
+                        self.schedule_stock()
+                    return result
                 finally:
                     self.touch()
             return submit("保存现有版本并应用",perform)
@@ -716,7 +736,7 @@ class Studio:
               "map_undo":"恢复导入前标注","sheet":"提取加载图并生成总览","match":"匹配游戏截图"}
         if action in maps:
             return submit(maps[action],lambda t:self.mapping(action,d,t),parallel=action=="match")
-        admin={"verify":"完整复核首次备份","recover":"恢复中断的修改","backup":"建立并逐项核对完整备份",
+        admin={"verify":"完整复核首次备份","recover":"恢复中断的修改","backup":"建立并校验备份",
                "rad":"配置本地视频工具","stock_import":"核对原版候选"}
         if action in admin:
             return submit(admin[action],lambda t:self.maintain(action,d,t))

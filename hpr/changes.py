@@ -87,7 +87,9 @@ class Changes:
         rel=f["rel"]
         req=f["sha256"]
         vault=self.i.vault
-        require(vault and HASH.fullmatch(req) and rel in vault.base.files, "当前文件未受首次备份保护")
+        initial=detail and origin in ("draft","scheme") and self.i.awaiting(f)
+        require(vault and HASH.fullmatch(req) and (rel in vault.base.files or initial),
+                "当前文件未受首次备份保护")
         require(not f["error"] or origin in ("baseline","stock"),
                 "当前文件损坏，请先退出游戏并从通过核验的副本恢复")
         if origin in ("baseline","stock"):
@@ -114,6 +116,8 @@ class Changes:
         else:
             raise ValueError("不支持该来源")
         before_first=not entry["baseline"] and entry["expected"]==f["baseline"]
+        if initial and origin=="scheme":
+            require(entry["expected"]==req, "编辑后目标已改变。请比较当前版本，重新准备该项。")
         require(entry["rel"]==rel and (entry["baseline"]==f["baseline"] or before_first),
                 "素材目标或接管版本不同，请重新导入")
         return Change(rel,self.edits.open(entry,deep=detail),req,entry["sha256"])
@@ -142,7 +146,10 @@ class Changes:
             if not replay:
                 task.update((n+.25)/len(selectors),"核对目标与版本 · "+Path(f["rel"]).name)
             require(key in assets and assets[key]["kind"]!="extra", "辅助资源只读")
-            target=self.i.vault.target(f["rel"])
+            # Read-only review may see an as-yet unprotected resource. The
+            # vault itself still rejects any path without a sealed copy.
+            target=(catalog.mapped_path(self.i.game,f["rel"]) if self.i.awaiting(f)
+                    else self.i.vault.target(f["rel"]))
             require(digest(target)==f["sha256"], "目标文件已变化，请重新扫描后再比较")
             sel={"from":s.get("from","draft"),"key":key,"variant":variant}
             if sel["from"] in ("history","scheme"):
@@ -172,7 +179,7 @@ class Changes:
                 # Reject out-of-scope changes before offering confirmation or
                 # putting anything in the exit queue. The vault checks again.
                 check_dashboard_delta(change.source, target, f["rel"])
-                if f["baseline"] not in (change.expected, change.output):
+                if f["baseline"] and f["baseline"] not in (change.expected, change.output):
                     check_dashboard_delta(change.source, self.i.base.verified_file(f["rel"]), f["rel"])
             mode,instruction=policy(assets[key],variant,rel=f["rel"],stock=self.i.stock)
             if f["error"]:
@@ -192,9 +199,14 @@ class Changes:
         written={e["rel"] for e in entries}
         dependencies=pages.dependencies(active,written)
         check_targets(self.i.game,written.union(dependencies))
+        if self.i.base.demand:
+            rows=self.db.physical()
+            unprotected=[rows[r]["size"] for r in written.union(dependencies) if self.i.awaiting(rows[r])]
+        else:
+            unprotected=[]
         active_ids={slot(*ref) for ref in active}
         review=dict(id=uuid.uuid4().hex,when=now(),created=time.time(),label=label,items=entries,
-                    skipped=len(selectors)-len(active),
+                    skipped=len(selectors)-len(active),backupCount=len(unprotected),backupBytes=sum(unprotected),
                     seal=self.i.base.seal["manifest_sha256"],running=running(),canHot=all(e["hot"] for e in entries),
                     external=any(e["external"] for e in entries),dependencies=dependencies,
                     draftRevisions={k:v for k,v in revisions.items() if k in active_ids})
@@ -308,8 +320,22 @@ class Changes:
         if plan.get("selected") or plan.get("dependencies") or any(x["from"]=="icons" for x in plan["items"]):
             # Recompile from selected owners, not a client-provided page path.
             verified=self.review(plan.get("selected"),plan["label"],task,replay=True)
-            require(all(verified.get(k)==plan.get(k) for k in ("items","dependencies","draftRevisions")),
+            def current_names(items):
+                # Only the built-in h1 name changed between 1.2.0 and 1.2.1.
+                return [{**row,"name":"仪表盘 · 线上武装竞速"} if row.get("key")=="h1"
+                        and row.get("name")=="仪表盘 · 线上军备竞赛" else row for row in items]
+            require(current_names(verified["items"])==current_names(plan["items"]) and
+                    all(verified.get(k)==plan.get(k) for k in ("dependencies","draftRevisions")),
                     "图案或关联图标已变化，请重新确认")
+        if self.i.base.demand:
+            # Do not trust submitted paths. Re-resolve queued items by key
+            # before allocating a new backup, even for a single selection.
+            expected=dict(plan.get("dependencies",{}))
+            for item in plan["items"]:
+                f=self.db.file(item["key"],item["variant"])
+                require(f["rel"]==item["rel"] and f["sha256"]==item["before"],"文件版本有变，已停止应用")
+                expected[f["rel"]]=item["before"]
+            self.i.protect_targets(expected,task)
         for n,item in enumerate(plan["items"]):
             task.check()
             task.update(.09*(n+1)/len(plan["items"]), "复核确认过的目标 · "+target_name(item))
@@ -338,11 +364,10 @@ class Changes:
             boundary=round(percent,8)
             if (boundary>=.70 and task.cancellable) or boundary>=1:
                 self._check_record(plan)
-                if plan.get("selected"):
-                    check_links()
+                check_links()
             if boundary>=.70 and task.cancellable:
                 task.protect()
-            task.update(.09+.86*percent,detail)
+            task.update(.31+.64*percent if plan.get("backupCount") else .09+.86*percent,detail)
         if plan["mode"]!="after":
             self.db.put("finishing",plan["id"],stamped(plan))
         try:

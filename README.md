@@ -29,7 +29,7 @@ Press **Alt + 6**, choose **Background → Add background**, then drag your artw
 
 ### Getting started
 
-- **Windows users** · Extract the entire Windows x64 ZIP to a writable local folder outside the game. Launch `HPR Studio.exe`, check your game path and inspect the backup page. A verified backup is required before writing. It preserves your existing edits.
+- **Windows users** · Extract the entire Windows x64 ZIP to a writable local folder outside the game. Launch `HPR Studio.exe`, check your game path and inspect the backup page. On first review, **Enable on-demand & review** protects detected saves and settings. Studio saves and verifies each affected game file just before the first write. To capture the whole installation, choose **Full backup** before setup.
 - **Cloned this repository?** This is the source tree. Follow the [Windows build instructions](docs/BUILD.md) for the WebView2 host, Vue frontend, Python engine and media runtime. The GitHub source ZIP does not include a runnable app.
 - **Video conversion** uses [RAD Video Tools](https://www.radgametools.com/bnkdown.htm), obtained separately. If needed, Studio offers one-time setup on your first import. You can skip it and enable it later in Settings. Your media stays local.
 
@@ -39,7 +39,7 @@ HPR Studio 用于管理《极品飞车 14 热力追踪 重制版》PC 版的车�
 
 按 **Alt + 6** 打开[仪表盘设计器](USER_GUIDE.md#仪表盘设计器)。选「自定义背景 → 添加背景」，拖动图片，按住 **Ctrl** 滚动滚轮调整大小。也可直接用工作室本地生成的「落日」「冰峰」或「极光」。分别调整边框、转速刻度与数字、指针和状态图标，用「模拟加速」检查读数是否清晰。保存设计草稿后，按场景生成待用版本。车速、挡位和里程文字由游戏动态绘制。
 
-首次使用请先核对游戏目录和备份。生成待用版本后，检查所有共用该素材的赛事，再确认应用。首次接管备份保留当时已有的修改。请勿分享运行后的工作目录。
+首次使用请核对游戏目录。生成待用版本后，点「检查并应用」，选择「启用按需备份并检查」。工作室会先保护找到的存档和配置，再在首次写入各个素材前保存并校验当时的内容。也可在首次启用前选择「完整备份」。核对共享范围后再确认应用。请勿分享运行后的工作目录。
 
 普通玩家请用页面顶部的[下载按钮](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.2.0/HPR-Studio-v1.2.0-Windows-x64.zip)。GitHub 的 **Code → Download ZIP** 只提供源码。自行构建请阅读[构建与分发](docs/BUILD.md)。视频转换依赖单独获取的 RAD Video Tools。首次导入视频时可按提示获取、选择已有工具或跳过。
 

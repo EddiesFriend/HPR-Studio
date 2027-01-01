@@ -4,6 +4,27 @@
  * Only call this for engine-owned messages, never for arbitrary user fields.
  */
 const messages: Readonly<Record<string,string>> = {
+  "已关联的素材或资料备份缺失或损坏。请将备份目录放回原处后重新打开工作室。": "A linked asset or profile backup is missing or damaged. Restore the original folder and reopen Studio.",
+  "请在备份管理中启用按需备份或建立完整备份": "Open Backups to enable on-demand backup or create a full backup.",
+  "请选择按需备份或完整备份": "Choose on-demand or full backup.",
+  "请先恢复缺失的备份或中断的写入": "Restore the missing backup or recover the interrupted write first.",
+  "素材已变化或首次备份缺失，已停止应用": "An asset changed or its initial backup is missing. No changes were applied.",
+  "按需备份未通过校验，未写入游戏": "The on-demand backup failed verification. No game files were changed.",
+  "备份时目标文件已变化，请重新扫描": "The target changed during backup. Rescan the library.",
+  "请先在备份管理中恢复中断的写入": "Open Backups to recover the interrupted write first.",
+  "建立并校验备份": "Creating and verifying the backup",
+  "备份目标超出可编辑范围": "The backup target is outside the editable asset folders.",
+  "备份包含重复路径": "The backup contains duplicate paths.",
+  "不能覆盖已关联的备份": "You cannot overwrite a linked backup.",
+  "按需备份的文件或所属版本不正确": "The files or game version do not match this on-demand backup.",
+  "备份的剩余空间不足": "Not enough free space for the backup.",
+  "按需备份": "On-demand backup",
+  "首次修改前的素材": "Assets before their first edit",
+  "备份期间游戏主程序有变化": "The game executable changed during backup.",
+  "按需备份清单不完整": "The on-demand backup manifest is incomplete.",
+  "按需备份版本标识无效": "Invalid game version in the on-demand backup.",
+  "该素材尚未建立首次修改前的备份": "This asset has no pre-Studio copy yet.",
+  "首次修改前的素材副本损坏": "The copy saved before the first edit is damaged.",
   "该场景已是目标效果，但仍有旧待用版本。请移出旧版本或取消勾选此场景。": "This scene already matches the design, but an older staged version remains. Unstage it or clear this scene.",
   "退出赛事，回到生涯地图后应用，再进入同一赛事。实测 Roadsters Reborn。": "Leave the event and return to the career map before applying. Re-enter the same event. Tested on Roadsters Reborn.",
   "退出赛事，回到警察任务选择界面后应用，再进入同一赛事。实测 Escape to the Beach。": "Leave the event and return to the cop mission selection screen before applying. Re-enter the same event. Tested on Escape to the Beach.",
@@ -68,6 +89,8 @@ const messages: Readonly<Record<string,string>> = {
   "仪表盘替换数据与原始纹理大小不符": "The replacement does not match the original texture size.",
   "非图形资源包含未知像素数据": "Unexpected pixel data in a non-graphics resource.",
   "仪表盘纹理描述异常": "Invalid dashboard texture descriptor.",
+  "仪表盘 · 线上武装竞速": "Dashboard · Online Arms Race",
+  // Historical approvals keep the exact built-in title recorded when approved.
   "仪表盘 · 线上军备竞赛": "Dashboard · Online Arms Race",
   "仪表盘 · 线上最高通缉 · 警察": "Dashboard · Online Most Wanted · Cop",
   "仪表盘 · 线上最高通缉 · 车手": "Dashboard · Online Most Wanted · Racer",
@@ -839,6 +862,7 @@ const messages: Readonly<Record<string,string>> = {
 
 // These fields have one opaque value after the middle dot. Preserve it verbatim.
 const named: Readonly<Record<string,string>> = {
+  "备份时目标文件已变化，请重新扫描": messages["备份时目标文件已变化，请重新扫描"],
   "核对目标与版本": "Checking target and version",
   "复核确认过的目标": "Rechecking approved target",
   "关联文件在提交期间发生变化": "A linked file changed while applying",
@@ -887,6 +911,7 @@ const named: Readonly<Record<string,string>> = {
 
 // A nested message may itself be a journal action or backup failure.
 const nested: Readonly<Record<string,string>> = {
+  "按需备份": messages["按需备份"],
   "退出后应用": "Apply after exit",
   "恢复修改前版本": "Undo changes",
   "历史版本的备份复核未通过": "Failed to verify a previous backup.",
@@ -987,7 +1012,7 @@ function translate(text:string, depth:number):string {
     if (/^\d+(?: \/ \d+)?$/.test(head) || /^\d{4}-\d{2}-\d{2}[-\w]*$/.test(head)) {
       return head + separator + inner(value)
     }
-    if (/^(?:缺少校验完成标记|(?:接管前|补充)备份清单不完整|接管前备份清单校验不通过)$/.test(value)) {
+    if (/^(?:缺少校验完成标记|(?:接管前|补充|按需)备份清单不完整|按需备份版本标识无效|按需备份的文件或所属版本不正确|接管前备份清单校验不通过)$/.test(value)) {
       return head + separator + messages[value]
     }
   }

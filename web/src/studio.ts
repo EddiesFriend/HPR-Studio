@@ -47,6 +47,17 @@ export type ImportGroup = {kind:'decal'|'loading'|'video',paths:string[],random?
 export const importGroup=shallowRef<ImportGroup>()
 export const review=shallowRef<Reference>()
 export const pendingReview=ref(false)
+export const demandBackup=computed(()=>db.value?.details.backup?.mode==='demand')
+export const backupBlock=computed(()=>{
+ const d=db.value?.details
+ if(!d)return ''
+ if(d.blockReason)return d.blockReason
+ if(d.interrupted.length)return tr('发现中断的写入，请先恢复')
+ if(d.versionChanged||d.profilesChanged)return d.problems[0]||tr('备份或游戏版本需要检查')
+ return ''
+})
+export const backupChoice=ref<'demand'|'full'>('demand')
+export const backupPrompt=shallowRef<{game:string,label:string,items:RefSpec[]}>()
 export const pendingBatch=shallowRef<string[]>()
 export const annotated=ref('')
 export const schemeItems=shallowRef<RefSpec[]>()
@@ -86,7 +97,7 @@ export const prefs=reactive({...defaultPreferences})
 export const selectedRace=ref('')
 export const notice=shallowRef<{message:string,level:'error'|'success'|'info',action?:string,click?:()=>void}>()
 export const ask=shallowRef<{title:string,body:string,confirm:string,run:()=>void}>()
-export const overlay=computed(()=>!!(radWelcome.value||review.value||importGroup.value||schemeItems.value||exportItems.value||preview.value||annotated.value||ask.value||searchVisible.value))
+export const overlay=computed(()=>!!(radWelcome.value||backupPrompt.value||review.value||importGroup.value||schemeItems.value||exportItems.value||preview.value||annotated.value||ask.value||searchVisible.value))
 let noticeId=0
 export function notify(message:string,level:'error'|'success'|'info'='info',action?:string,click?:()=>void){
  const seq=++noticeId
@@ -140,7 +151,8 @@ export async function sync(){
   if(state.ready&&db.value?.revision!==state.revision&&!inRefresh)await reload()
   for(const j of state.jobs)if(j.action==='queue_apply'&&j.finished&&!signals.has(j.id)){
    signals.add(j.id)
-   if(j.error)notify(j.error,'error',tr('检查队列'),()=>navigate('pending'))
+   if(j.error&&j.recovery==='backup')notify(j.error,'error',tr('备份管理'),()=>navigate('backup'))
+   else if(j.error)notify(j.error,'error',tr('检查队列'),()=>navigate('pending'))
    else notify(tr('退出后应用任务已结束'),'success',tr('查看记录'),()=>navigate('history'))
   }
  }catch(e){
@@ -163,9 +175,16 @@ export async function run<T=any>(action:string,data:object={},opts:{focus?:boole
    if(t.status==='cancelled')throw Object.assign(new Error(tr('已取消')),{handled:true})
    if(t.finished){
     if(t.error){
-     if(opts.refresh)await reload()
-     if(t.status==='conflict')notify(t.error,'error',tr('重新扫描'),()=>rescan())
-     throw Object.assign(new Error(t.error),{handled:t.status==='conflict'})
+     const backup=t.recovery==='backup'||['backup','verify','recover'].includes(action)
+     if(opts.refresh||backup)await reload()
+     const needsBackup=backup||(['review','apply'].includes(action)&&(!db.value?.details.backup||!!backupBlock.value))
+     // Inline errors in review and setup own their recovery controls.
+     const inline=!!(review.value||backupPrompt.value)||(['backup','verify','recover'].includes(action)&&nowPage.value==='backup')
+     if(!inline){
+       if(needsBackup)notify(t.error,'error',tr('备份管理'),()=>navigate('backup'))
+       else if(t.status==='conflict')notify(t.error,'error',tr('重新扫描'),()=>rescan())
+     }
+     throw Object.assign(new Error(t.error),{handled:needsBackup||t.status==='conflict',recovery:needsBackup?'backup':t.recovery,status:t.status})
     }
     if(opts.refresh)await reload()
     return t.result as T
@@ -176,7 +195,14 @@ export async function run<T=any>(action:string,data:object={},opts:{focus?:boole
  }finally{if(jobFocus.value===job)jobFocus.value=''}
 }
 export async function rescan(deep=false){
- try{const r=await run('scan',{deep},{focus:true,refresh:true});notify(tr('索引已更新，检查了 ')+r.changed+tr(' 个变动文件',r.changed)+(r.errors?tr('，其中 ')+r.errors+tr(' 个异常'):''),r.errors?'error':'success')}
+ try{
+   const r=await run('scan',{deep},{focus:true,refresh:true})
+   const files=Number(r.files).toLocaleString()
+   const checked=text('已检查 '+files+' 个文件，','Checked '+files+(r.files===1?' file. ':' files. '))
+   const result=r.changed?text('发现 '+r.changed+' 个变动文件',r.changed+(r.changed===1?' file changed':' files changed')):text('未发现变动','No changes found')
+   const errors=r.errors?text('，有 '+r.errors+' 个异常',' · '+r.errors+(r.errors===1?' error':' errors')):''
+   notify(checked+result+errors,r.errors?'error':'success')
+ }
  catch(e){fail(e)}
 }
 let prefTimer=0
@@ -400,7 +426,14 @@ export async function edit(f:FileItem,path='',targets?:FileItem[]){
  }catch(e){fail(e)}finally{editingBusy.value=false}
 }
 export async function checkChanges(items:RefSpec[],label:string){
- if(pendingReview.value)return
+ if(pendingReview.value||backupPrompt.value||review.value||!items.length||!db.value)return
+ const game=db.value.details.game
+ if(!db.value.details.backup||backupBlock.value){
+  // Freeze exactly what the user selected, including every draft revision.
+  // Setup only returns to review. Writing still requires a separate approval.
+  backupPrompt.value={items:items.map(item=>({...item})),label,game}
+  return
+ }
  pendingReview.value=true
  try{
   review.value=await run<Reference>('review',{items,label},{focus:true})
@@ -501,4 +534,3 @@ export async function radSetup(automatic=true){
   if(ready&&welcome)dismissRad(true)
  }
 }
-

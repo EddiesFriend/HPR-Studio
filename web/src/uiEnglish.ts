@@ -1,7 +1,7 @@
 // Application copy. Keep presentation separate from file names and user text.
 export const uiEnglish = {
   "驾驶": "Driving",
-  "线上军备竞赛": "Online Arms Race",
+  "线上武装竞速": "Online Arms Race",
   "线上最高通缉 · 警察": "Online Most Wanted · Cop",
   "线上最高通缉 · 车手": "Online Most Wanted · Racer",
   "热力追踪 · 警察": "Hot Pursuit · Cop",

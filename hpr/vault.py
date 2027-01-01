@@ -199,7 +199,7 @@ class Vault:
         self.mutex = threading.Lock()
 
     def check_backups(self, progress=lambda *a: None, cancel=lambda: False):
-        """Verify the base and its separately sealed user-profile additions."""
+        """Verify the anchor and every sealed profile and asset batch."""
         archives = (self.base, *self.supplements)
         total = sum(s.seal["bytes"] for s in archives)
         offset = 0
@@ -296,8 +296,15 @@ class Vault:
         item = next((i for i in log["items"] if i["rel"] == rel), None)
         require(item and HASH.fullmatch(item["before"]), "该历史版本不存在")
         self.target(rel)
-        return Change(rel, self.objects / item["before"], item["after"], item["before"], item["mtime_before"],
+        return Change(rel, self.previous_path(rel,item["before"]), item["after"], item["before"], item["mtime_before"],
                       tuple(item.get("icon_ids", ())))
+
+    def previous_path(self, rel, value):
+        # For a demand snapshot the first preimage *is* the sealed asset.
+        # Never point history at a live file or create a second large BIK.
+        if self.base.demand and self.base.files.get(rel,{}).get("sha256")==value:
+            return self.base.asset_path(rel)
+        return self.objects / value
 
     @staticmethod
     def _stage(target, tid):
@@ -346,7 +353,7 @@ class Vault:
                     continue
                 require(current == item["after"] and item.get("stage_id") == _file_id(path),
                         f"有外部修改，未覆盖 · {path.name}")
-                backup = self.objects / item["before"]
+                backup = self.previous_path(item["rel"],item["before"])
                 require(HASH.fullmatch(item["before"]) and digest(backup) == item["before"],
                         f"回滚副本不可用 · {path.name}")
                 _copy_verified(backup, stage, item["before"])
@@ -423,7 +430,8 @@ class Vault:
                 meta = target.stat()
                 if c.output != c.expected:
                     space_game += c.source.stat().st_size
-                    space_data += meta.st_size
+                    if self.previous_path(c.rel,c.expected).parent==self.objects:
+                        space_data += meta.st_size
                     job["items"].append(dict(rel=c.rel, before=c.expected, after=c.output,
                                             mtime_before=meta.st_mtime_ns, mtime_after=c.mtime,
                                             size_before=meta.st_size, size_after=c.source.stat().st_size))
@@ -433,11 +441,16 @@ class Vault:
             if not job["items"]:
                 raise ValueError("所选文件与当前版本完全相同，无需写入")
             reserve = 64*1024**2
-            needed = space_game + space_data + max(i["size_before"] for i in job["items"]) + reserve
+            same_disk = self.root.stat().st_dev==self.game.stat().st_dev
+            needed = space_game + (space_data if same_disk else 0) + max(i["size_before"] for i in job["items"]) + reserve
             require(shutil.disk_usage(self.root).free >= space_data+reserve
                     and shutil.disk_usage(self.game).free >= needed, "可用空间不足，未对游戏进行修改")
             for item in job["items"]:
-                immutable_copy(self.target(item["rel"]), self.objects / item["before"], item["before"])
+                dest=self.previous_path(item["rel"],item["before"])
+                if dest.parent==self.objects:
+                    immutable_copy(self.target(item["rel"]),dest,item["before"])
+                else:
+                    require(self.base.verified_file(item["rel"])==dest, "首次修改前的素材副本损坏")
             path = self.journal(tid)
             job["plan_sha256"] = self._plan_digest(job)
             save_json(path, job)  # durable intent *before* creating any file in the game tree

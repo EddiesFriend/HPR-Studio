@@ -36,6 +36,7 @@ const size=computed(()=>f.value.info)
 const impactName=computed(()=>loading.value?tr('关联 ')+impacted.value.length:movie.value?tr('场景'):tr('位置'))
 const status=computed(()=>a.value.observation?.verifiedVariants&&!a.value.observation.verifiedVariants.includes(f.value.variant)?tr('此目录未实测'):(basisName[a.value.basis]||a.value.basis))
 const first=computed(()=>!!f.value.baseline)
+const onDemand=computed(()=>db.value?.details.backup?.mode==='demand')
 const labels=computed(()=>({main:tr('详情'),links:impactName.value,versions:tr('版本'),evidence:tr('依据')}))
 const info=computed(()=>[
  [tr('当前格式'),[size.value.format,dimensions(size.value)].join('   ·   ')],
@@ -102,8 +103,8 @@ watch(variant,()=>hoverDraft.value=false)
    <section class="inspect-section stack gap16">
     <div class="callout error" v-if="f.error"><TriangleAlert/>{{f.error}}</div>
     <div v-if="f.error&&f.sha256&&f.baseline&&f.modified&&a.kind!=='extra'" class="stack">
-     <p class="small">{{tr("目标已损坏。退出游戏后可保留损坏文件副本，恢复接管时的内容。")}}</p>
-     <button class="btn" @click="restore('baseline',tr('恢复已损坏的素材'))"><RotateCcw/>{{tr("恢复接管前版本")}}</button>
+     <p class="small">{{text('目标已损坏。退出游戏后可保留损坏文件副本，恢复备份中的内容。','This file is damaged. Close the game to keep a copy of the damaged file and restore your backup.')}}</p>
+     <button class="btn" @click="restore('baseline',tr('恢复已损坏的素材'))"><RotateCcw/>{{onDemand?text('恢复首次写入前的版本','Restore first-write backup'):tr("恢复接管前版本")}}</button>
     </div>
     <template v-if="section==='main'">
      <div v-if="decal" class="stack gap6">
@@ -143,7 +144,7 @@ watch(variant,()=>hoverDraft.value=false)
      </div>
      <div class="stack gap8">
       <div class="spread small" v-for="entry of info" :key="''+entry[0]"><span class="muted">{{entry[0]}}</span><span class="subtle">{{entry[1]}}</span></div>
-      <button class="spread link" v-if="valid" @click="section='versions'"><span class="row gap6"><ShieldCheck/>{{first?tr('可恢复到接管前版本'):tr('尚无接管前备份')}}</span><ChevronRight/></button>
+      <button class="spread link" v-if="valid" @click="section='versions'"><span class="row gap6"><ShieldCheck/>{{first?(onDemand?text('可恢复首次写入前的副本','First-write backup available'):tr('可恢复到接管前版本')):onDemand?text('首次写入时自动备份','Backed up on first write'):tr('尚无接管前备份')}}</span><ChevronRight/></button>
      </div>
     </template>
     <template v-else-if="section==='links'">
@@ -179,15 +180,16 @@ watch(variant,()=>hoverDraft.value=false)
       <div class="cluster" v-if="valid"><button class="btn small" @click="see(f)"><Eye/>{{tr("预览")}}</button><button class="btn small" @click="pinScheme([f],'current')"><FolderPlus/>{{tr("保存方案")}}</button></div>
      </div>
      <div class="stack gap8 version-row" v-if="valid">
-      <div class="spread"><b>{{tr("接管前版本")}}</b><ShieldCheck class="positive" v-if="first"/></div>
+      <div class="spread"><b>{{onDemand?text('首次写入前版本','Before first write'):tr("接管前版本")}}</b><ShieldCheck class="positive" v-if="first"/></div>
       <template v-if="first">
        <p class="small">{{f.categoryIssue?tr('分类图标不可核对'):hasChange(f)?tr('与当前内容不同'):tr('与当前内容一致')}} · {{f.stock===true?tr('匹配 Steam 本地清单'):f.stock===false?tr('与本地清单不同'):tr('无对应清单证据')}}</p>
        <div class="cluster">
         <button class="btn small" @click="see(f,'baseline')"><Eye/>{{tr("预览")}}</button>
-        <button class="btn small" v-if="hasChange(f)" @click="restore('baseline',tr('恢复接管前版本'))" data-restore><RotateCcw/>{{tr("恢复")}}</button>
+        <button class="btn small" v-if="hasChange(f)" @click="restore('baseline',onDemand?text('恢复首次写入前的版本','Restore first-write backup'):tr('恢复接管前版本'))" data-restore><RotateCcw/>{{tr("恢复")}}</button>
        </div>
       </template>
-      <button v-else class="btn" @click="navigate('backup')"><ShieldCheck/>{{tr("建立首次备份")}}</button>
+      <p class="small" v-else-if="onDemand">{{text('此文件尚未保护。首次写入之前会自动备份并校验。','No copy yet. Studio automatically backs up and verifies this file before the first write.')}}</p>
+      <button v-else class="btn" @click="navigate('backup')"><ShieldCheck/>{{tr("备份管理")}}</button>
      </div>
      <div v-if="first&&valid&&f.stock!==true" class="stack gap8 version-row">
       <b>{{tr("游戏原版核对")}}</b>

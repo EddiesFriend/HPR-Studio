@@ -8,7 +8,7 @@ import {alphaParts,dynamic} from '../dashboardPaint'
 import Dial from './Dial.vue'
 import Choice from './Choice.vue'
 
-const p=defineProps<{id:string,layer:Layer,info:ComponentInfo,src:string,art?:string,digits?:Layer,canRestore:boolean}>()
+const p=defineProps<{id:string,layer:Layer,info:ComponentInfo,src:string,art?:string,digits?:Layer,canRestore:boolean,restoreHint?:string}>()
 const emit=defineEmits<{import:[],reset:[],restore:[],export:[],unify:[tint:string],backdrop:[id:Backdrop]}>()
 const bg=computed(()=>p.id==='face')
 const alpha=computed(()=>alphaParts.includes(p.id))
@@ -153,8 +153,8 @@ function resetTransform(){
    </details>
   </section>
   <section class="stack">
-   <button class="btn" :disabled="!canRestore" :class="{on:layer.restore}" @click="emit('restore')" data-db-restore><Undo2/>{{t('取回接管前组件','Use pre-Studio part')}}</button>
-   <div class="hint" v-if="!canRestore">{{t('关联备份后可恢复。','Link a backup to restore.')}}</div>
+   <button class="btn" :disabled="!canRestore" :class="{on:layer.restore}" @click="emit('restore')" data-db-restore><Undo2/>{{t('取回备份中的组件','Use backed-up part')}}</button>
+   <div class="hint" v-if="!canRestore">{{restoreHint||t('已有此场景的备份后可恢复。','A backup of this scene is required to restore.')}}</div>
    <div class="hint" v-else-if="layer.restore">{{t('设计已使用备份中的组件，生成后需应用才会写入游戏。','Using this part from backup. Stage and apply to change the game.')}}</div>
   </section>
  </div>

@@ -27,7 +27,7 @@ FOLDERS = (
 # Dashboard artwork repeats in race-specific groups and in shared layouts.
 # Display the scope in the review sheet, history, and custom configurations.
 _DASHBOARD_SCENES = {
-    "1091104": ("线上军备竞赛", "Online Arms Race"),
+    "1091104": ("线上武装竞速", "Online Arms Race"),
     "1091124": ("线上最高通缉 · 警察", "Online Most Wanted · Cop"),
     "1091125": ("线上最高通缉 · 车手", "Online Most Wanted · Racer"),
     "204710": ("热力追踪 · 警察", "Hot Pursuit · Cop"),

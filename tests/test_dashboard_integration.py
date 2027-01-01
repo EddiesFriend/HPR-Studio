@@ -68,6 +68,31 @@ def hud(lab):
     return lab
 
 
+def test_open_refreshes_arms_race_name_from_cached_files_without_changing_user_notes(lab, monkeypatch):
+    _populate(lab)
+    with monkeypatch.context() as legacy:
+        legacy.setitem(catalog._DASHBOARD_SCENES, "1091104", ("线上军备竞赛", "Online Arms Race"))
+        studio = lab.start()
+        assert studio.i.db.assets()["h1"]["name"] == "仪表盘 · 线上军备竞赛"
+        note = dict(name="我的线上军备竞赛", name_en="My HUD", scenes=["自选场景"], favorite=True)
+        studio.action("annotate", dict(key="h1", patch=note))
+        physical = studio.i.db.file("h1", "file")
+        assert not physical["error"]
+        lab.close()
+
+    # Startup should refresh built-in labels even when all file metadata is reused.
+    studio = lab.start()
+    library = studio.library()
+    asset = next(a for a in library["assets"] if a["key"] == "h1")
+    assert asset["name"] == "仪表盘 · 线上武装竞速"
+    assert asset["name_en"] == "Dashboard · Online Arms Race"
+    assert asset["scenes"] == ["驾驶", "线上武装竞速"]
+    assert asset["note"] == note == studio.i.db.get("note", "h1")
+    assert studio.i.db.file("h1", "file") == physical
+    if physical["info"].get(catalog._CHANGE):
+        assert library["details"]["scan"]["reused"] >= len(PATHS)
+
+
 def test_only_known_groups_and_explicit_slots_are_eligible():
     assert len(KEYS) == 15 and len(set(KEYS)) == len(KEYS)
     for rel, key in zip(PATHS, KEYS):

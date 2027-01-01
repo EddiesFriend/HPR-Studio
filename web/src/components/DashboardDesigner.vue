@@ -7,7 +7,7 @@ import {api} from '../api'
 import {english,text as t} from '../locale'
 import {spec,type Source,type FileItem} from '../model'
 import {index,assets,current as entry,run,notify,fail,pick,choose,imageFilter,reveal,confirmAction,applyDrafts,
- pinScheme,checkChanges,remember,overlay,dashboardDirty,rescan} from '../studio'
+ pinScheme,checkChanges,remember,overlay,dashboardDirty,rescan,demandBackup,backupBlock} from '../studio'
 import {copScene,clamp,decode,decodeMap,embed,freshLayers,hasEffect,removeImage,resetLayer,serialize,snapshot,
  type DashboardAssets,type Images,type Layers,type SavedDesign,type Surface} from '../dashboard'
 import {backdrop,type Backdrop} from '../dashboardArt'
@@ -20,6 +20,7 @@ import DashboardStage from './DashboardStage.vue'
 const specific=index.value.get(entry.value)?.kind==='dashboard'
 const origin=specific?entry.value:'h1'
 const file=computed(()=>index.value.get(origin)?.files.file)
+const mayRestore=computed(()=>!!file.value?.baseline&&!stale.value&&!backupBlock.value)
 const members=computed(()=>assets.value.filter(a=>a.kind==='dashboard').flatMap(a=>a.files.file?[a.files.file]:[]))
 const disk=computed(()=>members.value.map(f=>[f.key,f.sha256,f.baseline].join(':')).join(','))
 const baseDisk=ref(''),data=shallowRef<DashboardAssets>(),saved=shallowRef<SavedDesign|null>(null)
@@ -116,7 +117,8 @@ async function execute(fn:()=>Promise<void>,loading=false){
 }
 async function readBaseline(){
  const f=file.value!
- if(!f?.baseline)throw new Error(t('请先关联接管前备份。','Link the pre-Studio backup first.'))
+ if(backupBlock.value)throw new Error(backupBlock.value)
+ if(!f?.baseline)throw new Error(t('此场景没有备份，无法恢复组件。','No backup is available for this scene.'))
  const a=await run<DashboardAssets>('dashboard',{...spec(f,'baseline'),sha:f.baseline})
  return decodeMap(a.components)
 }
@@ -125,9 +127,10 @@ async function getBaseline(){
 }
 function restore(){
  const id=selected.value
- if(members.value.every(f=>f.baseline&&f.baseline===f.sha256)){
+ if(!mayRestore.value)return
+ if(members.value.filter(f=>f.baseline).every(f=>f.baseline===f.sha256)){
    layers.value[id]=resetLayer()
-   notify(t('游戏已与接管前一致。已清除此组件的设计改动。','Already at the pre-Studio version. Cleared edits to this part.'))
+   notify(t('已保护的场景与备份一致。已清除此组件的设计改动。','Backed-up scenes already match their copies. Cleared edits to this part.'))
    return
  }
  void execute(async()=>{await getBaseline();layers.value[id]={...resetLayer(),restore:true}})
@@ -261,10 +264,13 @@ function exportPart(){
 const chooseScope=ref(false),scope=ref<string[]>([])
 const revisions=computed(()=>Object.fromEntries(members.value.map(f=>[f.key,f.draftRev??null])))
 let scopeRevisions:Record<string,string|null>={}
-const available=computed(()=>members.value.filter(f=>{
+const restoring=computed(()=>changed.value.some(id=>effective.value[id].restore))
+const restoreTargets=computed(()=>members.value.filter(f=>f.baseline&&f.sha256&&f.baseline!==f.sha256))
+const applicable=computed(()=>members.value.filter(f=>{
  const ids=(f.info as {components?:string[]}).components
  return !ids?.length||changed.value.some(id=>ids.includes(id))
 }))
+const available=computed(()=>restoring.value?applicable.value.filter(f=>!!f.baseline):applicable.value)
 const targets=computed(()=>available.value.filter(f=>scope.value.includes(f.key)))
 const missing=computed(()=>changed.value.filter(id=>!targets.value.some(f=>{
  const ids=(f.info as {components?:string[]}).components
@@ -289,7 +295,7 @@ function showScope(){
  chooseScope.value=true
 }
 function stage(){
- if(busy.value||!targets.value.length||stale.value||missing.value.length)return
+ if(busy.value||!targets.value.length||stale.value||missing.value.length||restoring.value&&backupBlock.value)return
  const doStage=()=>execute(async()=>{
    const d=data.value!
    const f=file.value!
@@ -312,8 +318,8 @@ function stage(){
  else void doStage()
 }
 function restoreAll(){
- const items=members.value.filter(f=>f.baseline&&f.baseline!==f.sha256)
- void checkChanges(items.map(f=>spec(f,'baseline')),t('恢复全部仪表盘','Restore all dashboards'))
+ if(!restoreTargets.value.length||backupBlock.value)return
+ void checkChanges(restoreTargets.value.map(f=>spec(f,'baseline')),t('恢复已备份的仪表盘','Restore backed-up dashboards'))
 }
 function selectPart(id:string){
  if(layers.value[id])selected.value=id
@@ -396,7 +402,7 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
      </div>
      <div class="utility">
       <button class="tool small" :title="t('将当前游戏中的仪表盘保存为方案','Save in-game dashboards as a scheme')" @click="pinScheme(members,'current')" data-db-current-scheme><Layers3/><span>{{t('保存当前游戏方案','Save in-game set')}}</span></button>
-      <button class="tool small" :disabled="!members.some(f=>f.baseline&&f.baseline!==f.sha256)" :title="t('将全部仪表盘恢复到接管前版本','Restore all dashboards to the pre-Studio backup')" @click="restoreAll" data-db-restore-all><Clock3/><span>{{t('恢复全部仪表盘','Restore all parts')}}</span></button>
+      <button class="tool small" :disabled="!restoreTargets.length||!!backupBlock" :title="t('只恢复有备份且已修改的仪表盘','Restore changed dashboards that have backups')" @click="restoreAll" data-db-restore-all><Clock3/><span>{{demandBackup?t('恢复已备份表盘','Restore backups'):t('恢复全部仪表盘','Restore all parts')}}</span></button>
      </div>
     </div>
     <DashboardStage :cop="copScene(origin)" :inert="chooseScope" :parts="parts" :current="current" :masks="masks" :scene="scene" :selected="selected"
@@ -407,6 +413,7 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
       <div class="scope stack grow scroll">
        <b>{{t('选择应用范围','Target scenes')}}</b>
        <span class="hint">{{t('选中多个场景会将同一份修改同步到各场景内对应的组件。未改动的部件和未选场景保持原样。','Checked scenes will share these edited parts wherever supported. Other parts and unchecked scenes stay untouched.')}}</span>
+       <span v-if="restoring&&available.length!==applicable.length" class="hint accent" data-db-restore-filter>{{t('设计包含恢复操作，仅可选择已有备份的场景。','This design restores parts. Only scenes with backups can be selected.')}}</span>
        <span v-if="data.different.length" class="hint accent">{{t('部分场景已有不同的图像。请先保存当前游戏方案。','Some scenes have distinct art. Save the in-game set first.')}}</span>
        <label class="check all">
         <input type="checkbox" :checked="targets.length===available.length" :indeterminate="targets.length>0&&targets.length<available.length" @change="scope=targets.length===available.length?[]:available.map(f=>f.key)"/>
@@ -421,13 +428,13 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
        <span v-if="missing.length&&targets.length" class="hint accent">{{t('未覆盖','Not included')}} · {{missing.map(label).join(' / ')}}</span>
        <div class="row gap8">
         <button class="btn" @click="chooseScope=false">{{t('返回','Back')}}</button>
-        <button class="btn primary grow" :disabled="!targets.length||!!missing.length||stale" @click="stage" data-db-stage><Check/>{{t('确认生成','Stage')}}</button>
+        <button class="btn primary grow" :disabled="!targets.length||!!missing.length||stale||restoring&&!!backupBlock" @click="stage" data-db-stage><Check/>{{t('确认生成','Stage')}}</button>
        </div>
       </div>
      </template>
      <template v-else>
       <DashboardProperties :key="selected" :layer="layer" :id="selected" :info="data.metadata[selected]"
-       :digits="canBlend?layers.numbers:undefined" :src="data.components[selected]" :art="layer.source?sources[layer.source]:undefined" :can-restore="!!file?.baseline&&!stale"
+       :digits="canBlend?layers.numbers:undefined" :src="data.components[selected]" :art="layer.source?sources[layer.source]:undefined" :can-restore="mayRestore" :restore-hint="backupBlock||(stale?t('请刷新后重试。','Reload before restoring.'):demandBackup?t('此场景尚未保护。首次写入前会自动备份。如需恢复其他场景，请通过搜索打开相应仪表盘。','This scene will be backed up before its first write. Use search to open another dashboard to restore.'):undefined)"
        @import="importArt()" @backdrop="preset" @reset="layers[selected]=resetLayer()" @restore="restore" @export="exportPart" @unify="c=>palette(layers,[c,c,c])"/>
       <div class="db-actions stack gap8">
        <template v-if="ready.length">

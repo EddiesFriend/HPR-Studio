@@ -153,7 +153,7 @@ def _entry(install, spec, row):
         rel = entry.get("category")
         require(row["key"].startswith("d") and isinstance(rel,str) and CATEGORY.fullmatch(rel),
                 "保存的分类版本无效")
-        if install.base:
+        if install.base and (not install.base.demand or rel in install.base.files):
             anchor = install.base.files.get(rel,{}).get("sha256")
         else:
             anchor = install.db.file(catalog.identity(rel)[3],"file")["sha256"]
@@ -195,13 +195,13 @@ def _resolve(studio, install, spec):
         require(row["sha256"] == value, "当前版本已改变")
     elif origin in ("baseline", "stock"):
         require(install.base, "缺少已通过核验的接管前版本")
-        paths = [install.base.path / "game" / rel]
+        paths = [install.base.asset_path(rel)]
         if origin == "stock":
             paths.append(saved)
         else:
             require(value == row["baseline"], "接管版本不匹配")
     elif origin == "history":
-        paths = [install.data / "before" / value]
+        paths = [install.vault.previous_path(rel,value)]
     else:
         paths = [saved]
         require(value == entry["sha256"], "已保存的版本有变化")
@@ -250,11 +250,11 @@ def _category_ref(i, spec, row, entry, icon_id):
         require(icon_id in previous.icon_ids, "历史记录未授权导出所选图标")
         value = _hash(previous.output)
         p = previous.source
-        require(p == i.data / "before" / value, "历史图标路径与索引不匹配")
+        require(p == i.vault.previous_path(rel,value), "历史图标路径与索引不匹配")
     else:
         if not i.base or rel not in i.base.files:
             return None
-        p = i.base.path / "game" / rel
+        p = i.base.asset_path(rel)
         value = i.base.files[rel]["sha256"]
         if origin == "stock" and i.stock.matches(rel, p) is not True:
             return None

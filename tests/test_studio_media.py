@@ -296,11 +296,15 @@ def studio(qa,monkeypatch):
         shutil.copyfile(sample(rel),target)
     make_snapshot(qa/"snapshot",{"game":local})
     base=Snapshot(qa/"snapshot")
+    class MediaInstallation(SimpleNamespace):
+        # Use the same first-write rule even in this isolated full-backup fixture.
+        awaiting = library.Installation.awaiting
+
     studio=library.Studio(appdir)
     try:
         db=Database(studio.workspace/"index.sqlite3")
         v=Vault(base,local,studio.workspace)
-        studio.i=SimpleNamespace(game=local,db=db,base=base,vault=v,data=studio.workspace,
+        studio.i=MediaInstallation(game=local,db=db,base=base,vault=v,data=studio.workspace,
                                  check_install=v.check_version,stock=SimpleNamespace(available=False))
         studio.media=media.Media(appdir,studio.workspace)
         studio.changes=changes.Changes(studio.i,edits.Edits(studio.workspace,studio.media))

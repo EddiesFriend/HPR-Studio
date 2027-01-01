@@ -13,7 +13,7 @@ from uuid import uuid4
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 APP, SOURCE = "HPR Studio", "HPR Studio Source"
 STEM = f"HPR-Studio-v{VERSION}-"
 APP_ZIP, SOURCE_ZIP = STEM + "Windows-x64.zip", STEM + "Source.zip"
@@ -59,7 +59,7 @@ FRONT = (names("web/", "index.html package.json package-lock.json tsconfig.json 
          | names("web/src/", "api dashboard dashboardArt dashboardPaint dashboardScene compose framing guides main model navigation studio variants shuffle locale display uiEnglish engineEnglish resourceEnglish", ".ts")
          | names("web/src/", "App.vue theme.css")
          | names("web/src/components/", """
-             Annotate Backups DashboardDesigner DashboardProperties DashboardStage Choice Dial Editor EventRows Export Gallery History Home ImportGroup
+             Annotate BackupPrompt Backups DashboardDesigner DashboardProperties DashboardStage Choice Dial Editor EventRows Export Gallery History Home ImportGroup
              Inspector MapView Mark Modal Pending PictureStage Player QuickFind Research Review
              SchemeForm Schemes Settings Shot Startup VariantSelect Viewer
          """, ".vue"))
@@ -70,7 +70,7 @@ ENGINE_SRC = BACKEND | {"branding/HprStudio.ico", "web/package.json"} | names("s
 TESTS = names("tests/test_", """
     annotations assemble_notices bulk cache cache_options category_icon change_detection
     dashboard_bundle dashboard_integration dashboard_layers decal_evidence decals discovery distribute event_check exports framing icon_edges integrity_boundary loading_limits
-    matcher overrides pairing poster_rules safety_followup server stock studio_guard studio_library
+    matcher on_demand overrides pairing poster_rules safety_followup server stock studio_guard studio_library
     studio_media studio_media_images studio_queue studio_recovery studio_snapshots studio_store
     studio_versions vault vault_category video
 """, ".py")

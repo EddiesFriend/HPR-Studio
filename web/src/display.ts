@@ -131,6 +131,7 @@ export function displayLibrary(raw:Library):Library{
  if(lib.stock?.reason)lib.stock.reason=message(lib.stock.reason)
  const d=lib.details
  d.problems=d.problems.map(message)
+ if(d.blockReason)d.blockReason=message(d.blockReason)
  if(Array.isArray(d.verified?.errors))d.verified.errors=d.verified.errors.map(message)
  for(const txn of d.history){
   txn.label=message(txn.label)

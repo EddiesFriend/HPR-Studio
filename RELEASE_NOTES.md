@@ -1,6 +1,20 @@
-# HPR Studio 1.2.0　版本说明
+# HPR Studio 1.2.1　版本说明
 
 Windows x64 · 《极品飞车 14 热力追踪 重制版》PC 版 · [中文使用说明](USER_GUIDE.md) · [English guide](USER_GUIDE_EN.md)
+
+## 1.2.1 按需备份与仪表盘应用修复
+
+- 首次「检查并应用」时可以直接启用按需备份，继续检查已选素材。重新扫描只更新索引，未完成的备份不能用于恢复。
+- 默认先保护找到的存档和配置。确认应用后，在首次写入前按批保存并逐文件校验涉及的资源。确认页显示预计新增的文件数和大小。修改仪表盘无需复制其他视频。
+- 已有完整备份继续有效。升级时退出工作室，保留原目录的 `workspace` 和 `backup`，更新其余程序文件。新工作区也可在启用前选择完整备份。
+- 仪表盘应用范围中的 Arms Race 已更正为「线上武装竞速」。
+
+### 1.2.1 highlights
+
+- Set up on-demand backup from the first review and keep your pending selection. A rescan updates the index. Incomplete backups are never used for recovery.
+- Studio protects detected saves and settings first. Review the file count and size before confirming. Studio then saves and verifies each affected file before its first write, skipping unrelated videos.
+- Existing full backups stay linked. Close Studio and keep both `workspace` and `backup` in place when upgrading. New workspaces can also choose a full backup before setup.
+- Corrected the Chinese name of Online Arms Race in Dashboard Designer.
 
 ## 1.2.0 仪表盘设计器
 

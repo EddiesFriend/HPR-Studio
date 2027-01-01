@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import {tr} from '../locale'
+import {tr,text as t} from '../locale'
 import {computed,ref,watch} from 'vue'
 import {Download,X,ArrowRight,Eye,Layers3,FolderPlus,Trash2,Inbox,Gamepad2,Check,Clock,Pause,Play,ShieldCheck,TriangleAlert,ArrowUpRight} from 'lucide-vue-next'
-import {drafts,db,exportFiles,index,see,openAsset,applyDrafts,navigate,hideDraft,notify,pinScheme,session,reload,confirmAction,pendingReview,pendingBatch} from '../studio'
+import {drafts,db,exportFiles,index,see,openAsset,applyDrafts,navigate,hideDraft,notify,pinScheme,session,reload,confirmAction,pendingReview,pendingBatch,backupBlock} from '../studio'
 import {prettyBytes,title,versionName,kindName,shortTime,dimensions,sameDraft,secondaryRef,details} from '../model'
 import {api} from '../api'
 import Shot from './Shot.vue'
@@ -49,7 +49,8 @@ function unqueue(id:string){
      </div>
      <button class="btn small" :disabled="p.state==='applying'" @click="unqueue(p.id)">{{tr("取消排队")}}</button>
     </div>
-    <div v-if="p.error" class="callout error"><TriangleAlert/>{{p.error}}</div>
+    <div v-if="p.error" class="callout error"><TriangleAlert/><span class="grow wrap">{{p.error}}</span><button class="link" v-if="p.recovery==='backup'||backupBlock" @click="navigate('backup')">{{tr('备份管理')}}</button></div>
+    <p v-else-if="p.backupCount" class="small muted">{{t('执行时按需备份','On-demand backup when applied')}} · {{p.backupCount}} {{tr('个文件',p.backupCount)}} · {{prettyBytes(p.backupBytes??0,2)}}</p>
     <details v-if="p.items.length"><summary>{{tr("查看授权范围")}}</summary>
      <div class="spread small muted" v-for="r in p.items" :key="r.rel"><span class="ellipsis">{{r.rel}}</span><code>{{r.before.slice(0,8)}} → {{r.after.slice(0,8)}}</code></div>
     </details>

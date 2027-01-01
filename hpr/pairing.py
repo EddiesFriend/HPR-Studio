@@ -177,9 +177,15 @@ class Pages:
             return False
         page,icon=pair
         rel=page["rel"]
-        require(rel in self.i.base.files, "关联分类页不在接管前备份中")
+        initial=self.i.awaiting(page)
+        if initial and origin=="baseline":
+            # A stand-alone TEX edit never took ownership of the shared page.
+            return False
+        require(rel in self.i.base.files or (initial and origin in ("draft","scheme")),
+                "关联分类页不在接管前备份中")
         if origin in ("draft","scheme"):
-            require(entry.get("categoryBaseline")==page["baseline"]==self.i.base.files[rel]["sha256"],
+            baseline=page["sha256"] if initial else self.i.base.files[rel]["sha256"]
+            require(entry.get("categoryBaseline")==baseline and (initial or page["baseline"]==baseline),
                     "分类页的接管版本不同，请重新导入")
             require(entry.get("category")==rel and entry.get("iconId")==icon, "关联图标索引已变化")
             saved=blob(self.edits,entry["categorySha"])
@@ -223,7 +229,8 @@ class Pages:
             task.check()
             page=self.pages[rel]
             raw=_read_live(self.i,page)
-            self.i.base.verified_file(rel)
+            if not self.i.awaiting(page):
+                self.i.base.verified_file(rel)
             ids=[x[0] for x in requests]
             require(len(set(ids))==len(ids),"同一选择页图标存在多个来源")
             guarded=[r[0] for r in requests if r[5]]

@@ -78,6 +78,9 @@ class Task:
                         and not self.finished and not self.cancelled())
             if result:
                 view["result"] = self.result
+            if self.error and (self.action in ("backup","verify","recover")
+                    or any(word in self.error for word in ("备份","接管","中断的写入","补充存档"))):
+                view["recovery"] = "backup"
             return view
 
     def run(self, handler):

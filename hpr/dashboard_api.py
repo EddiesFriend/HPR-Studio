@@ -124,7 +124,8 @@ def read(studio, spec, task):
     # only the actual content of the selected file.
     if focus != _LEAD and source["from"] in ("current", "baseline") and len(images) < len(dashboard.COMPONENTS):
         if source["from"] == "baseline":
-            selector = {"key": _LEAD, "variant": "file", "from": "baseline"}
+            origin = "current" if install.awaiting(rows[_LEAD]) else "baseline"
+            selector = {"key": _LEAD, "variant": "file", "from": origin}
             _, _, first, expected, _, _ = exports._resolve(studio, install, selector)
             reference = dashboard.render_components(exports._read(first, expected, 32 << 20))
         require(reference and reference.keys() == dashboard.metadata().keys(), "仪表盘组件与映射不一致")
@@ -223,7 +224,7 @@ def _candidate(studio, row, original, images, restore, task):
         with temp.open("xb") as out:
             out.write(encoded)
         info = edits.validate(row["rel"], temp, original, task)
-        if studio.i.base:
+        if studio.i.base and not studio.i.awaiting(row):
             first = studio.i.base.verified_file(row["rel"])
             if row["baseline"] != row["sha256"]:
                 check_dashboard_delta(temp, first, row["rel"])
@@ -272,6 +273,8 @@ def stage(studio, item, task, progress):
         supported = dashboard.metadata(original)
         parts = {k: im for k, im in images.items() if k in supported}
         reset = [k for k in restore if k in supported]
+        if reset and install.awaiting(row):
+            reset = []
         if not parts and not reset:
             continue
         require(row["rel"] not in reserved, "仪表盘已在退出队列，请先取消排队")
