@@ -13,6 +13,8 @@ import {useGuides} from '../guides'
 import {matchedFrame,dragScale} from '../framing'
 import {api} from '../api'
 import PictureStage from './PictureStage.vue'
+import QualityControl from './QualityControl.vue'
+import {outputQuality,proofWidth,surfaces} from '../quality'
 import Player from './Player.vue'
 import Choice from './Choice.vue'
 import Dial from './Dial.vue'
@@ -38,7 +40,7 @@ const uniqueDraft=computed(()=>pickList.value.filter(t=>index.value.get(t.key)?.
 const sizeOptions=[{value:'native',label:tr('与目标相同')},{value:'720',label:'1280 × 720'},{value:'1080',label:'1920 × 1080'},{value:'1440',label:'2560 × 1440'},{value:'2160',label:'3840 × 2160'}]
 const initial:RenderParams={x:movie?.5:0,y:movie?.5:0,zoom:1,angle:0,fit:decal?'contain':'cover',
  matte:'#101114',compensate:false,icon:decal&&entry.targets.every(t=>!!index.value.get(t.key)?.meta?.cat_file),start:0,end:duration,fps:movie?Math.min(60,primary.info.fps||30):30,
- volume:1,audio:false,size:'native',passthrough:pack,frameGame:false}
+ volume:1,audio:false,size:'native',passthrough:pack,frameGame:false,quality:undefined}
 const options=reactive<RenderParams>({...initial})
 const disabled=computed(()=>processing.value||options.passthrough)
 const job=computed(()=>session.value.jobs.find(j=>j.id===jobId.value))
@@ -138,7 +140,8 @@ function requestStage(){
 }
 async function prepare(){
  processing.value=true;error.value=''
- const items=pickList.value.map(t=>({key:t.key,variant:t.variant,source:source.id,baseSha:t.sha256,draftRev:t.draftRev??null,params:{...options,picker:decal&&options.icon,frameGame:!!correction.value,aperture:correction.value?.aperture}}))
+ const items=pickList.value.map(t=>({key:t.key,variant:t.variant,source:source.id,baseSha:t.sha256,draftRev:t.draftRev??null,
+  params:{...options,quality:outputQuality(t,options.quality,options.passthrough),picker:decal&&options.icon,frameGame:!!correction.value,aperture:correction.value?.aperture}}))
  try{
   const done=await run('stage',{items},{refresh:true,focus:true,onId:id=>jobId.value=id})
   const open=editor.value===entry
@@ -160,7 +163,9 @@ function keys(e:KeyboardEvent){
  if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();history(1);return}
  if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();requestStage();return}
  if(movie||options.passthrough)return
- const dx=(e.shiftKey?10:1)/f.value.info.width,dy=dx*display.value
+ const mode=outputQuality(f.value,options.quality)
+ const width=mode?surfaces[mode].width:f.value.info.width
+ const dx=(e.shiftKey?10:1)/width,dy=dx*display.value
  switch(e.key){
   case 'ArrowLeft':options.x=clip(options.x-dx,-40,40);break
   case 'ArrowRight':options.x=clip(options.x+dx,-40,40);break
@@ -199,7 +204,7 @@ onBeforeUnmount(()=>{
      :frame-style="frozen?undefined:transform.style" :edit="!frozen" :ratio="priorMovie?ratio(f.info):options.passthrough?inputRatio:conform?ratio(f.info):display"
      :screen-frame="screenFrame" :conform="conform"
      :trim="frozen?undefined:options" @time="t=>time=t" @drag="drag" @zoom="zoom"/>
-    <PictureStage v-else :url="source.url" :current="img(f,2048)" :ratio="display" :frame-style="frozen?undefined:transform.style"
+    <PictureStage v-else :url="source.url" :current="img(f,proofWidth(f.info))" :ratio="display" :frame-style="frozen?undefined:transform.style"
      :compare="compare" :decal="decal" :guides="guides" :layout="layout" :thirds="thirds" :editing="!frozen" :matte="options.matte" @drag="drag" @zoom="zoom"/>
    </div>
    <div class="tool-row spread">
@@ -265,6 +270,7 @@ onBeforeUnmount(()=>{
     <p v-if="movie" class="hint"><Info/>{{tr("菜单还使用独立的音乐列表。这里只处理视频内的音轨，游戏是否播放取决于场景。")}}</p>
     <p class="callout" v-if="movie&&['1254886','1254887'].includes(a.ref)">{{tr("在实测样本中，普通 1254886 与 4K 目录的 1254887 内容相符。两个目录里的同号片段可能用途不同，请逐版预览。")}}</p>
     <template v-if="!options.passthrough">
+     <QualityControl v-if="loading" v-model="options.quality" :targets="pickList" :disabled="processing"/>
      <div class="stack gap12">
       <div class="spread"><h4>{{tr("画面适配")}}</h4><button class="link" :disabled="processing" @click="options.x=options.y=initial.x">{{tr("居中")}}</button></div>
       <div class="segment wide">

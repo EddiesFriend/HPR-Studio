@@ -181,7 +181,7 @@ class Handler(BaseHTTPRequestHandler):
         if endpoint=="thumb":
             args={k:v[0] for k,v in parse_qs(query,strict_parsing=True,max_num_fields=9).items()}
             width=int(args.pop("width","480"))
-            if width not in (128,224,320,480,640,720,960,1280,1600,1920,2048):
+            if width not in (128,224,320,480,640,720,960,1280,1600,1920,2048,2560,3840):
                 raise ValueError("不支持的预览尺寸")
             if args.get("role")=="slot":
                 raw=app.picker_image(args)

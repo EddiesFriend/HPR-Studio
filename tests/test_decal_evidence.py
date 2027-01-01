@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from hpr import decals
 from research.decals import positions
@@ -82,6 +82,51 @@ def test_probe_arrays_discriminate_alpha_and_colour():
             assert levels[0] < levels[1]
 
 
+def _captured_probe(source, canvas):
+    """Reproduce just the native-sized Pillow BC1 probes used by the captures."""
+    bundle = decals._parse(source)
+    diffuse, control = bundle.by_role("D"), bundle.by_role("M")
+    assert canvas.size == diffuse.size == control.size
+    alpha = canvas.getchannel("A")
+    colour = canvas.convert("RGB")
+    bleed = canvas.convert("RGBa").filter(ImageFilter.BoxBlur(3)).convert("RGBA")
+    colour.paste(bleed.convert("RGB"), mask=alpha.point([255] + [0] * 255))
+    mask = Image.merge("RGB", (Image.new("L", canvas.size), alpha, Image.new("L", canvas.size, 255)))
+    return bundle.repack({diffuse.rid: colour.tobytes("bcn", 1), control.rid: mask.tobytes("bcn", 1)})
+
+
+def _check_probe(source, image, report, number):
+    canvas = image.convert("RGBA")
+    captured = _captured_probe(source, canvas)
+    assert hashlib.sha256(captured).hexdigest() == report["after"]
+    expected = decals.inspect(source)
+    assert expected["resource_ids"]["D"] == number
+    assert decals.validate(captured, source) == expected
+
+    # The new fit changes the colour blocks, but cannot move the marker,
+    # change its binary coverage, or replace its selection icon.
+    current = decals.replace(source, canvas)
+    assert decals.validate(current, source) == expected
+    original, old, new = map(decals._parse, (source, captured, current))
+    assert new.by_role("I").payload == old.by_role("I").payload == original.by_role("I").payload
+    assert new.by_role("M").pixels == old.by_role("M").pixels != original.by_role("M").pixels
+    alpha = canvas.getchannel("A")
+    assert set(alpha.tobytes()) == {0, 255}
+    mask = new.by_role("M").decode()
+    assert mask.getextrema() == ((0, 0), (0, 255), (255, 255), (255, 255))
+    assert mask.getchannel("G").tobytes() == alpha.tobytes()
+    visible = np.asarray(alpha) == 255
+    reference = np.asarray(canvas.convert("RGB"), dtype=np.int16)[visible]
+
+    def visible_error(bundle):
+        decoded = bundle.by_role("D").decode().convert("RGB")
+        assert decoded.size == canvas.size
+        return np.abs(np.asarray(decoded)[visible] - reference).mean()
+
+    assert visible_error(new) < min(1, visible_error(old))
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == report["before"]
+
+
 def test_all_same_category_duplicates_have_unique_diagnostic_controls():
     catalog = load(positions.MAP)
     groups = {frozenset([key,peer]) for key,row in catalog.items() for peer in row.get("same_artwork",[])
@@ -97,9 +142,7 @@ def test_all_same_category_duplicates_have_unique_diagnostic_controls():
             pytest.skip("Current texture differs from this build's captured baseline")
         number = catalog[report["asset"]]["resource_ids"]["D"]
         with Image.open(EVIDENCE / f"dupe-{number}.png") as image:
-            copy = decals.replace(source, image)
-        assert hashlib.sha256(copy).hexdigest() == report["after"]
-        assert decals.validate(copy, source)["resource_ids"]["D"] == number
+            _check_probe(source, image, report, number)
 
 
 @pytest.mark.skipif(not (EVIDENCE / "layout.json").is_file(), reason="Grid reader requires the local layout")
@@ -218,9 +261,7 @@ def test_rectangle_diagnostic_respects_non_square_original():
         pytest.skip("Non-square diagnostic input unavailable or changed")
     picture = rectangle.chart()
     assert picture.size == (1024, 512)
-    copy = decals.replace(source, picture)
-    assert hashlib.sha256(copy).hexdigest() == report["after"]
-    assert decals.validate(copy, source)["resource_ids"]["D"] == 1273951
+    _check_probe(source, picture, report, 1273951)
     assert report["mask_before"][2][0] < 255
     assert report["mask_after"][2] == [255, 255]
 

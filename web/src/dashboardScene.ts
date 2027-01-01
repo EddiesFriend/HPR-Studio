@@ -1,5 +1,11 @@
-import {digitCenters,clamp,canvas,ctx,type Images,type Simulation,type Surface} from './dashboard'
+import {digitCenters,clamp,canvas,ctx,type Images,type HudStyles,type Simulation,type Surface} from './dashboard'
 import {dials,visual} from './dashboardPaint'
+
+export function speedColour(speed:number,top:number,team:string,style?:HudStyles[string]){
+ if(speed<top)return style?.color??'#FFFFFF'
+ const alert=style?.overspeed
+ return alert&&alert!=='stock'?alert:team
+}
 
 export type View='studio'|'day'|'night'|'custom'
 export type Layout={x:number,y:number,scale:number,scene?:[number,number,number,number]}
@@ -40,11 +46,16 @@ export function artMovement(id:string,rpm:number,dx:number,dy:number):[number,nu
  const cos=Math.cos(angle),sin=Math.sin(angle)
  return [(dx*cos+dy*sin)*100/width,(dy*cos-dx*sin)*100/height]
 }
-export function partAt(x:number,y:number,rpm:number,masks:Images){
+export function partAt(x:number,y:number,rpm:number,masks:Images,readouts=false){
  // x and y are local to the unscaled face. Narrow lines receive a slightly
  // enlarged hit area. The editing clips are never enlarged.
  const sx=x-cx,sy=y-cy
  const radius=Math.hypot(sx,sy),angle=Math.atan2(sx,-sy)
+ if(readouts&&x>=224&&x<=420){
+   if(y>=151&&y<=210&&x>295&&x<354)return 'gear'
+   if(y>=246&&y<=332)return 'speed'
+   if(y>=364&&y<=409)return 'odo'
+ }
  if(radius>155&&radius<266&&Math.abs(angle-tachAngle(rpm))*radius<16)return 'needle'
  if(y>=412&&y<518&&x>45&&x<170)return 'bottle'
  if(y>=412&&y<535&&x>457&&x<595)return 'wrench'
@@ -88,7 +99,7 @@ function plate(parts:Images){
  }
  return c
 }
-export function drawGauge(p:CanvasRenderingContext2D,parts:Images,s:Simulation){
+export function drawGauge(p:CanvasRenderingContext2D,parts:Images,s:Simulation,styles:HudStyles={}){
  p.save()
  if(parts.healthBase)p.drawImage(parts.healthBase,...rects.healthBase)
  const bar=(id:string,color:string,amount:number)=>{
@@ -111,16 +122,23 @@ export function drawGauge(p:CanvasRenderingContext2D,parts:Images,s:Simulation){
  const red='#ED311C',blue='#B2FDFF',team=s.cop?'#33BBFF':red
  // Above the driving scene but below the plate. An opaque background
  // obscures this sector in game, including at the upper end of the dial.
- bar('redline',red,1)
+ bar('redline',team,1)
  p.drawImage(plate(parts),0,0)
  bar('boost',blue,s.nos/100)
  bar('health',red,s.damage?.27:1)
- bar('bottle',s.nos>0?blue:'#648292',1)
- bar('wrench',s.damage?'#FF2418':red,1)
+ bar('bottle',styles.bottle?.tint==='off'?'#FFFFFF':s.nos>0?blue:'#648292',1)
+ bar('wrench',styles.wrench?.tint==='off'?'#FFFFFF':s.damage?'#FF2418':red,1)
  // Position visible glyph bounds instead of the font baseline. These are
  // estimates for the driving readouts, which use locale-specific game fonts.
- function text(value:string,x:number,y:number,w:number,h:number,font:string,color:string){
-   p.save();p.font=font;p.textAlign='left';p.textBaseline='alphabetic'
+ function text(key:string,value:string,x:number,y:number,w:number,h:number,font:string,color:string){
+   const style=styles[key],ratio=(style?.size??100)/100
+   x+=(style?.x??0)*unitX;y+=(style?.y??0)*unitY;w*=ratio;h*=ratio
+   if(style?.font==='alternate'){
+    const bold=key==='gear'
+    font=font.replace(/^\d+/,bold?'600':'400')
+    w*=bold?1.25:.96;h*=bold?1.15:.87;y+=bold?-4:6
+   }
+   p.save();p.globalAlpha=(style?.opacity??100)/100;p.font=font;p.textAlign='left';p.textBaseline='alphabetic'
    const m=p.measureText(value)
    const width=m.actualBoundingBoxRight+m.actualBoundingBoxLeft
    const height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent
@@ -131,18 +149,22 @@ export function drawGauge(p:CanvasRenderingContext2D,parts:Images,s:Simulation){
  }
  const speed=String(Math.round(s.speed))
  const gear=s.gear&&s.speed>0?String(s.gear):'N'
- text(gear,324,182,gear==='1'?14:28,34,'400 52px Bahnschrift, "Segoe UI", sans-serif',team)
- text(speed,318,290,speed==='1'?44:73*speed.length-8,80,'600 108px Bahnschrift, "Segoe UI", sans-serif',s.speed>=s.top?team:'#F8F9FA')
- text('11,985.2',323,386,179,30,'500 42px Bahnschrift, "Segoe UI", sans-serif','#979797')
+ const chosen=styles.gear?.palette
+ text('gear',gear,324,182,gear==='1'?14:28,34,'400 52px Bahnschrift, "Segoe UI", sans-serif',chosen&&chosen!=='stock'?chosen:team)
+ text('speed',speed,318,290,speed==='1'?44:73*speed.length-8,80,'600 108px Bahnschrift, "Segoe UI", sans-serif',speedColour(s.speed,s.top,team,styles.speed))
+ text('odo','11,985.2',323,386,179,30,'500 42px Bahnschrift, "Segoe UI", sans-serif',styles.odo?.color??'#979797')
  if(parts.needle){
    p.translate(needleX,needleY);p.rotate(tachAngle(s.rpm))
-   p.drawImage(visual('needle',parts.needle,team),...rects.needle)
+   p.drawImage(visual('needle',parts.needle,styles.needle?.tint==='off'?'#FFFFFF':team),...rects.needle)
  }
  p.restore()
 }
 export function selection(p:CanvasRenderingContext2D,selected:string,s:Simulation,scale:number){
  p.save();p.strokeStyle='#ffac61';p.lineWidth=1.35/scale;p.setLineDash([4/scale,4/scale]);p.beginPath()
- if(selected==='panels'){
+ if(selected==='speed')p.roundRect(187,230,270,122,16)
+ else if(selected==='gear')p.roundRect(277,140,95,81,12)
+ else if(selected==='odo')p.roundRect(210,360,225,52,10)
+ else if(selected==='panels'){
   p.roundRect(177,215,290,151,17);p.roundRect(269,136,107,91,15)
  }else if(selected==='numbers'){
   for(const [x,y] of digitCenters)p.roundRect(x-21,y-18,42,36,6)

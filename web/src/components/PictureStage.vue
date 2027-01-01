@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import {tr} from '../locale'
-import {computed,ref,watch,type CSSProperties} from 'vue'
+import {computed,ref,watch,onMounted,onBeforeUnmount,type CSSProperties} from 'vue'
 import {ImageOff,ChevronsLeftRight} from 'lucide-vue-next'
 import {prefs} from '../studio'
 import type {GuideLayout} from '../model'
 const p=defineProps<{url:string,ratio:number,current?:string,matte?:string,decal?:boolean,compare?:boolean,guides?:boolean,layout?:GuideLayout,editing?:boolean,
  frameStyle?:CSSProperties,zoom?:number,dx?:number,dy?:number,thirds?:boolean}>()
-const emit=defineEmits<{drag:[e:PointerEvent],zoom:[e:WheelEvent]}>()
+const emit=defineEmits<{drag:[e:PointerEvent],zoom:[e:WheelEvent],native:[ratio:number]}>()
 const masks=computed(()=>(p.layout?.areas||[]).map(area=>{
  const ps=area.points
  const xs=ps.map(v=>v[0]),ys=ps.map(v=>v[1])
@@ -17,13 +17,31 @@ const masks=computed(()=>(p.layout?.areas||[]).map(area=>{
 }))
 const edges=ref(46)
 const bad=ref(false)
-watch(()=>p.url,()=>{bad.value=false})
+watch(()=>p.url,()=>{bad.value=false;pixelWidth=0;emit('native',0)})
 const shape=computed(()=>({
  aspectRatio:String(p.ratio),width:'min(100cqw,'+100*p.ratio+'cqh)',
  backgroundColor:p.decal?undefined:p.matte||'#000',
- transform:'translate('+(p.dx||0)+'px,'+(p.dy||0)+'px) scale('+(p.zoom||1)+')'
+ transform:'translate('+(p.dx||0)+'px,'+(p.dy||0)+'px) scale('+(p.zoom||1)+')',
+ '--line-scale':1/(p.zoom||1)
 }))
 const frame=ref<HTMLDivElement>()
+let pixelWidth=0,observer:ResizeObserver|undefined
+function measure(){
+ const width=frame.value?.getBoundingClientRect().width
+ if(width&&pixelWidth)emit('native',pixelWidth*(p.zoom||1)/(width*window.devicePixelRatio))
+}
+function loaded(e:Event){
+ bad.value=false
+ pixelWidth=(e.currentTarget as HTMLImageElement).naturalWidth
+ measure()
+}
+onMounted(()=>{
+ if(!frame.value||p.zoom===undefined)return
+ observer=new ResizeObserver(measure)
+ observer.observe(frame.value)
+ window.addEventListener('resize',measure)
+})
+onBeforeUnmount(()=>{observer?.disconnect();window.removeEventListener('resize',measure)})
 function slide(e:PointerEvent){
  const r=frame.value!.getBoundingClientRect()
  edges.value=Math.min(99,Math.max(1,(e.clientX-r.left)/r.width*100))
@@ -37,7 +55,7 @@ function startSplit(e:PointerEvent){
 <template>
  <div class="art-bed" @wheel.prevent="$emit('zoom',$event)">
   <div class="art" ref="frame" :class="[decal?'checker '+prefs.checker:'',{draggable:editing||zoom&&zoom>1}]" :style="shape" @pointerdown="$emit('drag',$event)">
-   <img :key="url" :src="url" :style="frameStyle" @error="bad=true" @load="bad=false" alt=""/>
+   <img :key="url" :src="url" :style="frameStyle" @error="bad=true" @load="loaded" alt=""/>
    <div v-if="bad" class="center gap8 muted"><ImageOff/>{{tr("预览不可用，请检查文件或切换版本")}}</div>
    <div v-if="compare&&current" class="before" :class="[decal?'checker '+prefs.checker:'']" :style="{clipPath:'inset(0 '+(100-edges)+'% 0 0)'}">
     <img :key="current" :src="current" :alt="tr('当前使用')"/>
@@ -91,7 +109,7 @@ function startSplit(e:PointerEvent){
 .thirds{background:linear-gradient(to right, transparent calc(100% - 1px),#ffffff65 100%) 0 0/33.3333% 100%,linear-gradient(to bottom, transparent calc(100% - 1px),#ffffff65 100%) 0 0/100% 33.3333%}
 .tag{position:absolute;top:14px;padding:4px 10px;color:#fff;background:#0d0e11b3;border-radius:5px;font-size:12px;pointer-events:none}
 .tag.left{left:14px}.tag.right{right:14px}
-.vertical-rule{position:absolute;top:0;height:100%;width:27px;transform:translateX(-50%);cursor:ew-resize;touch-action:none}
+.vertical-rule{position:absolute;top:0;height:100%;width:27px;transform:translateX(-50%) scaleX(var(--line-scale));cursor:ew-resize;touch-action:none}
 .vertical-rule:before{position:absolute;top:0;bottom:0;width:2px;background:white;box-shadow:0 0 6px #0006;content:""}
-.vertical-rule span{display:grid;place-items:center;border-radius:50%;background:white;color:#111316;width:27px;height:29px;box-shadow:0 1px 6px #0007;position:relative}
+.vertical-rule span{display:grid;place-items:center;border-radius:50%;background:white;color:#111316;width:27px;height:29px;box-shadow:0 1px 6px #0007;position:relative;transform:scaleY(var(--line-scale))}
 </style>

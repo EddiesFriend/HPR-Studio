@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from io import BytesIO
-from math import cos, sin, radians, isfinite
+from math import ceil, cos, sin, radians, isfinite
 from pathlib import Path
+import struct
 
 import numpy as np
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
@@ -62,12 +63,29 @@ def _keyed_rgb16(stream, src: Image.Image) -> Image.Image:
     return image
 
 
+def bgra_dds_header(width: int, height: int) -> bytes:
+    """Canonical single-level, tightly packed BGRA8 DDS emitted by Studio."""
+    return struct.pack("<4s7I44x9I16x", b"DDS ", 124, 0x100F, height, width,
+                       width*4, 0, 1, 32, 0x41, 0, 32,
+                       0xff0000, 0xff00, 0xff, 0xff000000, 0x1000)
+
+
 def read_image(path: Path | str) -> Image.Image:
     """Respect camera orientation, ICC profiles and transparency. Never use input byte size as BC limit."""
     try:
         with Path(path).open("rb") as stream, Image.open(stream, formats=FORMATS) as src:
             if src.width * src.height > MAX_PIXELS or max(src.size) > 32768:
                 raise ValueError("图片过大，请导出为 8800 万像素以内、单边不超过 32768 像素的图片")
+            if src.format == "DDS" and src.mode == "RGBA":
+                # The general DDS mask decoder handles arbitrary formats but
+                # iterates in Python. Use a native copy for our exact layout only.
+                stream.seek(0)
+                if stream.read(128) == bgra_dds_header(*src.size):
+                    length = src.width * src.height * 4
+                    if stream.seek(0, 2) != 128 + length:
+                        raise OSError("Invalid BGRA8 DDS length")
+                    stream.seek(128)
+                    return Image.frombytes("RGBA", src.size, stream.read(length), "raw", "BGRA")
             img = src
             if src.format == "PNG" and src.mode == "RGB" and "transparency" in src.info:
                 stream.seek(24)  # PNG IHDR bit depth
@@ -114,14 +132,60 @@ def _number(params, key, default, low, high):
     return value
 
 
+def resize_rgba(image: Image.Image, size: tuple[int, int], *, box=None) -> Image.Image:
+    """Lanczos with non-quantised premultiplication for low-coverage texels."""
+    if image.mode != "RGBA":
+        image = image.convert("RGBA")
+    if image.size == size and (box is None or box == (0, 0, *size)):
+        return image.copy()
+    alpha = image.getchannel("A")
+    low, high = alpha.getextrema()
+    if low == high:
+        rgb = image.convert("RGB").resize(size, FILTER, box=box)
+        rgb.putalpha(low)
+        return rgb
+    # Process one channel at a time. An 8-bit premultiplied intermediate could
+    # retain only two values per channel at coverage 1/255, even for a flat fill.
+    weights = np.asarray(alpha)
+    a = np.asarray(alpha.convert("F").resize(size, FILTER, box=box))
+    rgba = np.zeros((size[1], size[0], 4), dtype=np.uint8)
+    rgba[:, :, 3] = np.rint(a).clip(0, 255)
+    scale = np.divide(1, a, out=np.zeros_like(a), where=rgba[:, :, 3] != 0)
+    for n in range(3):
+        weighted = np.multiply(np.asarray(image.getchannel(n)), weights, dtype=np.float32)
+        sample = np.asarray(Image.fromarray(weighted).resize(size, FILTER, box=box))
+        rgba[:, :, n] = np.rint(sample * scale).clip(0, 255)
+        del weighted
+    return Image.fromarray(rgba)
+
+
+def _axis_aligned(src, size, sx, sy, x, y):
+    """Intersect in destination coordinates, then sample a fractional source box once."""
+    w, h = size
+    left, top = x - src.width*sx/2, y - src.height*sy/2
+    x0, x1 = max(0, ceil(left-.5)), min(w, ceil(2*x-left-.5))
+    y0, y1 = max(0, ceil(top-.5)), min(h, ceil(2*y-top-.5))
+    if x1 <= x0 or y1 <= y0:
+        return Image.new("RGBA", size)
+    region = (max(0., (x0-left)/sx), max(0., (y0-top)/sy),
+              min(src.width, (x1-left)/sx), min(src.height, (y1-top)/sy))
+    scaled = resize_rgba(src, (x1-x0, y1-y0), box=region)
+    if scaled.size == size:
+        return scaled
+    canvas = Image.new("RGBA", size)
+    canvas.paste(scaled, (x0, y0))
+    return canvas
+
+
 def render(image: Image.Image, size: tuple[int, int], params: dict | None = None,
-           *, transparent=False) -> Image.Image:
-    """Inverse-map the destination into the source. x/y are centre *offsets* in viewport units."""
+           *, transparent=False, viewport: tuple[int, int] | None = None) -> Image.Image:
+    """Edit in display space but sample directly at the final texture dimensions."""
     if params is None:
         params = {}
     if not isinstance(params, dict):
         raise ValueError("图片编辑参数无效")
-    w, h = size
+    w, h = viewport or size
+    dx, dy = w/size[0], h/size[1]
     zoom = _number(params, "zoom", 1, .03, 40)
     theta = radians(_number(params, "angle", 0, -360, 360))
     x = (.5 + _number(params, "x", 0, -40, 40)) * w
@@ -134,18 +198,30 @@ def render(image: Image.Image, size: tuple[int, int], params: dict | None = None
     if fit != "stretch":
         sw = sh = (max if fit == "cover" else min)(sw, sh)
     sx, sy = zoom * sw, zoom * sh
-    # Reduce large inputs before the affine sample. Bound memory even at extreme zoom.
     src = image.convert("RGBA") if image.mode != "RGBA" else image
-    if max(sx, sy) < .75:
-        reduced = tuple(max(1, round(n * max(sx, sy) * 1.30)) for n in src.size)
-        small = src.resize(reduced, FILTER, reducing_gap=3.0)
-        sx *= src.width / small.width
-        sy *= src.height / small.height
-        src = small
-    a, b = cos(theta)/sx, sin(theta)/sx
-    d, e = -sin(theta)/sy, cos(theta)/sy
-    matrix = (a, b, src.width*.5 - a*x - b*y, d, e, src.height*.5 - d*x - e*y)
-    result = src.transform(size, Image.Transform.AFFINE, matrix, Image.Resampling.BICUBIC)
+    if not theta % radians(90):
+        steps = round(theta/radians(90)) % 4
+        if steps:
+            src = src.transpose((Image.Transpose.ROTATE_270, Image.Transpose.ROTATE_180,
+                                 Image.Transpose.ROTATE_90)[steps-1])
+            if steps % 2:
+                sx, sy = sy, sx
+        result = _axis_aligned(src, size, sx/dx, sy/dy, x/dx, y/dy)
+    else:
+        # Bicubic affine sampling alone aliases high frequencies during a
+        # reduction. Prefilter only shrinking axes, accounting for texture aspect.
+        c, s = cos(theta), sin(theta)
+        fx = min(1., 1.3*sx*((c/dx)**2 + (s/dy)**2)**.5)
+        fy = min(1., 1.3*sy*((s/dx)**2 + (c/dy)**2)**.5)
+        if min(fx, fy) < 1:
+            reduced = (max(1, round(src.width*fx)), max(1, round(src.height*fy)))
+            small = resize_rgba(src, reduced)
+            sx *= src.width / small.width
+            sy *= src.height / small.height
+            src = small
+        a, b, d, e = c/sx, s/sx, -s/sy, c/sy
+        matrix = (a*dx, b*dy, src.width*.5-a*x-b*y, d*dx, e*dy, src.height*.5-d*x-e*y)
+        result = src.transform(size, Image.Transform.AFFINE, matrix, Image.Resampling.BICUBIC)
     if transparent:
         if not result.getbbox():
             raise ValueError("画布内没有可见图案，请调整缩放或位置")

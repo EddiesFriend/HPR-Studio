@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {tr} from '../locale'
+import {tr,text} from '../locale'
 import {ref,computed,watch} from 'vue'
 import {Download,CheckCircle2,FolderOpen,HardDrive,LoaderCircle} from 'lucide-vue-next'
 import {db,index,exportItems,run,reveal,cancelJob,session} from '../studio'
@@ -35,7 +35,7 @@ const formats=computed(()=>{
  const variants=[['kit',tr('完整素材包'),tr('包含可用的资源文件、图像、分离通道及校验清单')]]
  if(!icons&&!hud.value)variants.push(['source',tr('游戏资源文件'),tr('直接导出 BIN、BNDL 或 BIK，保留完整结构')])
  if(!icons&&img)variants.push(['png',tr('合成 PNG'),tr('贴图合并颜色与遮罩，加载图按 16∶9 输出')])
- if(v.every(x=>x.a.kind==='loading'))variants.push(['raw.png',tr('方形 PNG'),tr('保留打包前的 2048 × 2048 纹理比例')],['dds','DDS · BC1',tr('保留纹理数据及原有尺寸')])
+ if(v.every(x=>x.a.kind==='loading'))variants.push(['raw.png',text('纹理 PNG','Texture PNG'),text('保留真实纹理尺寸，不做画面比例校正','Keep the native texture size without aspect correction')],['dds','DDS',tr('保留纹理数据及原有尺寸')])
  if(v.every(x=>x.a.kind==='decal')){
   const roles=icons?[['CAT',tr('选择页图标')]]:[['D',tr('颜色纹理')],['M',tr('控制图')],['I',tr('包内缩略图')],['CAT',tr('选择页图标')]]
   for(const [k,title] of roles)variants.push([k+'.png',title+' · PNG',tr('解码此通道的像素')],[k+'.dds',title+' · DDS',tr('保留压缩数据和所有纹理层')])

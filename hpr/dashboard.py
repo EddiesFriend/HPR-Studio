@@ -11,8 +11,9 @@ from functools import lru_cache
 from io import BytesIO
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
+from . import bcn, dashboard_style
 from .dashboard_bundle import Bundle
 from .vault import DASHBOARD_PATHS as RELS
 
@@ -137,11 +138,12 @@ def preview(source,component=""):
             raise ValueError("当前仪表盘不含此组件")
         return render_components(b)[component]
     # One representative pose, including the three material masks. Keep
-    # the same 1280x720 layout anchors as the interactive preview. No
-    # simulated speed text here: exported PNGs represent local artwork.
+    # the same 1280x720 layout anchors as the interactive preview.
     canvas = Image.new("RGBA",(648,512))
     blue, red = (178,253,255), (237,49,28)
-    for key,box,tint in (("redline",(324,-7,384,394),red),
+    styles = dashboard_style.read(b)
+    team = (51,187,255) if dashboard_style.cop_only(b) else red
+    for key,box,tint in (("redline",(324,-7,384,394),team),
                          ("face",(0,0,612,464),None),
                          ("healthBase",(493,13,150,408),None),
                          ("boost",(-7,28,194,384),blue),
@@ -165,20 +167,56 @@ def preview(source,component=""):
                 part=part.resize((rw,rh))
                 mask=Image.fromarray((alpha*.65).astype("uint8"))
             part.putalpha(mask)
-        elif tint:
+        elif tint and styles.get(key, {}).get("tint") != "off":
             part = _tint(part,tint)
         canvas.alpha_composite(part.resize((rw,rh),Image.Resampling.LANCZOS),(x,y))
     if PARTS["needle"][0] in b.rasters:
+        _readouts(canvas, styles, team)
         needle = b.image(PARTS["needle"][0]).crop((0,0,18,252))
+        if styles.get("needle", {}).get("tint") != "off":
+            needle = _tint(needle, team)
         arm = Image.new("RGBA",canvas.size)
-        arm.alpha_composite(_tint(needle,red).resize((14,267),Image.Resampling.LANCZOS), (317,17))
+        arm.alpha_composite(needle.resize((14,267),Image.Resampling.LANCZOS), (317,17))
         canvas.alpha_composite(arm.rotate(-53,center=(324,284),resample=Image.Resampling.BICUBIC))
     return canvas
 
 
+def _readouts(canvas, styles, team):
+    """Approximate glyph bounds for the composite preview only. No game font is embedded."""
+    font = ImageFont.load_default(size=144)
+    for part, text, x, y, w, h in (("speed", "186", 318, 290, 211, 80),
+                                  ("gear", "4", 324, 182, 28, 34),
+                                  ("odo", "11,985.2", 323, 386, 179, 30)):
+        if part not in styles:
+            continue
+        options = styles[part]
+        tint = options.get("palette", options.get("color"))
+        color = team if tint == "stock" else tint
+        a, b, c, d = font.getbbox(text)
+        im = Image.new("RGBA", (c-a, d-b))
+        alternate = options["font"] == "alternate"
+        bold = alternate if part == "gear" else not alternate
+        ImageDraw.Draw(im).text((-a, -b), text, font=font, fill=color, stroke_width=2 if bold else 0)
+        if options.get("opacity", 100) < 100:
+            im.putalpha(im.getchannel("A").point(lambda a: a * options["opacity"] / 100))
+        if alternate:
+            if part == "gear":
+                w, h, y = 32, 40, y-5
+            elif part == "speed":
+                w, h, y = 190, 70, y+7
+            else:
+                w, h, y = 158, 26, y+3
+        scale = options["size"] / 100
+        width, height = round(w * scale), round(h * scale)
+        # The layout uses a nominal 194-pixel face for a 648-pixel source.
+        left = round(x + options["x"]*648/194 - width/2)
+        top = round(y + options["y"]*648/194 - height/2)
+        canvas.alpha_composite(im.resize((width, height), Image.Resampling.LANCZOS), (left, top))
+
+
 def _tint(im, rgb):
     a = np.asarray(im).copy()
-    a[:,:,:3] = a[:,:,:3].astype(np.uint16)*np.array(rgb,dtype=np.uint16)//255
+    a[:,:,:3] = (a[:,:,:3].astype(np.uint16)*np.array(rgb,dtype=np.uint16)+127)//255
     return Image.fromarray(a)
 
 
@@ -193,15 +231,13 @@ def _encode_mask(image, binary):
         return out.tobytes()
     m = Image.new("RGBA",image.size)
     m.putalpha(image.getchannel("A"))
-    f = BytesIO()
-    m.save(f, format="DDS",pixel_format="DXT5")
-    return f.getvalue()[128:]
+    return bcn.encode_bc3(m)
 
 
 def _allowed(rid, keys, size):
     usable = Image.new("L",size)
     for key in keys:
-        if PARTS[key][0]!=rid:
+        if key not in PARTS or PARTS[key][0]!=rid:
             continue
         if key in LAYERS:
             usable.paste(255,(0,0,*SIZE),_masks()[key])
@@ -210,14 +246,16 @@ def _allowed(rid, keys, size):
     return usable
 
 
-def validate(source, original=None, *, components=None):
+def validate(source, original=None, *, components=None, rel=None, changed_styles=None):
     b = _open(source)
     if original is not None:
         prev = _open(original)
-        keys = COMPONENTS if components is None else tuple(components)
-        if not set(keys)<=PARTS.keys():
+        keys = set(COMPONENTS if components is None else components)
+        if components is not None and not keys <= PARTS.keys() | dashboard_style.read(prev).keys():
             raise ValueError("未知的仪表盘组件")
-        changed = b.validate_against(prev,{PARTS[k][0] for k in keys})
+        changed = dashboard_style.validate(b, prev, {PARTS[k][0] for k in keys if k in PARTS},
+                                           keys if components is not None else None,
+                                           rel=rel, changed=changed_styles)
         for rid in changed:
             r = b.rasters[rid]
             if r.code != 87:
@@ -229,24 +267,25 @@ def validate(source, original=None, *, components=None):
     return inspect(b)
 
 
-def replace(source, images, restore=None):
-    """Patch only requested component masks. Restore reads the donor's own pixels."""
+def replace(source, images, restore=None, *, styles=None):
+    """Compose pixel and local style edits into one candidate per container."""
     b = _open(source)
     restore = restore or {}
-    keys = set(images)|set(restore)
-    if not keys or keys-PARTS.keys() or set(images)&set(restore):
+    styles = {} if styles is None else styles
+    dashboard_style.check(styles)
+    keys = set(images) | set(restore) | set(styles)
+    supported = dashboard_style.read(b) if styles or restore else {}
+    if (not keys or images.keys() - PARTS.keys() or keys - PARTS.keys() - supported.keys()
+            or (images.keys() | styles.keys()) & restore.keys()):
         raise ValueError("请选择有效且不重复的仪表盘组件")
-    if any(PARTS[k][0] not in b.rasters for k in keys):
+    if any(PARTS[k][0] not in b.rasters for k in keys if k in PARTS):
         raise ValueError("当前仪表盘不含此组件")
-    donors = {}
+    donors = {path: _open(path) for path in set(restore.values())}
     edited,packed = {},{}
-    for key in keys:
+    for key in images.keys() | (restore.keys() & PARTS.keys()):
         rid,w,h,*_ = PARTS[key]
         if key in restore:
-            path = restore[key]
-            if path not in donors:
-                donors[path] = _open(path)
-            donor = donors[path]
+            donor = donors[restore[key]]
             if rid not in donor.rasters:
                 raise ValueError("待恢复的仪表盘组件不兼容")
             if rid!=DIAL:
@@ -271,6 +310,9 @@ def replace(source, images, restore=None):
         ids = {rid for rid,data in packed.items() if rid in donor.rasters and data==donor.pixels(rid)}
         if ids:
             output = Bundle(output).restore_from(donor,ids)
+    reset = {k: donors[path] for k, path in restore.items() if k in supported}
+    if styles or reset:
+        output = dashboard_style.patch(Bundle(output) if packed else b, styles, reset)
     validate(output,b,components=keys)
     return output
 

@@ -287,12 +287,17 @@ class Media:
 
     def poster(self, kind: str, path: Path, sha: str, width: int, *, role="", picture=None, stop=None):
         """Cache by bytes, never by file modification time alone."""
-        require(isinstance(width,int) and 96<=width<=2560 and HASH.fullmatch(sha), "预览参数错误")
+        proof = kind=="loading" and width in (2048, 2560, 3840)
+        require(isinstance(width,int) and (96<=width<=2560 or proof or (kind=='picture' and width==32768)) and HASH.fullmatch(sha), "预览参数错误")
         require(kind in {"video","picture","decal","loading","extra","dashboard"} and
                 (role=="" or kind=="decal" and role in ("D","I","M")), "预览通道无效")
-        transparent = kind in {"extra","decal","picture","dashboard"}
-        suffix = ".png" if transparent else ".jpg"
+        # The full viewer must not introduce a second lossy encode after BC1.
+        # Small gallery thumbnails keep their existing JPEG cache.
+        lossless = proof or kind in {"extra","decal","picture","dashboard"}
+        suffix = ".png" if lossless else ".jpg"
         identity = self._timed_keys.get(sha,sha) if kind=="video" else sha
+        if kind == "dashboard":
+            identity = sha256(("dashboard-v130-"+sha).encode("ascii")).hexdigest()
         dest = self.cache/f"{kind}-{role}{identity}-{width}-2{suffix}"
         def checkpoint():
             if stop and stop():
@@ -340,14 +345,17 @@ class Media:
                     pic = decals.raster(path, role)
                 else:
                     pic = decals.preview(path, width)
-                if kind in ("video","loading"):
+                if kind=='picture' and width==32768:
+                    # Full-size colour-managed source for the dashboard. No resampling.
+                    pass
+                elif kind in ("video","loading"):
                     pic.thumbnail((width,width*3), Image.Resampling.LANCZOS)
                 else:
                     pic.thumbnail((width,width), Image.Resampling.LANCZOS, reducing_gap=2.0)
                 temporary = self.cache / (uuid.uuid4().hex+".part")
                 try:
                     with temporary.open("xb") as stream:
-                        if transparent:
+                        if lossless:
                             pic.save(stream, format="PNG", compress_level=2)
                         else:
                             pic.convert("RGB").save(stream, format="JPEG", quality=94, subsampling=0)

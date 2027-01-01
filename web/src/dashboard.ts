@@ -4,11 +4,15 @@ export interface ComponentInfo {
   width:number; height:number; zh:string; en:string; group:string; mask?:string
 }
 export type Components = Record<string,ComponentInfo>
-export type DashboardAssets = {sha:string,group:string,members:number,different:string[],supported:string[],components:Record<string,string>,metadata:Components}
+export type ReadoutStyle={color?:string,opacity?:number,size?:number,x?:number,y?:number,palette?:string,overspeed?:string,tint?:'off'|'stock',font?:'stock'|'alternate'}
+export type HudStyles=Record<string,ReadoutStyle>
+export const isReadout=(id:string)=>['speed','gear','odo'].includes(id)
+export type DashboardAssets = {styles:HudStyles,supportedStyles:string[],sha:string,group:string,members:number,different:string[],supported:string[],components:Record<string,string>,metadata:Components}
 export type Surface = HTMLImageElement | HTMLCanvasElement
 export type Images = Record<string,Surface>
 export type Fit = 'contain'|'cover'|'stretch'
 export interface Layer {
+  hud?:ReadoutStyle
   typeface:string; profile:string; blend:boolean; shade:boolean; restore:boolean; hidden:boolean; tint:string; opacity:number
   contrast:number; brightness:number; saturation:number; hue:number
   glow:number; outline:number; shadow:number
@@ -16,7 +20,7 @@ export interface Layer {
   zoom:number; x:number; y:number; angle:number; flipX:boolean; flipY:boolean
 }
 export type Layers = Record<string,Layer>
-export type Design = {version:1,layers:Layers,sources:Record<string,string>}
+export type Design = {version:1,styles?:HudStyles,layers:Layers,sources:Record<string,string>}
 export type SavedDesign = {sha:string,group:string, revision:string, updated:string, design:Design}
 
 export const identity:Layer={
@@ -42,7 +46,7 @@ export function freshLayers(ids:string[]):Layers{
   return Object.fromEntries(ids.map(id=>[id,resetLayer()]))
 }
 export function snapshot(layers:Layers):Layers {
-  return Object.fromEntries(Object.entries(layers).map(([k,v])=>[k,{...v}]))
+  return Object.fromEntries(Object.entries(layers).map(([k,v])=>[k,v.hud?{...v,hud:{...v.hud}}:{...v}]))
 }
 export function serialize(layers:Layers,sources:Record<string,string>):Design{
   const used:Record<string,string>={}
@@ -50,7 +54,24 @@ export function serialize(layers:Layers,sources:Record<string,string>):Design{
     if(!sources[l.source])throw new Error('Missing artwork')
     used[l.source]=sources[l.source]
   }
-  return {version:1,layers:snapshot(layers),sources:used}
+  const clean=snapshot(layers),styles=styleChanges(clean)
+  for(const layer of Object.values(clean))delete layer.hud
+  return {version:1,layers:clean,sources:used,...(Object.keys(styles).length?{styles}:{})}
+}
+export function styleChanges(layers:Layers):HudStyles{
+ return Object.fromEntries(Object.entries(layers).flatMap(([key,l])=>l.hud&&Object.keys(l.hud).length?[[key,l.hud]]:[]))
+}
+export function withStyles(layers:Layers,styles:HudStyles={}):Layers{
+ for(const [id,hud] of Object.entries(styles))if(layers[id])layers[id].hud={...hud}
+ return layers
+}
+export function resolvedStyles(current:HudStyles,baseline:HudStyles,layers:Layers):HudStyles{
+ const out={...current}
+ for(const [id,l] of Object.entries(layers)){
+   const base=l.restore?baseline[id]:current[id]
+   if(base)out[id]={...base,...l.hud}
+ }
+ return out
 }
 export function clamp(n:number,min:number,max:number){return Math.min(max,Math.max(min,n))}
 export function hexInput(v:string){
@@ -104,18 +125,4 @@ export async function decode(url:string){
 }
 export async function decodeMap(urls:Record<string,string>):Promise<Images>{
   return Object.fromEntries(await Promise.all(Object.entries(urls).map(async ([key,url])=>[key,await decode(url)])))
-}
-// Preserve lossless alpha on small artwork, including custom needles. Keep
-// larger sources local to the document so reopening never requires the file.
-export function embed(image:HTMLImageElement,side:number){
-  let scale=Math.min(1,side/Math.max(image.width,image.height))
-  for(;;){
-    const c=canvas(Math.max(1,Math.round(image.width*scale)),Math.max(1,Math.round(image.height*scale)))
-    ctx(c).drawImage(image,0,0,c.width,c.height)
-    const png=c.toDataURL('image/png')
-    if(png.length<=480*1024)return png
-    const webp=c.toDataURL('image/webp',.95)
-    if(webp.length<=480*1024||Math.max(c.width,c.height)<256)return webp
-    scale*=.82
-  }
 }

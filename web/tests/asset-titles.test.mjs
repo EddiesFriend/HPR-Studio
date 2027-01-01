@@ -16,6 +16,26 @@ const {title,subtitle,secondaryRef}=await import('../src/model.ts')
 const {displayLibrary,localizeResponse}=await import('../src/display.ts')
 const {language}=await import('../src/locale.ts')
 const studio=await import('../src/studio.ts')
+const {currentQuality,outputQuality,summary,proofWidth,surfaces}=await import('../src/quality.ts')
+
+test('image quality keeps mixed target formats unless explicitly changed',()=>{
+ const targets=Object.values(surfaces).map((info,i)=>({key:'l'+i,info}))
+ const [stock,qhd,uhd]=targets
+ assert.deepEqual(targets.map(f=>currentQuality(f.info)),['standard','qhd','hd'])
+ assert.deepEqual(targets.map(f=>proofWidth(f.info)),[2048,2560,3840])
+ assert.equal(summary([qhd]).active,'qhd')
+ assert.equal(summary([stock,uhd]).active,undefined)
+ assert.equal(summary([stock,uhd]).bytes,2097152+33177600)
+ assert.equal(summary(targets,'qhd').bytes,3*14745600)
+ assert.equal(outputQuality(stock,'hd'),'hd')
+ assert.equal(outputQuality(uhd,'standard'),'standard')
+ assert.equal(outputQuality(qhd),undefined)
+ assert.equal(outputQuality(uhd,'standard',true),undefined)
+ assert.equal(outputQuality({key:'v1',info:stock.info},'hd'),undefined)
+ const other={key:'l3',info:{...stock.info,width:1024}}
+ assert.equal(outputQuality(other,'hd'),undefined)
+ assert.equal(summary([qhd,other],'hd').fixed,1)
+})
 
 const base={note:{},meta:{},evidence:[],notes:[],events:[],scenes:[]}
 const loading={...base,key:'l1259204',kind:'loading',ref:'1259204',category:'赛事加载图',

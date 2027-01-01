@@ -689,11 +689,12 @@ class Studio:
         def submit(title,handler,key="",parallel=False):
             return dict(job=self.jobs.submit(action,title,handler,key=key,parallel=parallel))
 
-        if action in ("dashboard","dashboard_load","dashboard_save","dashboard_export"):
+        if action in ("dashboard","dashboard_load","dashboard_save","dashboard_export","dashboard_art"):
             from . import dashboard_api
             title,handler={
                 "dashboard":("读取仪表盘组件",dashboard_api.read),
                 "dashboard_load":("打开仪表盘草稿",dashboard_api.load),
+                "dashboard_art":("读取仪表盘原图",dashboard_api.artwork),
                 "dashboard_save":("保存仪表盘草稿",dashboard_api.save),
                 "dashboard_export":("导出仪表盘组件",dashboard_api.export),
             }[action]

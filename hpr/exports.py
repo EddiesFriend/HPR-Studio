@@ -13,7 +13,6 @@ import os
 from pathlib import Path
 import re
 import stat
-import struct
 import time
 import uuid
 
@@ -280,19 +279,12 @@ def _png(img, size=0):
         return stream.getvalue()
 
 
-def _loading_dds(data, info):
-    head = struct.pack("<4s7I44x2I4s20xI16x", b"DDS ", 124, 0x81007, info["height"], info["width"],
-                       info["capacity"], 0, 1, 32, 4, b"DXT1", 0x1000)
-    start = info["offset"]
-    return head + data[start:start+info["capacity"]]
-
-
 def _render(kind, raw, fmt, size, info, category):
     if fmt == "source":
         return raw
     if kind == "loading":
         if fmt == "dds":
-            return _loading_dds(raw, info)
+            return loading.export_dds(raw)
         return _png(loading.preview(raw, width=info["width"], raw=fmt == "raw.png"), size)
     if fmt == "png":
         return _png(decals.preview(raw), size)

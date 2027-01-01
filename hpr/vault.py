@@ -34,6 +34,8 @@ DASHBOARD_PATHS = (
 DASHBOARD_KEYS = {rel: f"h{i}" for i, rel in enumerate(DASHBOARD_PATHS, 1)}
 # Only these files have been observed reloading on re-entry from a career menu.
 HOT_DASHBOARD = frozenset(("UI/GROUPS/256241.BNDL", "UI/GROUPS/204710.BNDL"))
+# Re-entry verified independently for local layouts and readouts on this pair.
+HOT_DASHBOARD_STYLES = frozenset(("UI/GROUPS/256241.BNDL", "UI/GROUPS/204710.BNDL"))
 RESOURCE = re.compile(
     r"(?:DECALLIBRARY/TEX_\d+_\d+_DL\.BIN|UI/LOADING/\d+\.BNDL|UI/MOVIES(?:_4K)?/\d+\.BIK|"
     + "|".join(map(re.escape, DASHBOARD_PATHS)) + ")",
@@ -168,7 +170,9 @@ def check_dashboard_delta(source, current, rel):
     """Reject losing unrelated content, including on a full baseline restore."""
     from . import dashboard
     try:
-        dashboard.validate(source, current)
+        changed = set()
+        dashboard.validate(source, current, rel=rel, changed_styles=changed)
+        return changed
     except ValueError as exc:
         raise Conflict("仪表盘包内还有其他改动或结构异常，已停止替换。请保留文件副本，检查其他模组后重新扫描。"
                        + " · " + Path(rel).name) from exc
@@ -413,18 +417,24 @@ class Vault:
                 else:
                     require(not c.icon_ids, "仅分类包可携带图标范围")
                     if c.rel.upper() in DASHBOARD_KEYS:
+                        from .stock import _EXE_SHA256
                         if hot:
-                            from .stock import _EXE_SHA256
                             require(c.rel.upper() in HOT_DASHBOARD
                                     and self.base.files[GAME_EXE]["sha256"] == _EXE_SHA256,
                                     "该版本请在游戏关闭后应用")
                         # A trusted earlier file can still discard newly added HUD
                         # resources. Verify both sides, never just the candidate.
+                        changed_styles = set()
                         if not trusted:
                             from . import dashboard
-                            dashboard.validate(c.source, base)
+                            dashboard.validate(c.source, base, rel=c.rel, changed_styles=changed_styles)
                         if c.expected != self.base.files[c.rel]["sha256"]:
-                            check_dashboard_delta(c.source, target, c.rel)
+                            changed_styles = check_dashboard_delta(c.source, target, c.rel)
+                        if changed_styles:
+                            require(self.base.files[GAME_EXE]["sha256"] == _EXE_SHA256,
+                                    "该游戏版本尚未验证仪表盘文字和配色修改")
+                            require(not hot or c.rel.upper() in HOT_DASHBOARD_STYLES,
+                                    "此场景的仪表盘文字和配色请退出游戏后应用")
                     elif not trusted:
                         validator(c.rel, c.source, base)
                 meta = target.stat()

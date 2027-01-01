@@ -1,6 +1,20 @@
-# HPR Studio 1.2.1　版本说明
+# HPR Studio 1.3.0　版本说明
 
 Windows x64 · 《极品飞车 14 热力追踪 重制版》PC 版 · [中文使用说明](USER_GUIDE.md) · [English guide](USER_GUIDE_EN.md)
+
+## 1.3.0 画质与仪表盘配色
+
+- 加载图新增 1440p、4K 无压缩输出。标准 BC1 保持 2 MiB，重新优化缩放和编码。支持按张、批量和随机分配，混合规格可各自保留。查看待应用结果可按原生像素检查。
+- 车贴和关联图标改善透明边缘。已保存的涂装可能仍显示旧图，建议在车库核对后另存到空位。
+- 指针、氮气瓶和维修图标的常态叠色现在可以按组件关闭。车速、里程可改常态颜色和透明度，极速提示与挡位可分别选游戏色板。三项都可调字形、大小和位置。限已验证的 PC 资源布局。变色时机仍由游戏决定。
+- 仪表原图单独保存，旧草稿沿用已有画面。退出旧版后更新程序，完整保留 workspace 和 backup。新格式的修改请用 1.3.0 或更新版本管理。
+
+## 1.3.0 · Image quality and dashboard colours
+
+- Choose uncompressed 1440p or 4K loading screens, or keep the improved 2 MiB Standard setting. Batch and shuffle support mixed sizes. Inspect staged images at native resolution.
+- Smoother transparency in decals and icons. If an existing wrap still shows an older decal, check it in the garage and save a copy in an empty slot.
+- Turn off normal game tinting for the needle and supported icons. Adjust speed and mileage colours and opacity, choose separate top speed warning and gear colours, and fine-tune each readout's type and placement. Requires a verified PC layout. The game still decides when the warning appears.
+- New dashboard artwork keeps its original quality. Existing drafts retain their look. Close your old copy before updating. Keep the entire workspace and backup folders. Use 1.3.0 or newer to manage the new formats.
 
 ## 1.2.1 按需备份与仪表盘应用修复
 

@@ -1,4 +1,5 @@
 import {english,tr} from './locale'
+import type {Quality} from './quality'
 export type GuideArea={name:string,points:[number,number][],optional:boolean}
 export type GuideLayout={name:string,top:number,bottom:number,areas:GuideArea[],speedwall?:GuideArea[]}
 export type Guides={schema:number,layouts:Record<string,GuideLayout>,events:Record<string,string>}
@@ -63,6 +64,7 @@ export type Job={id:string,title:string,detail:string,action:string,created:numb
 export type State={ready:boolean,revision:number,problem:string,paused:boolean,gameOn:boolean,jobs:Job[],options:string[]}
 export type Page=Kind|'home'|'favorites'|'map'|'startup'|'schemes'|'history'|'backup'|'research'|'settings'|'pending'
 export interface RenderParams{
+  quality?:Quality
   x:number;y:number;zoom:number;angle:number;fit:'cover'|'stretch'|'contain';matte:string;compensate:boolean;icon:boolean;
   start:number;end:number;fps:number;volume:number;audio:boolean;size:string;passthrough:boolean;frameGame?:boolean
 }

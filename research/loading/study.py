@@ -309,10 +309,12 @@ def input_controls():
         for level in (0,9):
             image_bytes=encode(original,compress_level=level)
             row,_=editor.compile(f"bytes-{level}",image_bytes,fit="cover")
-            # The original game test used a 2560×1440 canvas. Reproduce independently,
-            # and never label the editor's 2048×1152 canvas as the tested binary.
+            # Reproduce the historic 2560×1440 test using its Pillow BC1 codec.
+            # The current editor is measured independently by editor.compile above.
             source=images.read_image(Path(path)/(row["name"]+".png"))
-            legacy=loading.replace(editor.template,images.render(source,(2560,1440)))
+            check(source.size == (2560, 1440), "Unexpected trial marker dimensions")
+            square=source.convert("RGB").resize((2048,2048), Image.Resampling.LANCZOS)
+            legacy=loading.with_pixels(editor.template,square.tobytes("bcn",1))
             row.update(compressLevel=level,trialCanvasSha256=sha(legacy),
                        matchesObservedB=sha(legacy)==ANCHORS["B"])
             sizes.append(row)

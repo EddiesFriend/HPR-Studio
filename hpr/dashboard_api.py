@@ -1,4 +1,4 @@
-"""Dashboard editor bridge. Only finished PNG layers enter a game candidate.
+"""Dashboard bridge for finished PNG layers and verified local style fields.
 
 The editable design is local library data. It is never a path, a BNDL, or
 permission to apply a change. Bundle edits start from each scene's own
@@ -17,7 +17,7 @@ import uuid
 
 from PIL import Image
 
-from . import catalog, dashboard, exports, pairing
+from . import catalog, dashboard, dashboard_style, exports, pairing
 from .dashboard_bundle import Bundle
 from .edits import slot
 from .snapshot import digest, now
@@ -98,10 +98,13 @@ def read(studio, spec, task):
     original = Bundle(raw)
     images = dashboard.render_components(original)
     metadata = dashboard.metadata(original)
+    styles = dashboard_style.read(original)
+    style_keys = list(styles) if install.stock.build == "10351285" else []
     require(images.keys() == metadata.keys(), "仪表盘组件与映射不一致")
     supported = list(metadata)
     different = []
     reference = None
+    reference_styles = {}
     if source["from"] == "current":
         # The stored target set may contain a custom dashboard on a single
         # race layout. Never imply that it is identical to the displayed one.
@@ -112,11 +115,14 @@ def read(studio, spec, task):
                 continue
             task.update(.1 + .8*n/len(rows), "核对不同场景的仪表盘版本")
             file = catalog.mapped_path(install.game, other["rel"])
-            data = exports._read(file, other["sha256"], 32 << 20)
+            data = Bundle(exports._read(file, other["sha256"], 32 << 20))
             parts = dashboard.render_components(data)
+            other_styles = dashboard_style.read(data)
             if key == _LEAD:
                 reference = parts
-            if any(k in pixels and pixels[k] != im.tobytes() for k, im in parts.items()):
+                reference_styles = other_styles
+            if (any(k in pixels and pixels[k] != im.tobytes() for k, im in parts.items())
+                    or any(styles[k] != other_styles[k] for k in styles.keys() & other_styles.keys())):
                 different.append(key)
     # Dial-only and health-only scenes need context on the design canvas.
     # Fill visual gaps from the same origin, never substitute editable pixels.
@@ -127,33 +133,76 @@ def read(studio, spec, task):
             origin = "current" if install.awaiting(rows[_LEAD]) else "baseline"
             selector = {"key": _LEAD, "variant": "file", "from": origin}
             _, _, first, expected, _, _ = exports._resolve(studio, install, selector)
-            reference = dashboard.render_components(exports._read(first, expected, 32 << 20))
+            data = Bundle(exports._read(first, expected, 32 << 20))
+            reference = dashboard.render_components(data)
+            reference_styles = dashboard_style.read(data)
         require(reference and reference.keys() == dashboard.metadata().keys(), "仪表盘组件与映射不一致")
         images = {**reference, **images}
+        styles = {**reference_styles, **styles}
         metadata = dashboard.metadata()
     task.check()
     require(digest(path) == value and studio.i is install, _STALE)
     return dict(sha=value, components={k: _url(im) for k, im in images.items()},
+                styles=styles, supportedStyles=style_keys,
                 metadata=metadata, supported=supported, group=group, different=different, members=len(rows))
 
 
-def _check_design(design):
-    require(isinstance(design, dict) and set(design) == {"version", "layers", "sources"}
+def _art_file(media, ref):
+    # A design can only name an existing content-addressed object. No file
+    # paths, cache URLs, or machine-local session tokens in a saved design.
+    require(isinstance(ref, str) and ref.startswith("art:") and HASH.fullmatch(ref[4:]), _BAD_IMAGE)
+    path = media.data / "dashboard-art" / ref[4:]
+    require(path.resolve() == path and path.is_file() and digest(path) == ref[4:],
+            "仪表盘原图缺失或已改变，请重新导入")
+    return path
+
+
+def artwork(studio, request, task):
+    from .vault import immutable_copy
+    media = studio.media
+    require(request.keys() in ({"source"}, {"ref"}), _INVALID)
+    task.check()
+    if "source" in request:
+        src = media.source(request["source"])
+        require(src.kind == "picture" and HASH.fullmatch(src.sha256), _BAD_IMAGE)
+        folder = media.data / "dashboard-art"
+        folder.mkdir(exist_ok=True)
+        dest = folder / src.sha256
+        require(folder == folder.resolve() and dest == dest.resolve(), _BAD_IMAGE)
+        immutable_copy(src.check(), dest, src.sha256)
+        ref = "art:" + src.sha256
+    else:
+        ref = request["ref"]
+    path = _art_file(media, ref)
+    task.check()
+    png = media.poster("picture", path, ref[4:], 32768, stop=task.cancelled)
+    task.check()
+    return dict(ref=ref, url=media.ticket(png))
+
+
+def _check_design(design, media=None):
+    require(isinstance(design, dict) and design.keys() - {"styles"} == {"version", "layers", "sources"}
             and type(design["version"]) is int and design["version"] == 1
             and isinstance(design["layers"], dict) and isinstance(design["sources"], dict)
             and len(dump(design).encode("utf-8")) <= 4 << 20, _INVALID)
+    dashboard_style.check(design.get("styles", {}))
     layers, sources = design["layers"], design["sources"]
-    require(layers.keys() <= dashboard.metadata().keys() and len(sources) <= len(layers), _INVALID)
+    require(layers.keys() <= dashboard.metadata().keys() | dashboard_style.READOUTS
+            and len(sources) <= len(layers.keys() - dashboard_style.READOUTS), _INVALID)
     for key, url in sources.items():
         require(re.fullmatch("[1-9][0-9]{0,5}", key), _INVALID)
-        _picture(url).close()
-    for options in layers.values():
+        if media is not None and isinstance(url, str) and url.startswith("art:"):
+            _art_file(media, url)
+        else:
+            _picture(url).close()
+    for part, options in layers.items():
         require(isinstance(options, dict) and len(options) <= 64, _INVALID)
         for key, value in options.items():
             require(re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", key)
                     and key not in ("constructor", "prototype"), _INVALID)
             if key == "source":
-                require(type(value) is int and str(value) in sources, _INVALID)
+                require(part not in dashboard_style.READOUTS and type(value) is int and str(value) in sources,
+                        _INVALID)
             elif isinstance(value, str):
                 require(re.fullmatch("[a-zA-Z0-9 _#-]{0,64}", value), _INVALID)
             else:
@@ -170,7 +219,7 @@ def load(studio, request, task):
         return None
     require(isinstance(record, dict) and record.get("revision") ==
             stamped({k: v for k, v in record.items() if k != "revision"})["checksum"], _INVALID)
-    _check_design(record["design"])
+    _check_design(record["design"], studio.media)
     return record
 
 
@@ -181,7 +230,7 @@ def save(studio, request, task):
             and key in DASHBOARD_KEYS.values(), _INVALID)
     design = request["design"]
     if design is not None:
-        _check_design(design)
+        _check_design(design, studio.media)
     rows, group = _members(studio.i)
     require(key in rows and request["sha"] == rows[key]["sha256"] and request["group"] == group, _STALE)
     for row in rows.values():
@@ -212,12 +261,12 @@ def export(studio, request, task):
     return exports.dashboard_picture(studio, key, image, task)
 
 
-def _candidate(studio, row, original, images, restore, task):
+def _candidate(studio, row, original, images, restore, styles, task):
     edits = studio.changes.edits
     temp = edits.media.work / (uuid.uuid4().hex + ".bndl")
     try:
         task.check()
-        encoded = dashboard.replace(original, images, restore)
+        encoded = dashboard.replace(original, images, restore, styles=styles)
         if sha256(encoded).hexdigest() == row["sha256"]:
             return None
         task.check()
@@ -230,7 +279,7 @@ def _candidate(studio, row, original, images, restore, task):
                 check_dashboard_delta(temp, first, row["rel"])
         task.check()
         return edits.keep(temp, row, info, "仪表盘",
-                          params={"components": sorted(images), "restored": sorted(restore)})
+                          params={"components": sorted(images.keys() | styles.keys()), "restored": sorted(restore)})
     finally:
         temp.unlink(missing_ok=True)
 
@@ -241,7 +290,7 @@ def stage(studio, item, task, progress):
     require(focus in DASHBOARD_KEYS.values() and item.get("variant", "file") == "file"
             and set(item) <= {"key", "variant", "baseSha", "draftRev", "draftSha", "params"}, _INVALID)
     params = item.get("params")
-    require(isinstance(params, dict) and params.keys() <= {"images", "restore", "group", "revisions", "keys"}, _INVALID)
+    require(isinstance(params, dict) and params.keys() <= {"images", "restore", "styles", "group", "revisions", "keys"}, _INVALID)
     install = studio.i
     rows, group = _members(install)
     require(focus in rows and item.get("baseSha") == rows[focus]["sha256"] and params.get("group") == group, _STALE)
@@ -249,13 +298,19 @@ def stage(studio, item, task, progress):
     require(isinstance(chosen, list) and chosen and all(isinstance(k, str) and k in rows for k in chosen)
             and len(set(chosen)) == len(chosen), "请选择有效的仪表盘场景")
     requested, restore = params.get("images", {}), params.get("restore", [])
+    styles = params.get("styles", {})
+    dashboard_style.check(styles)
     require(isinstance(requested, dict) and isinstance(restore, list)
             and all(isinstance(k, str) for k in restore)
-            and len(set(restore)) == len(restore) and set(restore).isdisjoint(requested)
-            and (requested or restore), "请选择要修改或恢复的仪表盘组件")
+            and len(set(restore)) == len(restore) and set(restore).isdisjoint(requested.keys() | styles.keys())
+            and (requested or restore or styles), "请选择要修改或恢复的仪表盘组件")
     template = Bundle(_live(install, rows[focus]))
     metadata = dashboard.metadata(template)
-    require((requested.keys() | set(restore)) <= metadata.keys(), "请选择可编辑的仪表盘组件")
+    editable = dashboard_style.read(template)
+    require(requested.keys() <= metadata.keys() and styles.keys() <= editable.keys()
+            and set(restore) <= metadata.keys() | editable.keys(), "请选择可编辑的仪表盘组件")
+    require(not (styles or set(restore) - metadata.keys()) or install.stock.build == "10351285",
+            "该游戏版本尚未验证仪表盘文字和配色修改")
     require(not restore or install.vault, "恢复仪表盘组件需要已核验的接管前备份")
     images = {k: _picture(url, _size(metadata, k)) for k, url in requested.items()}
     reserved = pairing.reserved(install.db)
@@ -272,17 +327,23 @@ def stage(studio, item, task, progress):
         original = template if key == focus else Bundle(path)
         supported = dashboard.metadata(original)
         parts = {k: im for k, im in images.items() if k in supported}
-        reset = [k for k in restore if k in supported]
+        # A damage-only bundle has no readouts. In a dial containing an unknown
+        # custom layout, fail rather than silently omit a requested style.
+        def present(part):
+            return part in supported or (part in dashboard_style.READOUTS and "face" in supported)
+        settings = {k: v for k, v in styles.items() if present(k)}
+        reset = [k for k in restore if present(k)]
         if reset and install.awaiting(row):
             reset = []
-        if not parts and not reset:
+        if not parts and not reset and not settings:
             continue
         require(row["rel"] not in reserved, "仪表盘已在退出队列，请先取消排队")
         backup = install.base.verified_file(row["rel"]) if reset else None
         restored = dict.fromkeys(reset, backup)
         touched.update(parts)
         touched.update(reset)
-        entry = _candidate(studio, row, original, parts, restored, task)
+        touched.update(settings)
+        entry = _candidate(studio, row, original, parts, restored, settings, task)
         if entry is None:
             # A no-op must not leave an older draft silently selected in Pending.
             require(revisions[key] is None,
@@ -291,7 +352,7 @@ def stage(studio, item, task, progress):
             ident = slot(key, "file")
             done[ident], pins[ident] = entry, revisions[key]
     require(done, "所选仪表盘组件没有变化")
-    require(touched == requested.keys() | set(restore), "部分修改不适用于所选场景，请调整组件或扩大应用范围")
+    require(touched == requested.keys() | styles.keys() | set(restore), "部分修改不适用于所选场景，请调整组件或扩大应用范围")
     for row in rows.values():
         task.check()
         _live(install, row)

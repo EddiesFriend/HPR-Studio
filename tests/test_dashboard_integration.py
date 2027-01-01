@@ -309,3 +309,37 @@ def test_external_change_and_unknown_component_never_publish(hud):
     assert not hud.studio.i.db.entries("draft")
     assert qa.hashes(hud.game, *PATHS) == before
     assert not hud.studio.i.vault.pending_recovery()
+
+def test_lossless_art_ref_survives_restart_cache_cleanup_and_source_loss(hud):
+    import hashlib
+    # Transparent high-resolution image. A noisy region forces the old
+    # document beyond its embedded-image budget without a game fixture.
+    import numpy as np
+    pixels = np.random.default_rng(114).integers(0, 256, (1152, 2304, 4), dtype='uint8')
+    src = hud.home / '高清仪表.png'
+    Image.fromarray(pixels).save(src)
+    key = hashlib.sha256(src.read_bytes()).hexdigest()
+    pic = hud.run("import", kind="picture", path=str(src))
+    ref = hud.run("dashboard_art", source=pic["id"])["ref"]
+    assert ref == "art:" + key and src.stat().st_size > 4 << 20
+    now = _current(hud)
+    design = dict(version=1, sources={"1": ref}, layers={"face": {"source": 1, "zoom": 270}})
+    params = dict(sha=now["sha"], group=now["group"], revision=None)
+    hud.run("dashboard_save", design=design, **params)
+    src.unlink()
+    hud.close()
+    hud.start()
+    record = hud.run("dashboard_load")
+    assert record["design"] == design and len(json.dumps(record)) < 2000
+    media = hud.studio.media
+    assert vault.digest(media.data / "dashboard-art" / key) == key
+    for _ in range(2):
+        url = hud.run("dashboard_art", ref=ref)["url"]
+        cache = media.file(url.split("/")[1])
+        with Image.open(cache) as pic:
+            assert np.array_equal(np.asarray(pic), pixels)
+        media.unpin(url)
+        cache.unlink()
+    for invalid in ("art:../"+key, "art:"+"0"*64, "https://example.invalid", "file:///etc"):
+        with pytest.raises((vault.Conflict, ValueError)):
+            dashboard_api._check_design({**design, "sources":{"1": invalid}}, media)

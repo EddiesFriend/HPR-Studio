@@ -8,10 +8,11 @@ import {english,text as t} from '../locale'
 import {spec,type Source,type FileItem} from '../model'
 import {index,assets,current as entry,run,notify,fail,pick,choose,imageFilter,reveal,confirmAction,applyDrafts,
  pinScheme,checkChanges,remember,overlay,dashboardDirty,rescan,demandBackup,backupBlock} from '../studio'
-import {copScene,clamp,decode,decodeMap,embed,freshLayers,hasEffect,removeImage,resetLayer,serialize,snapshot,
- type DashboardAssets,type Images,type Layers,type SavedDesign,type Surface} from '../dashboard'
+import {copScene,clamp,decode,decodeMap,freshLayers,hasEffect,removeImage,resetLayer,serialize,snapshot,
+ resolvedStyles,isReadout,withStyles,type HudStyles,type DashboardAssets,type Images,type Layers,type SavedDesign,type Surface} from '../dashboard'
 import {backdrop,type Backdrop} from '../dashboardArt'
 import {asStage,paintPart,palette,themes,type Theme} from '../dashboardPaint'
+import ReadoutControls from './ReadoutControls.vue'
 import DashboardProperties from './DashboardProperties.vue'
 import DashboardStage from './DashboardStage.vue'
 
@@ -25,7 +26,9 @@ const members=computed(()=>assets.value.filter(a=>a.kind==='dashboard').flatMap(
 const disk=computed(()=>members.value.map(f=>[f.key,f.sha256,f.baseline].join(':')).join(','))
 const baseDisk=ref(''),data=shallowRef<DashboardAssets>(),saved=shallowRef<SavedDesign|null>(null)
 const current=shallowRef<Images>({}),baseline=shallowRef<Images>({}),masks=shallowRef<Images>({})
-const pictures:Images={},sources:Record<string,string>={}
+const pictures:Images={},sources:Record<string,string>={},thumbs:Record<string,string>={}
+const baselineStyles=shallowRef<HudStyles>({})
+const styleSet=computed(()=>resolvedStyles(data.value?.styles??{},baselineStyles.value,effective.value))
 const scene=shallowRef<Surface>()
 const selected=ref('face'),busy=ref(false),problem=ref(''),stale=computed(()=>!!data.value&&disk.value!==baseDisk.value)
 const layers=ref<Layers>({}),layer=computed(()=>layers.value[selected.value])
@@ -37,13 +40,16 @@ const effective=computed(()=>{
  const {numbers}=layers.value
  return numbers?.blend&&!canBlend.value?{...layers.value,numbers:{...numbers,blend:false}}:layers.value
 })
-const changed=computed(()=>Object.keys(effective.value).filter(id=>hasEffect(effective.value[id])||effective.value[id].restore))
-const ids=computed(()=>data.value?.supported??[])
-const label=(id:string)=>{const d=data.value!.metadata[id];return t(d.zh,d.en)}
-const icons:Record<string,unknown>={face:Image,outer:Circle,inner:CircleDot,numbers:Hash,panels:PanelTop,needle:Gauge,
+const changed=computed(()=>Object.keys(effective.value).filter(id=>!!effective.value[id].hud||hasEffect(effective.value[id])||effective.value[id].restore))
+const ids=computed(()=>[...data.value?.supported??[],...data.value?.supportedStyles.filter(isReadout)??[]])
+const label=(id:string)=>{
+ if(isReadout(id))return id==='speed'?t('车速','Speed'):id==='gear'?t('挡位','Gear'):t('里程','Mileage')
+ const d=data.value!.metadata[id];return t(d.zh,d.en)}
+const icons:Record<string,unknown>={speed:Gauge,gear:Hash,odo:Activity,face:Image,outer:Circle,inner:CircleDot,numbers:Hash,panels:PanelTop,needle:Gauge,
  ticks:Sun,healthBase:Activity,bottle:Zap,boost:BatteryMedium,redline:Flame,wrench:Wrench,health:Activity}
 const groups=computed(()=>[
  {title:t('表盘','Dial'),ids:['face','outer','inner','ticks','numbers','panels','needle','redline']},
+ {title:t('动态读数','Live readouts'),ids:['speed','gear','odo']},
  {title:t('状态','Indicators'),ids:['bottle','boost','wrench','health','healthBase']}
 ].map(g=>({...g,ids:g.ids.filter(id=>ids.value.includes(id))})))
 const cache=new Map<string,{key:string,im:HTMLCanvasElement}>()
@@ -52,6 +58,7 @@ const parts=computed(()=>{
  // parts are context only and must never enter the outgoing edit payload.
  const out:Images={...current.value}
  for(const [id,l] of Object.entries(effective.value)){
+   if(isReadout(id))continue
    const blend=id==='numbers'&&l.blend
    const key=JSON.stringify(blend?[l,effective.value.face]:l)
    const c=cache.get(id)
@@ -81,7 +88,7 @@ function trimSources(){
  for(const state of [layers.value,...past.value,...future.value]){
    for(const l of Object.values(state))if(l.source)keep.add(l.source)
  }
- for(const k of Object.keys(sources))if(!keep.has(+k)){delete sources[k];delete pictures[k]}
+ for(const k of Object.keys(sources))if(!keep.has(+k)){delete sources[k];delete pictures[k];delete thumbs[k]}
 }
 watch(stamp,s=>{
  if(s===JSON.stringify(previous))return
@@ -120,6 +127,7 @@ async function readBaseline(){
  if(backupBlock.value)throw new Error(backupBlock.value)
  if(!f?.baseline)throw new Error(t('此场景没有备份，无法恢复组件。','No backup is available for this scene.'))
  const a=await run<DashboardAssets>('dashboard',{...spec(f,'baseline'),sha:f.baseline})
+ baselineStyles.value=a.styles
  return decodeMap(a.components)
 }
 async function getBaseline(){
@@ -137,17 +145,21 @@ function restore(){
 }
 async function readDesign(d:SavedDesign,initial=false){
  const newLayers=freshLayers(ids.value)
- const art=await decodeMap(d.design.sources)
+ const art:Images={}
+ for(const [n,src] of Object.entries(d.design.sources)){
+   art[n]=src.startsWith('art:')?(await originalImage({ref:src})).image:await decode(src)
+ }
  const remap:Record<string,number>={}
  if(Object.values(d.design.layers).some(l=>l.restore))await getBaseline()
  for(const [n,src] of Object.entries(d.design.sources)){
-    const id=++serial;remap[n]=id;sources[id]=src;pictures[id]=art[n]
+    const id=++serial;remap[n]=id;sources[id]=src;pictures[id]=art[n];thumbs[id]=thumbnail(art[n])
  }
  for(const [id,l] of Object.entries(d.design.layers)){
    if(!newLayers[id])continue
    Object.assign(newLayers[id],l)
    if(l.source)newLayers[id].source=remap[l.source]
  }
+ withStyles(newLayers,d.design.styles)
  if(initial)setState(newLayers,true)
  else layers.value=newLayers
  savedStamp.value=outdated.value?'':stamp.value
@@ -193,7 +205,7 @@ function open(auto=true,keep=false){
    current.value=images;masks.value=clips;baseline.value=originals;cache.clear()
    data.value=a;baseDisk.value=version;staged.value=undefined;chooseScope.value=false
    if(recovery){
-     setState(recovery.layers,true)
+     setState(withStyles(recovery.layers,recovery.styles),true)
      savedStamp.value=''
    }else setState(freshLayers(ids.value),true)
    trimSources()
@@ -215,14 +227,27 @@ function reload(){
  if(dirty.value)confirmAction(t('重新读取游戏？','Reload game files?'),t('放弃未保存的设计修改，保留已生成的待用版本。','Discard unsaved edits and keep staged versions.'),t('重新读取','Reload'),act)
  else void act()
 }
-async function useArt(id:string,url:string){
- const image=await decode(url)
+function thumbnail(im:Surface){
+ const c=document.createElement('canvas'),scale=Math.min(1,128/Math.max(im.width,im.height))
+ c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale))
+ c.getContext('2d')!.drawImage(im,0,0,c.width,c.height)
+ return c.toDataURL()
+}
+async function originalImage(request:{ref:string}|{source:string}){
+ const {ref,url}=await run<{ref:string,url:string}>('dashboard_art',request,{focus:true})
+ try{return {ref,image:await decode(url)}}
+ finally{void api('unpin',{url}).catch(()=>{})}
+}
+async function useArt(id:string,url:string,decoded?:HTMLImageElement){
+ const image=decoded??await decode(url)
  if(!alive)return
  const num=++serial
- sources[num]=url;pictures[num]=image
+ sources[num]=url;pictures[num]=image;thumbs[num]=thumbnail(image)
  const l=layers.value[id]
  removeImage(l)
- l.source=num;l.hidden=false;l.fit=id==='face'?'cover':'contain'
+ l.source=num;l.hidden=false;
+ if(data.value?.supportedStyles.includes(id)&&!isReadout(id)){l.hud={tint:'off'};l.restore=false}
+ l.fit=id==='face'?'cover':'contain'
  if(id!=='face'){l.tint='';l.typeface='original';l.profile='original'}
  selected.value=id
 }
@@ -230,6 +255,7 @@ function preset(id:Backdrop){
  void execute(()=>useArt('face',backdrop(id).toDataURL('image/png')))
 }
 function importArt(asScene=false,ev?:DragEvent){
+ if(!asScene&&isReadout(selected.value))return
  const id=selected.value
  void execute(async()=>{
    let path=''
@@ -241,12 +267,10 @@ function importArt(asScene=false,ev?:DragEvent){
    if(!path)return
    const src=await run<Source>('import',{path,kind:'picture'},{focus:true})
    try{
-    const image=await decode(src.url)
     if(!alive)return
-    if(asScene){scene.value=image;return}
-    const info=data.value!.metadata[id]
-    const url=embed(image,Math.min(1536,Math.max(512,Math.max(info.width,info.height)*2)))
-    await useArt(id,url)
+    if(asScene){scene.value=await decode(src.url);return}
+    const art=await originalImage({source:src.id})
+    await useArt(id,art.ref,art.image)
    }finally{void api('unpin',{url:src.url}).catch(()=>{})}
  })
 }
@@ -268,13 +292,13 @@ const restoring=computed(()=>changed.value.some(id=>effective.value[id].restore)
 const restoreTargets=computed(()=>members.value.filter(f=>f.baseline&&f.sha256&&f.baseline!==f.sha256))
 const applicable=computed(()=>members.value.filter(f=>{
  const ids=(f.info as {components?:string[]}).components
- return !ids?.length||changed.value.some(id=>ids.includes(id))
+ return !ids?.length||changed.value.some(id=>ids.includes(isReadout(id)?'needle':id))
 }))
 const available=computed(()=>restoring.value?applicable.value.filter(f=>!!f.baseline):applicable.value)
 const targets=computed(()=>available.value.filter(f=>scope.value.includes(f.key)))
 const missing=computed(()=>changed.value.filter(id=>!targets.value.some(f=>{
  const ids=(f.info as {components?:string[]}).components
- return !ids?.length||ids.includes(id)
+ return !ids?.length||ids.includes(isReadout(id)?'needle':id)
 })))
 const sceneName=(f:FileItem)=>{
  const a=index.value.get(f.key)!
@@ -394,7 +418,7 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
         <button class="part-name grow" @click="selected=id" :title="label(id)" :data-db-part="id" :aria-pressed="selected===id">
          <component :is="icons[id]"/><span class="ellipsis">{{english&&id==='panels'?'Frames':label(id)}}</span><i v-if="changed.includes(id)" class="marker"/>
         </button>
-        <button :title="layers[id].hidden?t('显示','Show'):t('隐藏','Hide')" :aria-label="label(id)+' · '+t('可见','Visible')" class="icon small" @click="layers[id].hidden=!layers[id].hidden" :aria-pressed="!layers[id].hidden">
+        <button v-if="!isReadout(id)" :title="layers[id].hidden?t('显示','Show'):t('隐藏','Hide')" :aria-label="label(id)+' · '+t('可见','Visible')" class="icon small" @click="layers[id].hidden=!layers[id].hidden" :aria-pressed="!layers[id].hidden">
          <EyeOff v-if="layers[id].hidden"/><Eye v-else/>
         </button>
        </div>
@@ -405,7 +429,7 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
       <button class="tool small" :disabled="!restoreTargets.length||!!backupBlock" :title="t('只恢复有备份且已修改的仪表盘','Restore changed dashboards that have backups')" @click="restoreAll" data-db-restore-all><Clock3/><span>{{demandBackup?t('恢复已备份表盘','Restore backups'):t('恢复全部仪表盘','Restore all parts')}}</span></button>
      </div>
     </div>
-    <DashboardStage :cop="copScene(origin)" :inert="chooseScope" :parts="parts" :current="current" :masks="masks" :scene="scene" :selected="selected"
+    <DashboardStage :styles="styleSet" :original-styles="data.styles" :cop="copScene(origin)" :inert="chooseScope" :parts="parts" :current="current" :masks="masks" :scene="scene" :selected="selected"
      :can-move="!!layer.source&&!layer.off&&!layer.hidden" :disabled="busy||chooseScope" @select="selectPart"
      @move="move" @zoom-image="zoomArtwork" @scene="!chooseScope&&importArt(true)"/>
     <aside class="db-right stack">
@@ -433,8 +457,9 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
       </div>
      </template>
      <template v-else>
-      <DashboardProperties :key="selected" :layer="layer" :id="selected" :info="data.metadata[selected]"
-       :digits="canBlend?layers.numbers:undefined" :src="data.components[selected]" :art="layer.source?sources[layer.source]:undefined" :can-restore="mayRestore" :restore-hint="backupBlock||(stale?t('请刷新后重试。','Reload before restoring.'):demandBackup?t('此场景尚未保护。首次写入前会自动备份。如需恢复其他场景，请通过搜索打开相应仪表盘。','This scene will be backed up before its first write. Use search to open another dashboard to restore.'):undefined)"
+      <ReadoutControls v-if="isReadout(selected)" :key="selected" :id="selected" :label="label(selected)" :layer="layer" :style-value="styleSet[selected]" :can-restore="mayRestore" @reset="layers[selected]=resetLayer()" @restore="restore"/>
+      <DashboardProperties v-else :supports-tint="data.supportedStyles.includes(selected)" :current-tint="styleSet[selected]?.tint" :key="selected" :layer="layer" :id="selected" :info="data.metadata[selected]"
+       :digits="canBlend?layers.numbers:undefined" :src="data.components[selected]" :art="layer.source?thumbs[layer.source]:undefined" :can-restore="mayRestore" :restore-hint="backupBlock||(stale?t('请刷新后重试。','Reload before restoring.'):demandBackup?t('此场景尚未保护。首次写入前会自动备份。如需恢复其他场景，请通过搜索打开相应仪表盘。','This scene will be backed up before its first write. Use search to open another dashboard to restore.'):undefined)"
        @import="importArt()" @backdrop="preset" @reset="layers[selected]=resetLayer()" @restore="restore" @export="exportPart" @unify="c=>palette(layers,[c,c,c])"/>
       <div class="db-actions stack gap8">
        <template v-if="ready.length">

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {tr} from '../locale'
+import {tr,text} from '../locale'
+import {proofWidth} from '../quality'
 import {ref,computed,onMounted,onBeforeUnmount,watch,nextTick} from 'vue'
 import {Download,ArrowLeft,X,Split,ChevronRight,ChevronLeft,ZoomIn,ZoomOut,Scan,Fullscreen,PanelTop,Layers,Import,Play,Expand} from 'lucide-vue-next'
 import {startExport,preview,db,mapping,prefs,remember,index,img,editor,showInspector,fail,edit,galleryKeys,galleryVersions,selectAsset,focusTick,nowPage,checked} from '../studio'
-import {type Origin,type RefSpec,type Asset,type Variant,title,secondaryRef,kindName,versionName,fileOf,spec,originName,dimensions,clock} from '../model'
+import {type Origin,type RefSpec,type Asset,type Variant,title,secondaryRef,kindName,versionName,fileOf,spec,originName,dimensions,clock,prettyBytes} from '../model'
 import {collection} from '../navigation'
 import Player from './Player.vue'
 import {useGuides} from '../guides'
@@ -37,9 +38,14 @@ const originList=computed(()=>{
  }
  return v
 })
-const thumb=computed(()=>img(f.value,movie.value?720:2048,from.value,preview.value?.id?{id:preview.value.id}:{}))
 const inGame=ref(false),played=ref<Info>()
 const info=computed(()=>played.value||(from.value==='draft'?f.value.draft?.info:from.value==='current'?f.value.info:undefined))
+const thumb=computed(()=>img(f.value,movie.value?720:proofWidth(info.value),from.value,preview.value?.id?{id:preview.value.id}:{}))
+const nativeZoom=ref(0),actual=ref(false)
+const inspectable=computed(()=>a.value.kind==='decal'||a.value.kind==='loading')
+const percent=computed(()=>Math.round(100*zoom.value/(inspectable.value&&nativeZoom.value||1)))
+const byteSize=computed(()=>from.value==='current'?f.value.size:from.value==='draft'?f.value.draft?.size:undefined)
+const caption=computed(()=>info.value?[dimensions(info.value),info.value.format||info.value.codec,inspectable.value&&byteSize.value?prettyBytes(byteSize.value):''].filter(Boolean).join(' · '):'')
 const framing=computed(()=>movie.value?matchedFrame(db.value,f.value,info.value):undefined)
 function original(i:Info){played.value=i}
 watch(preview,()=>{played.value=undefined})
@@ -52,7 +58,15 @@ const strip=computed(()=>{
 })
 function documentFullscreen(){void area.value?.querySelector('.stage')?.requestFullscreen().catch(fail)}
 function exitScreen(){if(document.fullscreenElement)document.exitFullscreen().catch(fail)}
-function reset(){dx.value=dy.value=0;zoom.value=1}
+function reset(){dx.value=dy.value=0;zoom.value=1;actual.value=false}
+function measure(value:number){
+ nativeZoom.value=value
+ if(value&&actual.value)zoom.value=value
+}
+function oneToOne(){
+ if(actual.value){reset();return}
+ if(nativeZoom.value>0){actual.value=true;zoom.value=nativeZoom.value;dx.value=dy.value=0}
+}
 function close(){preview.value=undefined}
 function change(v:Origin,id?:string){preview.value=spec(f.value,v,id);if(v==='current')compare.value=false}
 function moveTo(x:Asset,v?:Variant){
@@ -66,6 +80,7 @@ function step(n:number){
  if(keys.length>1)moveTo(index.value.get(keys[(offset.value+keys.length+n)%keys.length])!)
 }
 function scale(factor:number){
+ actual.value=false
  zoom.value=Math.min(8,Math.max(1,zoom.value*factor));if(zoom.value<=1)reset()
 }
 function pan(e:PointerEvent){
@@ -107,16 +122,16 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',keys))
     <button v-for="o in originList" :key="o.key" :class="{active:from===o.key}" @click="change(o.key,o.id)">{{originName[o.key]}}</button>
    </div>
    <button class="icon" v-if="a.kind!=='extra'&&!f.error" :title="tr('导出所看版本')" @click="startExport([preview!])" data-view-export><Download/></button>
-   <button v-if="a.kind!=='extra'&&!f.error&&!editor" class="btn small" @click="edit(f)" :title="a.kind==='dashboard'?tr('仪表盘设计器'):tr('导入新素材')"><Import/>{{a.kind==='dashboard'?tr('仪表盘设计器'):tr("导入")}}</button>
+   <button v-if="a.kind!=='extra'&&!f.error&&!editor" class="btn small" @click="edit(f)" :title="a.kind==='dashboard'?tr('仪表盘设计器'):tr('导入新素材')"><Import/>{{a.kind==='dashboard'?tr('仪表盘设计器'):text('导入','Import')}}</button>
   </header>
   <div class="stage grow" @dblclick="!movie&&exitScreen()">
    <Player v-if="movie" :resource="preview!" :poster="thumb" :screen-frame="inGame?framing:undefined" @loaded="original"/>
-   <PictureStage v-else :ratio="ratio" :url="thumb" :decal="graphic" :zoom="zoom" :dx="dx" :dy="dy" :guides="guides" :layout="layout" :compare="compare&&from!=='current'" :current="img(f,2048)" @drag="pan" @zoom="e=>scale(e.deltaY<0?1.15:1/1.15)"/>
+   <PictureStage v-else :ratio="ratio" :url="thumb" :decal="graphic" :zoom="zoom" :dx="dx" :dy="dy" :guides="guides" :layout="layout" :compare="compare&&from!=='current'" :current="img(f,proofWidth(f.info))" @native="measure" @drag="pan" @zoom="e=>scale(e.deltaY<0?1.15:1/1.15)"/>
   </div>
   <div class="spread summary">
    <div class="row subtle small grow">
     <span>{{kindName[a.kind]}}</span>
-    <span v-if="info" class="muted race ellipsis">{{dimensions(info)}}　{{info.format||info.codec}}</span>
+    <span v-if="caption" class="muted race ellipsis" :title="caption">{{caption}}</span>
     <span v-if="a.kind==='loading'" class="ellipsis" :class="guides&&mapping.guide?'accent':'quiet'" :title="mapping.guide">{{guides&&mapping.guide?tr('接管时布局参考'):tr('以 16∶9 显示')}}</span>
    </div>
    <button v-if="framing" class="tool" data-screen-view :class="{on:inGame}" :aria-pressed="inGame" :title="framing.description+tr('。其他显示比例可能不同。')" @click="inGame=!inGame"><Scan/>{{tr("游戏取景 · 16∶9")}}</button>
@@ -125,8 +140,10 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',keys))
     <Choice v-if="guides&&layoutChoices.length>1" v-model="layoutKey" :options="layoutChoices" :label="tr('面板布局')" class="guide-select"/>
     <button class="tool" :class="{on:guides}" v-if="a.kind==='loading'" @click="guides=!guides"><PanelTop/>{{tr("遮挡区")}}</button>
     <div class="row gap4">
+     <button v-if="inspectable" data-native-zoom class="tool small race" :disabled="!nativeZoom" :class="{on:actual}" :aria-pressed="actual"
+      :title="text('解码后预览图的每个像素对应一个屏幕像素','One screen pixel per decoded preview pixel')" @click="oneToOne">1:1</button>
      <button class="icon small" :title="tr('缩小')" :disabled="zoom<=1" @click="scale(.8)"><ZoomOut/></button>
-     <button class="tool small race" @click="reset" :title="tr('还原视图')">{{zoom===1?tr('适应'):Math.round(zoom*100)+'%'}}</button>
+     <button class="tool small race" @click="reset" :title="tr('还原视图')">{{zoom===1&&!actual?tr('适应'):percent+'%'}}</button>
      <button class="icon small" :title="tr('放大')" :disabled="zoom>=8" @click="scale(1.25)"><ZoomIn/></button>
      <button class="icon" :title="tr('全屏 · 双击空白区域退出')" @click="documentFullscreen"><Expand/></button>
     </div>

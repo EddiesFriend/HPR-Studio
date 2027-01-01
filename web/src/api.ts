@@ -10,7 +10,7 @@ export async function api<T=any>(action:string,data:object={}):Promise<T>{
 }
 export const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms))
 // Choose one of the cache sizes supported by the local thumbnail endpoint.
-const widths=[128,224,320,480,640,720,960,1280,1600,1920,2048]
+const widths=[128,224,320,480,640,720,960,1280,1600,1920,2048,2560,3840]
 export function poster(key:string,variant:string,sha:string,width:number,from='current',options:Record<string,string>={}){
   return 'thumb?'+new URLSearchParams({key,variant,sha,width:String(widths.find(w=>w>=width)||2048),from,...options}).toString()
 }

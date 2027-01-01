@@ -1,4 +1,4 @@
-# HPR Studio 1.2.1 · User guide
+# HPR Studio 1.3.0 · User guide
 
 Windows x64 · Need for Speed Hot Pursuit Remastered for PC · [中文使用说明](USER_GUIDE.md)
 
@@ -14,7 +14,7 @@ Use your own images and clips for car decals, event loading screens, dashboard a
 
 **Language.** Studio uses your Windows display language by default. It shows Simplified Chinese for Chinese display languages, including Traditional Chinese, and English otherwise. In **Settings → Language** (设置 → 界面语言), choose **English**, **中文** or **Use Windows**. Studio saves this choice in the workspace. Switching clears the current library filters and leaves your game language and notes unchanged.
 
-**Updating from 1.2.0 or earlier.** Check and pause any exit queue, wait for active writes to finish and close Studio. To retain your records, update all application files in the original Studio folder, keeping `backup` and `workspace` in their original locations. Reopen Studio, press **F5** and verify the game path, backup, drafts and queue before you resume. Avoid merging workspaces from different installations. Do not open a new on-demand workspace in an older release.
+**Updating from 1.2.1 or earlier.** Check and pause any exit queue, wait for active writes to finish and close Studio. To retain your records, update all application files in the original Studio folder, keeping `backup` and `workspace` in their original locations. Reopen Studio, press **F5** and verify the game path, backup, drafts and queue before you resume. Avoid merging workspaces from different installations. Do not open a new on-demand workspace in an older release.
 
 **Choose the scope once for each build.** New workspaces default to on-demand backup. You can choose **Full backup** before setup. Studio keeps existing full backups linked.
 
@@ -38,11 +38,25 @@ Use your own images and clips for car decals, event loading screens, dashboard a
 4. **Compensate for in-game opacity** adjusts midrange opacity based on an in-game test of Number 5. Check the result on the car, especially with unusual masks. A complete BIN package must match the selected target. Direct import retains its embedded thumbnail.
 5. Select **Stage versions** and check the decal and its icon in **Pending**. After applying, navigate to the listed position with the arrow keys in the garage. Exit the livery editor completely and reopen it if the icon is stale.
 
+An existing wrap may still show the old decal on the road. Reopen it in the garage, check the image, save a copy in a new empty slot and equip that copy. The same can happen after restoring the decal file. Studio never edits saved wraps.
+
 ## Loading screens
 
 Find an event such as `ROADSTERS REBORN` in **Event map**, or start in **Loading screens** and check the linked events. **Every event that uses a shared screen will show your replacement, including events outside your filters.** Expand the links on the review screen to check the event, mode and side.
 
 Import a picture and use **Overlay** to keep important details clear of titles, results and tips. The guides are only shown in the preview. Studio scales high-resolution images to the target texture and accounts for the way the game stretches it. Compression can soften fine lines and small text. Different aspect ratios, languages and panels may shift the visible area. You can also import a matching BNDL package.
+
+### Output quality
+
+| Setting | Game texture | Per image | Best for |
+|---|---|---:|---|
+| Standard | 2048×2048 BC1 | 2 MiB | Large batches or limited space. Use a 2048×1152 image or larger |
+| 1440p | 2560×1440 BGRA8 | 14.06 MiB | 1440p displays, artwork, photos and small type. Start with a 2560×1440 image |
+| 4K | 3840×2160 BGRA8 | 31.64 MiB | Detailed 4K originals |
+
+Choose a setting for a single image, batch or shuffle. Leave the current selection or choose **Keep each** to retain different resolutions across a batch. To switch back, stage the original image again at **Standard** and apply. A complete BNDL keeps its own format. Allow extra disk space for backups, history and staged files. For example, 24 screens at 4K use about 759 MiB of texture data. In a test copy, staging and history still used about 1.50 GiB after applying and restoring that batch. Try a few images first. Upscaling cannot bring back lost detail.
+
+Open the generated image in **Pending** and check it at 1:1. Decals, icons and dashboards keep their original texture sizes. Use transparent PNG artwork at least as large as the decal and edit from the original whenever possible.
 
 ### Shuffle a set of images
 
@@ -86,13 +100,17 @@ Any commercial use of RAD Video Tools requires a separate license in advance. Sh
 
 ## Dashboard Designer
 
+**Live readouts.** On verified PC build 10351285 you can set the normal colour and 50–100% opacity of speed and mileage. Under Speed, choose a **Top speed colour** and preview it with **Overspeed**. The warning and gear can each follow the team or use one of six game colours. Each readout offers two game fonts, size and small position adjustments. The preview approximates the glyphs. Game language and warnings can change the result. The game controls when to switch colours and when to switch back. The green warning has been tested in a race. The five other warning colours have not been individually triggered.
+
+For separate Racer and Cop designs, open the corresponding scene and stage only the intended targets. Modes that share one file change together. Changing the needle tint leaves the global palette intact. Exit the game before applying text or tint changes for the most predictable result.
+
 Press **Alt + 6**. If you have a custom dashboard, choose **Save in-game set** first to keep the current files for each scene together. The editor shows one reference dashboard. A scene warning means other files contain different artwork.
 
 1. **Add a background.** Choose **Background → Add background** or drop a PNG, JPG, WebP or compatible DDS. Or open **Studio artwork** for **Sunset**, **Alpine** and **Aurora**, generated locally. Studio clips the artwork to the existing dial plate, keeping the separate marks and needle. **Fill** crops the edges to preserve proportions. **Fit** keeps the whole image. **Stretch** changes its proportions.
 2. **Frame your image.** Drag the artwork to move it. Use **Ctrl + scroll** to resize it and **Shift + drag** to pan the preview. The right panel lets you rotate, flip, centre, adjust position and control image and plate opacity. Disable an image temporarily to see the plate or remove it from the design. For bright artwork, try **Darken readout areas** on the plate. An opaque image may obscure the redline. **Blend RPM digit backing** also edits the RPM digits to help them blend into the background. It requires visible digits without a replacement image.
-3. **Set the style.** Pick a palette for both rims, tick marks, RPM digits and readout frames. Select individual components in the list or preview. Depending on the part, you can adjust colour, opacity and edge effects, replace an image, export a PNG or change the RPM lettering. If you have not replaced the component with an image, choose **Technical**, **Sport italic** or **Monospaced** for RPM digits and **Arrowhead**, **Split tip** or **Long needle** for the needle. The game tints the needle and icons. Nitrous and damage arcs use transparency. The redline mask is either visible or transparent.
+3. **Set the style.** Pick a palette for both rims, tick marks, RPM digits and readout frames. Select individual components in the list or preview. Depending on the part, you can adjust colour, opacity and edge effects, replace an image, export a PNG or change the RPM lettering. If you have not replaced the component with an image, choose **Technical**, **Sport italic** or **Monospaced** for RPM digits and **Arrowhead**, **Split tip** or **Long needle** for the needle. Picking a colour for the needle, nitrous bottle or repair icon in a supported scene enables **Use artwork colours**. Clear it to restore normal game tinting. Existing drafts keep their original behaviour. Nitrous and damage arcs use transparency. The redline mask is either visible or transparent.
 4. **Check readability.** Switch between **Isolated**, **Daylight**, **Night** or your screenshot. Choose **Compare** and drag the divider, or show the current game dashboard. Use **Accelerate** or adjust speed, RPM, gear and nitrous individually. Try the Cop or Racer colours, overspeed and damage. In a short window, choose **Sliders** to expand the controls. The game draws speed, gear and mileage. Fonts, colour changes and the redline vary by game language, car and driving state. Simulation controls only affect the preview.
-5. **Save and apply.** Use **Ctrl + Z** to undo, **Ctrl + Y** to redo and **Ctrl + S** to save a local design with its settings and images. Each scene has its own draft. The default sidebar view shares a draft with Online Arms Race. Keep the original images. Large artwork is resized for editing. If the design exceeds 4 MB, use fewer or smaller images. Select **Stage changes**, review **Target scenes** and choose **Stage**. You can **Save set** before **Review & apply** or combine the edits with other assets in **Pending**.
+5. **Save and apply.** Use **Ctrl + Z** to undo, **Ctrl + Y** to redo and **Ctrl + S** to save a local design with its settings and images. Each scene has its own draft. The default sidebar view shares a draft with Online Arms Race. New artwork is stored separately in `workspace/dashboard-art`. Reopening a draft does not recompress it. Embedded images in older drafts still work. Reimport the original to recover detail lost in an older draft. Keep the whole workspace when upgrading. Select **Stage changes**, review **Target scenes** and choose **Stage**. You can **Save set** before **Review & apply** or combine the edits with other assets in **Pending**.
 6. **Choose the scope.** Opening the designer from the sidebar selects all applicable scenes. Opening a specific scene from search or recent items selects just that scene. Change the selection before staging. Components missing from the current scene only appear for reference. When choosing particular events, check which dials and damage layouts are shared. Free Drive has no damage segment. Include at least one compatible scene per edited component. Unselected components and files stay unchanged. Staging uses the current files on disk. Review any existing staged versions before replacing them.
 7. **Restore.** **Reset component** clears edits to the part in this design. **Use pre-Studio part** selects the corresponding component from the initial backup. Stage and apply it to make the change. To restore only the background, start from the current game files and check that the background is the only edited part. **Restore backups** (**Restore all parts** with a full backup) reviews changed dashboard files that have a verified copy and skips unprotected scenes. Use **History** or an earlier preset to return to a previous edit.
 

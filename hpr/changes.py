@@ -12,11 +12,11 @@ from .snapshot import now, digest
 from .tasks import Task, explain
 from .store import stamped, check_draft
 from .vault import (Change, Conflict, HASH, read_json, require, running, Busy,
-                    DASHBOARD_KEYS, HOT_DASHBOARD, check_dashboard_delta)
+                    DASHBOARD_KEYS, HOT_DASHBOARD, HOT_DASHBOARD_STYLES, check_dashboard_delta)
 
 HOT = {
     "loading":"先离开加载画面。下次进入关联赛事，或在比赛中重新开始后查看。",
-    "decal":"退回空白图层，重新选择并放到车身。若同步选择页图标，请退出整个涂装编辑器再进入。",
+    "decal":"退回空白图层，重新选择并放到车身。若同步选择页图标，请退出整个涂装编辑器再进入。已保存的涂装若仍显示旧图，在车库检查后另存到空位再装备。",
     "main":"先进入生涯或车库。回到主菜单后等待轮换到该视频。",
     "online":"先返回主菜单。重新进入线上多人菜单后等待轮换。",
     "career":"先回到主菜单。重新进入生涯地图查看。",
@@ -175,13 +175,18 @@ class Changes:
             if change.output==change.expected:
                 continue
             require(change.source.is_file() and digest(change.source)==change.output, "目标版本文件已损坏")
+            changed_styles = set()
             if f["rel"].upper() in DASHBOARD_KEYS:
                 # Reject out-of-scope changes before offering confirmation or
                 # putting anything in the exit queue. The vault checks again.
-                check_dashboard_delta(change.source, target, f["rel"])
+                changed_styles = check_dashboard_delta(change.source, target, f["rel"])
+                require(not changed_styles or self.i.stock.build == "10351285",
+                        "该游戏版本尚未验证仪表盘文字和配色修改")
                 if f["baseline"] and f["baseline"] not in (change.expected, change.output):
                     check_dashboard_delta(change.source, self.i.base.verified_file(f["rel"]), f["rel"])
             mode,instruction=policy(assets[key],variant,rel=f["rel"],stock=self.i.stock)
+            if changed_styles and f["rel"].upper() not in HOT_DASHBOARD_STYLES:
+                mode,instruction=None,COLD
             if f["error"]:
                 mode,instruction=None,"目标解析失败，仅支持退出游戏后从受信任副本恢复。"
             elif not self.i.stock.available:

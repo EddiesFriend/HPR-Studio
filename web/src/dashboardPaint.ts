@@ -1,4 +1,4 @@
-import {canvas,ctx,digitCenters,rgb,hasEffect,imageBox,type Images,type Surface,type Layer,type Layers} from './dashboard'
+import {isReadout,styleChanges,canvas,ctx,digitCenters,rgb,hasEffect,imageBox,type Images,type Surface,type Layer,type Layers} from './dashboard'
 
 export const dials=['face','outer','inner','ticks','numbers','panels']
 export const alphaParts=['boost','health','redline']
@@ -173,6 +173,15 @@ export function paintPart(id:string,original:Surface,layer:Layer,art?:Surface,ma
   return out
 }
 
+// Calibrated on the solid interiors of the 11-colour reference strip.
+// Keep the base texture and the renderer input separate for export.
+export function multiplyTint(d:Uint8ClampedArray,color:string){
+ const [r,g,b]=rgb(color)
+ for(let i=0;i<d.length;i+=4){
+   d[i]=d[i]*r/255;d[i+1]=d[i+1]*g/255;d[i+2]=d[i+2]*b/255
+ }
+}
+
 // A runtime tint is simulated only AFTER producing the editable, untinted
 // texture. It is never baked into the file. Black mask textures use alpha.
 const visualCache = new WeakMap<Surface,Map<string,HTMLCanvasElement>>()
@@ -187,10 +196,7 @@ export function visual(id:string,im:Surface,color:string){
     const p=ctx(image)
     p.drawImage(im,0,0)
     const raster=p.getImageData(0,0,im.width,im.height),d=raster.data
-    const [r,g,b]=rgb(color)
-    for(let i=0;i<d.length;i+=4){
-      d[i]*=r/255;d[i+1]*=g/255;d[i+2]*=b/255
-    }
+    multiplyTint(d,color)
     p.putImageData(raster,0,0)
   }
   entries.set(color,image)
@@ -199,10 +205,11 @@ export function visual(id:string,im:Surface,color:string){
 export function asStage(layers:Layers,parts:Images){
   const images:Record<string,string>={},restore:string[]=[]
   for(const [id,l] of Object.entries(layers)){
-    if(hasEffect(l)){
+    if(!isReadout(id)&&hasEffect(l)){
       const im=parts[id] as HTMLCanvasElement
       images[id]=im.toDataURL('image/png')
-    }else if(l.restore)restore.push(id)
+    }else if(l.restore&&!l.hud)restore.push(id)
   }
-  return {images,restore}
+  const styles=styleChanges(layers)
+  return {images,restore,...(Object.keys(styles).length?{styles}:{})}
 }

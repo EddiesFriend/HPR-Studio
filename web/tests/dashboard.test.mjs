@@ -124,3 +124,54 @@ test('point selection identifies small parts and rejects empty space',()=>{
  assert.equal(partAt(522,471,4200,{}),'wrench')
  assert.equal(partAt(-900,560,4200,{}),'')
 })
+
+test('measured team tint, direct artwork and legacy saved needle colours remain distinct',async()=>{
+ const {multiplyTint}=await import('../src/dashboardPaint.ts')
+ const {resolvedStyles,withStyles}=await import('../src/dashboard.ts')
+ for(const [ink,racer,cop] of [['#32E9D1','#2E2D17','#0AABD1'],['#2CFF29','#293104','#09BB29']]){
+  const layer=freshLayers(['needle','speed','gear','odo'])
+  layer.needle.tint=ink
+  const current={needle:{tint:'stock'}}
+  assert.equal(resolvedStyles(current,{},layer).needle.tint,'stock')
+  for(const [mask,expected] of [['#ED311C',racer],['#33BBFF',cop],['#FFFFFF',ink]]){
+   const pixels=new Uint8ClampedArray([...rgb(ink),207])
+   multiplyTint(pixels,mask)
+   rgb(expected).forEach((v,i)=>assert.ok(Math.abs(pixels[i]-v)<=1))
+   assert.equal(pixels[3],207)
+  }
+  layer.needle.hud={tint:'off'}
+  layer.speed.hud={color:ink,x:-1,opacity:68}
+  layer.gear.hud={palette:'#FC8539'}
+  layer.odo.restore=true
+  const saved=serialize(layer,{})
+  const prior=snapshot(layer)
+  layer.speed.hud.x=2
+  assert.equal(prior.speed.hud.x,-1)
+  assert.equal(saved.styles.speed.x,-1)
+  assert.equal(saved.layers.speed.hud,undefined)
+  const open=withStyles(saved.layers,saved.styles)
+  assert.equal(resolvedStyles(current,{},open).needle.tint,'off')
+  const part={needle:{toDataURL:()=>ink}}
+  assert.deepEqual(asStage(open,part),{images:{needle:ink},restore:['odo'],styles:saved.styles})
+ }
+ assert.equal(partAt(321,180,4200,{},true),'gear')
+ assert.equal(partAt(321,275,4200,{},true),'speed')
+ assert.equal(partAt(321,384,4200,{},true),'odo')
+})
+
+test('top-speed palette only affects active warnings, including legacy team defaults',async()=>{
+ const {withStyles}=await import('../src/dashboard.ts')
+ const {speedColour}=await import('../src/dashboardScene.ts')
+ const style={color:'#32E9D1',overspeed:'#00CC00'}
+ assert.equal(speedColour(289,290,'#ED311C',style),'#32E9D1')
+ assert.equal(speedColour(304,290,'#ED311C',style),'#00CC00')
+ assert.equal(speedColour(286,290,'#ED311C',style),'#32E9D1')
+ for(const team of ['#ED311C','#33BBFF']){
+  assert.equal(speedColour(290,290,team),team)
+  assert.equal(speedColour(290,290,team,{...style,overspeed:'stock'}),team)
+ }
+ const layers=freshLayers(['speed'])
+ layers.speed.hud=style
+ const data=serialize(layers,{})
+ assert.deepEqual(withStyles(data.layers,data.styles).speed.hud,style)
+})

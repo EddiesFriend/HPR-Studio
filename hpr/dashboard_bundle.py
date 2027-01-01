@@ -2,13 +2,14 @@
 
 These bnd2 files interleave renderables, audio, GeneSys records and rasters.
 Metadata streams align to 16 bytes, GPU streams to 128. The name table also
-lists external materials without local payloads. A write may relocate GPU
-streams, but must keep all other streams, descriptors and references verbatim.
+lists external materials without local payloads. A pixel edit may relocate GPU
+streams but must keep all other streams, descriptors and references verbatim.
 """
 from __future__ import annotations
 
 from collections.abc import Mapping, Set
 from dataclasses import dataclass
+from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -140,8 +141,9 @@ class Bundle:
         _check(0 < count <= 2048 and table == _HEADER.size and table + count * _ENTRY.size == meta
                and meta < body < xml < len(b) and xml == end1 == end2 and not (body % 128 or xml % 128),
                "仪表盘文件索引或分段边界异常")
-        self._body, self._xml = body, xml
+        self._meta, self._body, self._xml = meta, body, xml
         names = _names(b[xml:], count)
+        records: dict[int, _Stream] = {}
         streams: dict[int, _Stream] = {}
         rasters = {}
         mpos, pos, total = meta, body, 0
@@ -161,6 +163,7 @@ class Bundle:
             _check(meta + t[12] == mpos < mend <= mnext <= body and not any(b[mend:mnext]),
                    "仪表盘描述区偏移或填充异常")
             desc = _inflate(b[mpos:mend], msize)
+            records[rid] = _Stream(rid, offset, mpos, mend, msize)
             mpos = mnext
             if kind not in (1, 5):
                 _check(t[5] == t[9] == t[13] == 0, "非图形资源包含未知像素数据")
@@ -181,7 +184,45 @@ class Bundle:
                "仪表盘资源存在未知数据段")
         _check(bool(rasters.keys() & _TARGETS.keys()), "未找到受支持的仪表盘组件")
         self._streams = streams
+        self._records = records
         self.rasters = MappingProxyType(rasters)
+
+    def _record(self, rid: int) -> bytes:
+        s = self._records[rid]
+        return self._data[s.start:s.end]
+
+    def _record_bytes(self, rid: int) -> bytes:
+        return _inflate(self._record(rid), self._records[rid].size)
+
+    def _structure_id(self) -> str:
+        """Hash the XML and immutable part of every entry, excluding sizes
+        of compressed streams and physical offsets which move on every edit.
+        """
+        digest = sha256(self._data[self._xml:])
+        for s in self._records.values():
+            digest.update(self._data[s.entry:s.entry + 32])
+            digest.update(self._data[s.entry + 64:s.entry + 80])
+        return digest.hexdigest()
+
+    def _repack_records(self, packed: Mapping[int, bytes]) -> bytes:
+        """Relocate checked metadata streams only. Public pixel writes don't use this."""
+        if not packed:
+            return self._data
+        _check(packed.keys() <= self._records.keys(), "仪表盘样式记录不存在")
+        out = bytearray(self._data[:self._meta])
+        for s in self._records.values():
+            payload = packed[s.rid] if s.rid in packed else self._record(s.rid)
+            struct.pack_into("<I", out, s.entry + 32, len(payload))
+            struct.pack_into("<I", out, s.entry + 48, len(out) - self._meta)
+            out.extend(payload)
+            out.extend(bytes(-len(out) % 16))
+        out.extend(bytes(-len(out) % 128))
+        struct.pack_into("<I", out, 28, len(out))
+        for offset in (12, 32, 36):
+            struct.pack_into("<I", out, offset, self._xml + len(out) - self._body)
+        out.extend(self._data[self._body:])
+        _check(len(out) <= _MAX_PACKED, "生成的仪表盘文件过大")
+        return bytes(out)
 
     def _packed(self, rid: int) -> bytes:
         s = self._streams[rid]
@@ -215,14 +256,16 @@ class Bundle:
                "待恢复的仪表盘组件不兼容")
         return self._repack({rid: original._packed(rid) for rid in ids})
 
-    def _repack(self, edited: Mapping[int, bytes]) -> bytes:
+    def _repack(self, edited: Mapping[int, bytes], records=None) -> bytes:
+        source = self._repack_records(records) if records else self._data
         if not edited:
-            return self._data
-        out = bytearray(self._data[:self._body])
+            return source
+        body = struct.unpack_from("<I", source, 28)[0]
+        out = bytearray(source[:body])
         for s in self._streams.values():
             payload = edited[s.rid] if s.rid in edited else self._packed(s.rid)
             struct.pack_into("<I", out, s.entry + 36, len(payload))
-            struct.pack_into("<I", out, s.entry + 52, len(out) - self._body)
+            struct.pack_into("<I", out, s.entry + 52, len(out) - body)
             out.extend(payload)
             out.extend(bytes(-len(out) % 128))
         for offset in (12, 32, 36):
@@ -238,6 +281,10 @@ class Bundle:
         Exact equality covers both payloads and every byte of the address table,
         metadata, name table and padding, including all unchanged renderables.
         """
+        return self._validate_streams(original, allowed, {})
+
+    def _validate_streams(self, original: Bundle, allowed: Set[int], checked_records) -> set[int]:
+        """Compare both sections without decompressing an intermediate file."""
         _check(allowed <= _TARGETS.keys(), "仪表盘变更超出允许范围")
         edited = {}
         for rid in allowed:
@@ -245,5 +292,5 @@ class Bundle:
                 packed = self._packed(rid)
                 if packed != original._packed(rid):
                     edited[rid] = packed
-        _check(original._repack(edited) == self._data, "仪表盘包中的非目标资源或索引发生变化")
+        _check(original._repack(edited, checked_records) == self._data, "仪表盘包中的非目标资源或索引发生变化")
         return set(edited)

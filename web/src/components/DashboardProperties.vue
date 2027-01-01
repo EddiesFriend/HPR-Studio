@@ -8,7 +8,7 @@ import {alphaParts,dynamic} from '../dashboardPaint'
 import Dial from './Dial.vue'
 import Choice from './Choice.vue'
 
-const p=defineProps<{id:string,layer:Layer,info:ComponentInfo,src:string,art?:string,digits?:Layer,canRestore:boolean,restoreHint?:string}>()
+const p=defineProps<{supportsTint:boolean,currentTint?:string,id:string,layer:Layer,info:ComponentInfo,src:string,art?:string,digits?:Layer,canRestore:boolean,restoreHint?:string}>()
 const emit=defineEmits<{import:[],reset:[],restore:[],export:[],unify:[tint:string],backdrop:[id:Backdrop]}>()
 const bg=computed(()=>p.id==='face')
 const alpha=computed(()=>alphaParts.includes(p.id))
@@ -29,15 +29,21 @@ const needles=computed(()=>[
  {value:'split',label:t('双线','Split tip')},
  {value:'long',label:t('长指针','Long needle')}
 ])
+function colour(value:string){
+ p.layer.tint=value
+ if(!p.supportsTint)return
+ if(value){p.layer.hud={tint:'off'};p.layer.restore=false}
+ else delete p.layer.hud
+}
 function setHex(e:Event){
  const el=e.target as HTMLInputElement
- p.layer.tint=hexInput(el.value)||p.layer.tint
+ const value=hexInput(el.value);if(value)colour(value)
  el.value=tint.value
 }
 function channel(i:number,e:Event){
  const el=e.target as HTMLInputElement
  const c=[...channels.value]
- if(Number.isFinite(el.valueAsNumber)){c[i]=el.valueAsNumber;p.layer.tint=hex(c)}
+ if(Number.isFinite(el.valueAsNumber)){c[i]=el.valueAsNumber;colour(hex(c))}
  el.value=String(channels.value[i])
 }
 function resetTransform(){
@@ -75,6 +81,12 @@ function resetTransform(){
     </div>
    </details>
    <div v-if="alpha" class="hint">{{binary?t('游戏按车辆红线绘制此区域。图片只保留可见或透明两种状态。','The car determines the redline. Pixels here are either visible or transparent.'):t('仅透明度和轮廓有效，游戏会动态填色。','Only shape and transparency are used. The game supplies colour.')}}</div>
+   <template v-else-if="supportsTint">
+    <label class="check"><input type="checkbox" :checked="currentTint==='off'" @change="layer.hud={tint:currentTint==='off'?'stock':'off'};layer.restore=false" data-db-neutral/>
+     {{t('使用素材原色','Use artwork colours')}}
+    </label>
+    <div class="hint">{{currentTint==='off'?t('已关闭此组件的常态染色。警示和闪烁仍由游戏控制。','Normal tint is off for this part. Alerts and flashes still follow the game.'):t('当前叠加游戏配色。选色后会自动切换为素材原色。','Game tint is on. Picking a colour turns it off for this part.')}}</div>
+   </template>
    <div v-else-if="dynamic.includes(id)" class="hint">{{t('游戏还会叠加状态颜色，预览为近似效果。','An in-game tint also applies. This preview is approximate.')}}</div>
    <div class="hint" v-if="id==='panels'">{{t('速度、里程和挡位文字由游戏实时绘制。','The game draws speed, mileage and gear text.')}}</div>
    <div class="hint" v-if="layer.hidden">{{t('此组件已隐藏。','This component is hidden.')}} <button class="accent" @click="layer.hidden=false">{{t('显示','Show')}}</button></div>
@@ -116,15 +128,15 @@ function resetTransform(){
    <Choice v-if="id==='numbers'&&!active" v-model="layer.typeface" data-db-font :options="fonts" :label="t('转速数字样式','RPM lettering')"/>
    <div class="spread">
     <span>{{bg?t('底板颜色','Base colour'):t('组件颜色','Colour')}}</span>
-    <button class="tool small" :class="{on:!layer.tint}" @click="layer.tint=''">{{t('原色','Original')}}</button>
+    <button class="tool small" :class="{on:!layer.tint}" @click="colour('')">{{t('原色','Original')}}</button>
    </div>
    <div class="row gap8">
     <label class="swatch" :class="{unset:!layer.tint}" :style="{background:tint}" :title="t('选择颜色','Pick a colour')">
-     <input type="color" :value="tint" @input="layer.tint=($event.target as HTMLInputElement).value.toUpperCase()" aria-label="RGB" data-db-color/>
+     <input type="color" :value="tint" @input="colour(($event.target as HTMLInputElement).value.toUpperCase())" aria-label="RGB" data-db-color/>
     </label>
     <input class="text hex" aria-label="HEX" :value="tint" @change="setHex" @keydown.enter="($event.target as HTMLInputElement).blur()" maxlength="7" data-db-hex/>
     <div class="row quick">
-     <button v-for="c in ['#FFFFFF','#32E9D1','#FFA458','#ED311C']" :key="c" :title="c" :aria-label="c" :class="{picked:c===layer.tint}" :style="{background:c}" @click="layer.tint=c"/>
+     <button v-for="c in ['#FFFFFF','#32E9D1','#FFA458','#ED311C']" :key="c" :title="c" :aria-label="c" :class="{picked:c===layer.tint}" :style="{background:c}" @click="colour(c)"/>
     </div>
    </div>
    <button v-if="layer.tint&&!dynamic.includes(id)" class="btn small" :title="t('同步到内外圈、刻度、转速数字及读数框','Copy to rims, ticks, RPM digits and frames')" @click="emit('unify',layer.tint)" data-db-unify>{{t('统一表盘线条与字色','Match dial lines & digits')}}</button>

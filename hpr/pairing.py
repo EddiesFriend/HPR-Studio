@@ -116,7 +116,7 @@ def bind_version(install,edits,assets,file,entry,*,current=False):
 
 
 
-PICKER_HINT = "先退出整个涂装编辑器，回到选色或车库。重新打开涂装编辑器查看图标和图案。切换分类不会清空旧图标。"
+PICKER_HINT = "先退出整个涂装编辑器，回到选色或车库。重新打开涂装编辑器查看图标和图案。切换分类不会清空旧图标。已保存的涂装若仍显示旧图，在车库检查后另存到空位再装备。"
 
 
 class Pages:

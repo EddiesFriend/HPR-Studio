@@ -8,9 +8,9 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("HPR Studio")]
 [assembly: AssemblyProduct("HPR Studio")]
 [assembly: AssemblyDescription("HPR Studio · 游戏素材管理与个性化")]
-[assembly: AssemblyVersion("1.2.1.0")]
-[assembly: AssemblyFileVersion("1.2.1.0")]
-[assembly: AssemblyInformationalVersion("1.2.1")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("1.3.0")]
 
 namespace HprStudio
 {

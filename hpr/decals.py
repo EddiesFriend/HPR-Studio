@@ -17,6 +17,7 @@ from xml.etree import ElementTree
 
 from PIL import Image, ImageFilter
 
+from . import bcn, images
 from .decal_labels import CATEGORIES, label
 
 
@@ -375,11 +376,12 @@ def compensate_alpha(image: Image.Image) -> Image.Image:
 
 def _fit(image: Image.Image, target: tuple[int, int]) -> Image.Image:
     _check(image.width > 0 and image.height > 0, "导入图片为空")
-    image = image.convert("RGBA")
+    if image.mode != "RGBA":
+        image = image.convert("RGBA")
     if image.size != target:
         scale = min(target[0] / image.width, target[1] / image.height)
         dims = tuple(max(1, round(n * scale)) for n in image.size)
-        fitted = image.resize(dims, Image.Resampling.LANCZOS)
+        fitted = images.resize_rgba(image, dims)
         image = Image.new("RGBA", target)
         image.paste(fitted, ((target[0] - fitted.width) // 2, (target[1] - fitted.height) // 2))
     _check(image.getbbox() is not None, "贴图画布完全透明，请检查裁剪和位置")
@@ -400,9 +402,14 @@ def _icon_pixels(image: Image.Image, icon: _Raster) -> bytes:
     canvas = _fit(image, icon.size)
     pixels = bytearray()
     for n in range(icon.levels):
-        level = canvas.resize((max(1, icon.width >> n), max(1, icon.height >> n)),
-                              Image.Resampling.LANCZOS)
-        pixels.extend(level.tobytes("bcn", 3))
+        level = images.resize_rgba(canvas, (max(1, icon.width >> n), max(1, icon.height >> n)))
+        # Prevent fully transparent block neighbours from bleeding black into
+        # the icon when the game samples between mip levels.
+        if level.getchannel("A").getextrema()[0] == 0:
+            rgb = _color(level)
+            rgb.putalpha(level.getchannel("A"))
+            level = rgb
+        pixels.extend(bcn.encode_bc3(level))
     _check(len(pixels) == icon.data_size, "BC3 图标编码长度异常")
     pixels.extend(icon.pixels[len(pixels):])
     return bytes(pixels)
@@ -418,11 +425,10 @@ def replace(source: Source, image: Image.Image, *, update_icon: bool = False) ->
     _check(bundle.kind == "TEX", "仅可替换 TEX 贴图，不允许覆盖分类或控件")
     color, mask = bundle.by_role("D"), bundle.by_role("M")
     canvas = _fit(image, color.size)
-    control = Image.merge("RGB", (Image.new("L", mask.size), canvas.getchannel("A"),
-                                  Image.new("L", mask.size, 255)))
+    coverage = canvas.getchannel("A")
     changes = {
-        color.rid: _color(canvas).tobytes("bcn", 1),
-        mask.rid: control.tobytes("bcn", 1),
+        color.rid: bcn.encode_bc1(_color(canvas), coverage=coverage),
+        mask.rid: bcn.encode_control(coverage),
     }
     if update_icon:
         icon = bundle.by_role("I")
@@ -433,6 +439,8 @@ def replace(source: Source, image: Image.Image, *, update_icon: bool = False) ->
     for item in checked.items:
         if item.rid in changes:
             _check(item.pixels == changes[item.rid], "重新解包后的贴图与编码结果不同")
-    _check(checked.by_role("M").decode().getchannel("G").getbbox() is not None,
-           "压缩后图案完全不可见，请增大图案尺寸或提高不透明度")
+    # The new interpolated control palette can retain 1/255. Keep the previous
+    # safety guard for a design that is effectively invisible even at its peak.
+    _check(checked.by_role("M").decode().getchannel("G").getextrema()[1] > 1,
+           "压缩后图案几乎不可见，请增大图案尺寸或提高不透明度")
     return result

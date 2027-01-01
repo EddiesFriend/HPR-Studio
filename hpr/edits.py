@@ -115,12 +115,20 @@ class Edits:
                 source.check(deep=True)
                 return self.keep(source.path,f,verified,source.path.name,params=params,origin="import")
             surface=None
+            quality = params.get("quality")
+            if kind == "loading":
+                if quality is None:
+                    quality = loading.spec(info)
+                width, height, fmt = loading.target(info, quality)
+                # Keep the original call path for ordinary BC1 targets.
+                output = {} if quality == "standard" else {"spec": quality}
+                progress_text = "编码单层 BC1 纹理" if fmt == "BC1" else "写入高清纹理"
             if kind=="loading" and source.kind=="picture" and pixels is not None:
-                surface=(source.sha256,info["width"],info["height"],json.dumps(params,sort_keys=True))
+                surface=(source.sha256,width,height,fmt,json.dumps(params,sort_keys=True))
             if surface is not None and surface in pixels:
-                progress(.50,"编码单层 BC1 纹理")
+                progress(.50,progress_text)
                 with target.open("xb") as out:
-                    out.write(loading.with_pixels(original,pixels[surface]))
+                    out.write(loading.with_pixels(original,pixels[surface],**output))
                 task.check()
                 progress(.86,"重新解析输出并校验")
                 verified=self.validate(f["rel"],target,original,task)
@@ -145,23 +153,24 @@ class Edits:
                 elif kind=="decal":
                     art=decals.preview(source.path)
                 else:
-                    art=loading.preview(source.path,width=2048)
+                    art=loading.preview(source.path,width=source.info['width'])
                 progress(.25,"适配画面和裁剪区域")
                 task.check()
                 is_decal=kind=="decal"
-                size=(info["width"],info["height"] if is_decal else round(info["width"]*9/16))
+                size=(info["width"],info["height"]) if is_decal else (width,height)
                 matte = params.get("matte", "#000000")
                 if not isinstance(matte, str) or not re.fullmatch(r"#[a-fA-F0-9]{6}", matte):
                     raise ValueError("请选择有效的填充颜色")
-                rendered=images.render(art,size,params,transparent=is_decal)
+                rendered=images.render(art,size,params,transparent=is_decal,
+                                       viewport=None if is_decal else (width,round(width*9/16)))
                 task.check()
-                progress(.50,"生成颜色与控制图" if is_decal else "编码单层 BC1 纹理")
+                progress(.50,"生成颜色与控制图" if is_decal else progress_text)
                 if is_decal:
                     if params.get("compensate") is True:
                         rendered=decals.compensate_alpha(rendered)
                     encoded=decals.replace(original,rendered,update_icon=params.get("icon") is True)
                 else:
-                    encoded=loading.replace(original,rendered)
+                    encoded=loading.replace(original,rendered,**output)
                 with target.open("xb") as out:
                     out.write(encoded)
                 progress(.86,"重新解析输出并校验")

@@ -8,6 +8,8 @@ import {folderQuery,states} from '../variants'
 import {api} from '../api'
 import {type Asset,type FileItem,type Source,type Variant,capitalize,dimensions,files,kindName,title,versionName,secondaryRef,details} from '../model'
 import Choice from './Choice.vue'
+import QualityControl from './QualityControl.vue'
+import {outputQuality,type Quality} from '../quality'
 import Modal from './Modal.vue'
 import Shot from './Shot.vue'
 
@@ -23,6 +25,7 @@ const job=computed(()=>session.value.jobs.find(j=>j.id===jobId.value))
 let disposed=false
 const entries=computed(()=>assets.value.filter(a=>a.kind===kind))
 const loading=kind==='loading',random=ref(loading&&!!group.random)
+const quality=ref<Quality>()
 const clear={scene:'',mode:'',faction:'',region:'',query:'',state:''}
 const scope=reactive({...clear,...(loading&&nowPage.value==='loading'?filters:{})})
 const optionsFor=(k:'scene'|'region'|'mode')=>Array.from(new Set((db.value?.events||[]).map(e=>e[k]).filter(Boolean)))
@@ -75,6 +78,7 @@ const adjustable=computed(()=>rows.value.some(r=>!passthrough(r.source)&&r.sourc
 const hasAudio=computed(()=>rows.value.some(r=>!passthrough(r.source)&&r.source?.info.audio))
 const invalid=computed(()=>report.value.filter(x=>x.issue))
 const intended=computed(()=>report.value.flatMap(x=>x.targets))
+const pictures=computed(()=>report.value.flatMap(x=>x.row.source?.kind==='picture'?x.targets:[]))
 const pending=computed(()=>intended.value.filter(f=>f.draft).length)
 const count=computed(()=>rows.value.length-invalid.value.length)
 function chooseVariant(row:Row,a:Asset){
@@ -122,7 +126,8 @@ function remove(n:number){
 function release(row:Row){if(row.source?.url)void api('unpin',{url:row.source.url}).catch(()=>{})}
 function close(){if(!busy.value)importGroup.value=undefined}
 function selectionStamp(){
- return JSON.stringify([random.value,fit.value,report.value.map(({row,targets})=>[row.source?.id,targets.map(f=>[f.rel,f.sha256,f.draftRev])])])
+ return JSON.stringify([random.value,fit.value,quality.value,icon.value,compensate.value,audio.value,
+  report.value.map(({row,targets})=>[row.source?.id,targets.map(f=>[f.rel,f.sha256,f.draftRev])])])
 }
 function request(){
  if(busy.value||invalid.value.length||!intended.value.length)return
@@ -146,6 +151,7 @@ async function prepare(){
  const items=report.value.flatMap(({row,targets})=>targets.map(f=>({
   key:f.key,variant:f.variant,baseSha:f.sha256,draftRev:f.draftRev??null,source:row.source!.id,
   params:{fit:fit.value,passthrough:passthrough(row.source),picker:icon.value,icon:icon.value,
+   quality:outputQuality(f,quality.value,passthrough(row.source)),
    compensate:compensate.value,audio:audio.value&&!!row.source?.info.audio,matte:'#101114'}
  })))
  try{
@@ -215,6 +221,15 @@ onBeforeUnmount(()=>{disposed=true;rows.value.forEach(release)})
     <span v-if="invalid.length" class="small accent">{{invalid.length}} {{tr("项需处理",invalid.length)}}</span>
     <span v-else class="small muted">{{tr("将生成")}} {{intended.length}} {{tr("个版本",intended.length)}}{{pending?tr(' · 替换 ')+pending+tr(' 个草稿',pending):''}}</span>
    </div>
+   <div v-if="loading&&pictures.length&&!busy" class="picture-options">
+    <QualityControl v-model="quality" :targets="pictures" compact/>
+    <div class="row gap8">
+     <small class="muted">{{tr("画面适配")}}</small>
+     <div class="segment">
+      <button v-for="(label,key) of fitLabels" :key="key" :class="{active:fit===key}" @click="fit=key">{{label}}</button>
+     </div>
+    </div>
+   </div>
    <div v-if="report.length" class="sheet scroll" :class="{shuffled:random}">
     <div class="entry" v-for="({row,a,targets,issue},n) of report" :key="random?row.key:row.source?.id||n">
      <div class="pair row gap12" :class="{problem:!!issue}" data-import-row>
@@ -251,7 +266,7 @@ onBeforeUnmount(()=>{disposed=true;rows.value.forEach(release)})
      </div>
     </div>
    </div>
-   <div class="cluster setup" v-if="rows.length&&!busy">
+   <div class="cluster setup" v-if="!loading&&rows.length&&!busy">
     <div v-if="adjustable" class="row gap8">
      <small class="muted">{{tr("画面适配")}}</small>
      <div class="segment">
@@ -320,6 +335,8 @@ onBeforeUnmount(()=>{disposed=true;rows.value.forEach(release)})
 .targets .on{color:var(--accent)}
 .targets .shot{width:54px;height:36px}
 .setup{gap:20px}
+.picture-options{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+@media(max-width:925px){.picture-options{grid-template-columns:1fr;gap:6px}}
 .which{width:85px}
 @media(max-height:620px){.sheet{max-height:186px}.pair{padding-block:4px}.options{padding-block:6px}.targets{max-height:108px}}
 </style>

@@ -30,7 +30,7 @@ from .tasks import Task
 _SECTION = "cache-v1"
 _KINDS = ("thumbnails", "proxies")
 _POSTER = re.compile(
-    r"(?:(?:loading|video|picture|extra|dashboard)-|decal-[DIM]?)[a-f0-9]{64}-([1-9][0-9]{1,3})-2\.(png|jpg)"
+    r"(?:(?:loading|video|picture|extra|dashboard)-|decal-[DIM]?)[a-f0-9]{64}-([1-9][0-9]{1,3}|32768)-2\.(png|jpg)"
 )
 _PROXY = re.compile(r"video-[a-f0-9]{64}\.mp4")
 _SHA = re.compile(r"[a-f0-9]{64}")
@@ -44,7 +44,10 @@ def _name(kind: str, name: str) -> bool:
     if kind == "proxies":
         return bool(_PROXY.fullmatch(name))
     m = _POSTER.fullmatch(name)
-    return (kind == "thumbnails" and bool(m) and 96 <= int(m[1]) <= 2560
+    if kind == "thumbnails" and m and name.startswith("loading-") and m[2] == "png":
+        return m[1] in ("2048", "2560", "3840")
+    return (kind == "thumbnails" and bool(m)
+            and (96 <= int(m[1]) <= 2560 or (m[1] == '32768' and name.startswith('picture-')))
             and (m[2] == "jpg") == name.startswith(("loading-", "video-")))
 
 

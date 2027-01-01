@@ -2,11 +2,11 @@
 import {computed,onBeforeUnmount,onMounted,ref,reactive,watch} from 'vue'
 import {Play,Pause,Split,Sun,Moon,ImagePlus,Scan,ZoomIn,ZoomOut,Crosshair,Wrench,Gauge,Eye,Move,Info,SlidersHorizontal,CarFront,ShieldCheck} from 'lucide-vue-next'
 import {text as t} from '../locale'
-import {clamp,ctx,acceleration,startState,type Images,type Surface} from '../dashboard'
+import {clamp,ctx,acceleration,startState,type Images,type Surface,type HudStyles} from '../dashboard'
 import {artMovement,dimensions,drawGauge,road,selection,partAt,type View,type Layout} from '../dashboardScene'
 import Choice from './Choice.vue'
 import Dial from './Dial.vue'
-const p=defineProps<{parts:Images,current:Images,masks:Images,selected:string,scene?:Surface,canMove:boolean,disabled:boolean,cop:boolean}>()
+const p=defineProps<{styles:HudStyles,originalStyles:HudStyles,parts:Images,current:Images,masks:Images,selected:string,scene?:Surface,canMove:boolean,disabled:boolean,cop:boolean}>()
 const emit=defineEmits<{select:[id:string],move:[x:number,y:number],scene:[],zoomImage:[factor:number]}>()
 const screen=ref<HTMLCanvasElement>()
 const settings=ref(false),compact=ref(false),showControls=ref(true)
@@ -21,7 +21,7 @@ const choices=computed(()=>[
  ...(p.scene?[{value:'custom',label:t('我的截图','My screenshot')}]:[])
 ])
 const bg=computed(()=>view.value==='studio'?undefined:view.value==='custom'?p.scene:road(view.value,sceneRatio.value))
-const hints=computed(()=>t('车速、挡位和里程为模拟文字。0 挡表示空挡。游戏字体随语言变化，超速变色、红区和弧条由车辆及游戏状态决定。','Speed, gear and mileage are simulated. Gear 0 is neutral. Fonts, overspeed colour, redline and bars depend on the game, language and car.'))
+const hints=computed(()=>t('车速、挡位和里程为模拟文字。0 挡表示空挡。游戏字体随语言变化，极速提示的触发、红区和弧条由车辆及游戏状态决定。','Speed, gear and mileage are simulated. Gear 0 is neutral. Fonts, warning thresholds, redline and bars depend on the game, language and car.'))
 const sliders=computed(()=>[
  {key:'speed' as const,label:t('车速','Speed'),min:0,max:400,step:1,unit:'km/h'},
  {key:'rpm' as const,label:t('转速','Rev speed'),min:0,max:9500,step:50,unit:'rpm'},
@@ -54,7 +54,7 @@ function adjust(key:'speed'|'rpm'|'gear'|'nos',v:number){
 function paint(context:CanvasRenderingContext2D,frame:Layout,art:Images,selected=false){
  context.save()
  context.translate(frame.x,frame.y);context.scale(frame.scale,frame.scale)
- drawGauge(context,art,simulation)
+ drawGauge(context,art,simulation,art===p.current?p.originalStyles:p.styles)
  if(selected&&view.value==='studio'&&(highlight.value||focus.value))selection(context,p.selected,simulation,frame.scale)
  context.restore()
 }
@@ -97,7 +97,7 @@ function resize(){
  size.w=r.width;size.h=r.height;request()
 }
 watch(()=>p.parts,()=>{before.value=false})
-watch([layout,()=>p.parts,()=>p.current,bg,simulation,compare,cut,before,highlight,focus],request)
+watch([layout,()=>p.styles,()=>p.originalStyles,()=>p.parts,()=>p.current,bg,simulation,compare,cut,before,highlight,focus],request)
 watch(()=>p.selected,()=>{
  highlight.value=true
  window.clearTimeout(flash);flash=window.setTimeout(()=>highlight.value=false,900)
@@ -121,7 +121,7 @@ function split(e:PointerEvent){
 function grab(e:PointerEvent){
  if(p.disabled||before.value||![0,1].includes(e.button))return
  const c=screen.value!,l=layout.value,r=c.getBoundingClientRect()
- const id=partAt((e.clientX-r.left-l.x)/l.scale,(e.clientY-r.top-l.y)/l.scale,simulation.rpm,p.masks)
+ const id=partAt((e.clientX-r.left-l.x)/l.scale,(e.clientY-r.top-l.y)/l.scale,simulation.rpm,p.masks,!!p.styles.speed)
  const image=p.canMove&&e.button===0&&!e.shiftKey&&view.value==='studio'&&!compare.value
  if(image&&p.selected==='needle')playing.value=false
  const ox=pan.x,oy=pan.y
