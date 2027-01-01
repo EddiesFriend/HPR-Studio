@@ -11,7 +11,8 @@ from .installation import Installation, check_targets
 from .snapshot import now, digest
 from .tasks import Task, explain
 from .store import stamped, check_draft
-from .vault import Change, Conflict, HASH, read_json, require, running, Busy
+from .vault import (Change, Conflict, HASH, read_json, require, running, Busy,
+                    DASHBOARD_KEYS, HOT_DASHBOARD, check_dashboard_delta)
 
 HOT = {
     "loading":"先离开加载画面。下次进入关联赛事，或在比赛中重新开始后查看。",
@@ -23,7 +24,19 @@ HOT = {
 COLD="尚未验证运行中替换。请在游戏关闭后应用。"
 
 
-def policy(asset,variant):
+def policy(asset,variant,*,rel=None,stock=None):
+    if asset.get("kind") == "dashboard" or (rel and rel.upper() in DASHBOARD_KEYS):
+        # The library separately suppresses hot actions on unverified installs.
+        # Review and application pass the concrete path and live build as well.
+        target = next((path for path in HOT_DASHBOARD
+                       if DASHBOARD_KEYS[path] == asset.get("key")), None)
+        if (asset.get("kind") == "dashboard" and target
+                and variant == "file" and (rel is None or rel.upper() == target)
+                and (stock is None or stock.build == "10351285")):
+            if target == "UI/GROUPS/204710.BNDL":
+                return "dashboard","退出赛事，回到警察任务选择界面后应用，再进入同一赛事。实测 Escape to the Beach。"
+            return "dashboard","退出赛事，回到生涯地图后应用，再进入同一赛事。实测 Roadsters Reborn。"
+        return None,COLD
     direct=asset.get("observation",{})
     family=asset.get("family",{})
     if direct.get("verifiedVariants") and variant not in direct["verifiedVariants"]:
@@ -155,7 +168,13 @@ class Changes:
             if change.output==change.expected:
                 continue
             require(change.source.is_file() and digest(change.source)==change.output, "目标版本文件已损坏")
-            mode,instruction=policy(assets[key],variant)
+            if f["rel"].upper() in DASHBOARD_KEYS:
+                # Reject out-of-scope changes before offering confirmation or
+                # putting anything in the exit queue. The vault checks again.
+                check_dashboard_delta(change.source, target, f["rel"])
+                if f["baseline"] not in (change.expected, change.output):
+                    check_dashboard_delta(change.source, self.i.base.verified_file(f["rel"]), f["rel"])
+            mode,instruction=policy(assets[key],variant,rel=f["rel"],stock=self.i.stock)
             if f["error"]:
                 mode,instruction=None,"目标解析失败，仅支持退出游戏后从受信任副本恢复。"
             elif not self.i.stock.available:
@@ -303,7 +322,7 @@ class Changes:
                                       item["after"],item.get("mtime"),tuple(item["iconIds"])))
                 continue
             if live:
-                tag,_=policy(assets[item["key"]],item["variant"])
+                tag,_=policy(assets[item["key"]],item["variant"],rel=f["rel"],stock=self.i.stock)
                 require(tag and tag==item["hot"] and self.i.stock.available,"该版本请在游戏关闭后应用")
             ch=self.resolve(f,item)
             require(ch.output==item["after"] and ch.expected==item["before"],"候选文件或草稿发生变化，请重新检查")

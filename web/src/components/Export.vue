@@ -29,10 +29,11 @@ const views=computed(()=>targets.value.map(s=>{
  const t=s.from==='history'&&db.value?.details.history.find(t=>t.id===s.id)
  return {s,a,f,icon:!!(t&&onlyIcon(t,f)),name:title(a)}
 }))
+const hud=computed(()=>views.value.some(x=>x.a.kind==='dashboard'))
 const formats=computed(()=>{
  const v=views.value,icons=v.some(x=>x.icon),img=v.every(x=>x.a.kind!=='video')
  const variants=[['kit',tr('完整素材包'),tr('包含可用的资源文件、图像、分离通道及校验清单')]]
- if(!icons)variants.push(['source',tr('游戏资源文件'),tr('直接导出 BIN、BNDL 或 BIK，保留完整结构')])
+ if(!icons&&!hud.value)variants.push(['source',tr('游戏资源文件'),tr('直接导出 BIN、BNDL 或 BIK，保留完整结构')])
  if(!icons&&img)variants.push(['png',tr('合成 PNG'),tr('贴图合并颜色与遮罩，加载图按 16∶9 输出')])
  if(v.every(x=>x.a.kind==='loading'))variants.push(['raw.png',tr('方形 PNG'),tr('保留打包前的 2048 × 2048 纹理比例')],['dds','DDS · BC1',tr('保留纹理数据及原有尺寸')])
  if(v.every(x=>x.a.kind==='decal')){
@@ -72,6 +73,7 @@ function close(){if(!busy.value)exportItems.value=undefined}
      </div>
      <small v-if="targets.length>30" class="muted">{{tr("以及其他")}} {{targets.length-30}} {{tr("份",targets.length-30)}}</small>
     </div>
+    <p v-if="hud" class="small">{{tr('仪表盘只导出合成预览 PNG。如需单个组件，请在设计器中导出。')}}</p>
     <label class="check" v-if="availablePairs"><input type="checkbox" v-model="both" :disabled="busy"/>{{tr("同时导出所选视频的普通和 4K 版本")}}</label>
    </div>
    <div class="stack gap8">

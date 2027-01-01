@@ -91,10 +91,30 @@ for name, source, kind in [*analysis.binaries,*analysis.datas]:
             or re.search(r"(^|/)(?:av(?:codec|format|device|filter|util)-|sw(?:scale|resample)-|"
                          r"(?:lib)?(?:x264|x265|openh264|dav1d)|radvideo|bink|ffmpeg|ffprobe)",normalized)):
         raise SystemExit(f"Unexpected payload in automatic collection: {name}")
+from PyInstaller.utils.win32.versioninfo import (
+    VSVersionInfo, FixedFileInfo, StringFileInfo, StringTable, StringStruct, VarFileInfo, VarStruct,
+)
+release = json.loads((root/"web/package.json").read_text("utf-8"))["version"]
+if not re.fullmatch(r"\d+\.\d+\.\d+", release):
+    raise SystemExit("Expected a numeric release version")
+file_version = (*map(int,release.split(".")), 0)
+pe_info = VSVersionInfo(
+    ffi=FixedFileInfo(filevers=file_version, prodvers=file_version, mask=63, flags=0, OS=0x40004, fileType=1, subtype=0, date=(0,0)),
+    kids=[
+        StringFileInfo([StringTable("040904b0", [
+            StringStruct("FileDescription","HPR Studio Engine"),
+            StringStruct("ProductName","HPR Studio"),
+            StringStruct("OriginalFilename","HprEngine.exe"),
+            StringStruct("FileVersion",release + ".0"),
+            StringStruct("ProductVersion",release),
+        ])]),
+        VarFileInfo([VarStruct("Translation",[0x409,1200])]),
+    ],
+)
 pyz = PYZ(analysis.pure)
 exe = EXE(
     pyz, analysis.scripts, [("X utf8", None, "OPTION")],
-    name="HprEngine", exclude_binaries=True, console=True, icon="NONE",
+    name="HprEngine", exclude_binaries=True, console=True, icon=str(root/"branding/HprStudio.ico"), version=pe_info,
     contents_directory="_internal", debug=False, strip=False, upx=False,
 )
 assembled = COLLECT(exe, analysis.binaries, analysis.datas, media_files, strip=False, upx=False, name="engine")

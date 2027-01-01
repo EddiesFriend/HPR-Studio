@@ -32,6 +32,7 @@ _KIT = {
               "CAT.png", "CAT.dds", "source"),
     "loading": ("png", "raw.png", "dds", "source"),
     "video": ("source",),
+    "dashboard": ("png",),
 }
 _ORIGINS = {"current", "baseline", "stock", "draft", "history", "scheme"}
 _SIZES = (0, 128, 256, 512, 1024, 2048, 4096)
@@ -41,6 +42,7 @@ _REIMPORT = {
              "单通道和图标文件仅供独立处理。要保留 TEX 包的完整内容，导回同一目标的 BIN。",
     "loading": "重新编辑加载图请用 16∶9 PNG。raw.png 与 DDS 保留方形纹理，直接按显示比例导入会变形。"
                "要保留完整资源，导回同编号 BNDL。",
+    "dashboard": "使用仪表盘设计器导入单个组件的 PNG。整表预览图仅供参考。",
     "video": "BIK 是所选版本的完整文件。导回时请核对视频编号与普通或 4K 目录。",
 }
 _ICON_HINT = "该历史项仅含选择页图标。PNG 与 DDS 供查看和编辑，恢复单个图标请在工作室的修改记录中操作。"
@@ -59,10 +61,10 @@ def _parse(data):
             "只有合成 PNG 可以指定导出长边")
     selected, seen = [], set()
     for row in items:
-        require(isinstance(row, dict) and row.keys() <= {"key", "variant", "from", "id", "sha", "draftRev"},
+        require(isinstance(row, dict) and row.keys() <= {"key", "variant", "from", "id", "sha", "draftRev", "component"},
                 "请使用素材库中的版本，不能指定其他文件")
         key, variant, origin = row.get("key"), row.get("variant", "file"), row.get("from", "current")
-        require(isinstance(key, str) and re.fullmatch(r"[dlv][0-9]{1,10}", key)
+        require(isinstance(key, str) and re.fullmatch(r"[dlvh][0-9]{1,10}", key)
                 and isinstance(variant, str) and isinstance(origin, str) and origin in _ORIGINS,
                 "请指定有效的图案、加载图或菜单视频")
         token = slot(key, variant)
@@ -76,10 +78,13 @@ def _parse(data):
         if "draftRev" in row:
             require(origin == "draft", "仅待用版本需要验证编辑记录")
             _hash(row["draftRev"])
-        ident = (token, origin, ref)
+        if "component" in row:
+            require(key.startswith("h") and isinstance(row["component"], str)
+                    and re.fullmatch("[a-zA-Z][a-zA-Z0-9]{0,40}", row["component"]), "请选择可编辑的仪表盘组件")
+        ident = (token, origin, ref, row.get("component"))
         require(ident not in seen, "选择中存在重复的素材版本")
         seen.add(ident)
-        kind = {"d": "decal", "l": "loading", "v": "video"}[key[0]]
+        kind = {"d": "decal", "l": "loading", "v": "video", "h": "dashboard"}[key[0]]
         require(fmt == "kit" or fmt in _KIT[kind], "所选格式不适用于全部素材，请按类型导出或选择完整套件")
         selected.append({**row, "variant": variant, "from": origin})
     return selected, fmt, size
@@ -439,6 +444,14 @@ def _collect(studio, install, spec, fmt, size, batch, number, count):
         raw = _read(path, value, 64 << 20)
         info = loading.inspect(raw)
         require(info["id"] == row["key"][1:], "加载图内部编号与选择不一致")
+    elif kind == "dashboard":
+        from . import dashboard
+        raw = _read(path, value, 32 << 20)
+        component = spec.get("component", "")
+        require(not component or component in dashboard.metadata(raw), "请选择可编辑的仪表盘组件")
+        picture = dashboard.preview(raw, component)
+        source["component"] = component
+        info = dict(width=picture.width, height=picture.height)
     else:
         raw = _read(path, value, 32 << 20)
         info = decals.inspect(raw)
@@ -487,12 +500,22 @@ def _collect(studio, install, spec, fmt, size, batch, number, count):
             task.update(.01 + .95*(base + (n+p)/(count*len(formats))),
                         f"{number} / {count} · {Path(rel).name} · {format_name}")
         progress(0.)
-        name = _artifact_name(rel, format_name, source.get("category"))
-        data = path if kind == "video" else _render(kind, raw, format_name, size, info, category)
+        if kind == "dashboard":
+            name = "dashboard-" + (component or "preview") + ".png"
+            data = _png(picture, size)
+        else:
+            name = _artifact_name(rel, format_name, source.get("category"))
+            data = path if kind == "video" else _render(kind, raw, format_name, size, info, category)
         out = batch.write(folder / name, data, value if format_name == "source" else None, progress)
         source["files"].append(dict(format=format_name, **out))
         progress(1.)
     return source
+
+
+def dashboard_picture(studio, component: str, image: Image.Image, task: Task):
+    """Export an in-editor PNG using the same confined batch directory as the gallery."""
+    require(re.fullmatch("[a-zA-Z][a-zA-Z0-9]{0,40}", component), "请选择可编辑的仪表盘组件")
+    return _export(studio, [], "png", 0, task, picture=(component, image))
 
 
 def export(studio, data: dict, task: Task) -> dict:
@@ -502,6 +525,10 @@ def export(studio, data: dict, task: Task) -> dict:
     size is the long side for a composite PNG only. It never changes a game bundle.
     """
     specs, fmt, size = _parse(data)
+    return _export(studio, specs, fmt, size, task)
+
+
+def _export(studio, specs, fmt, size, task, *, picture=None):
     task.update(.001, "核对导出选项与素材库版本")
     task.check()
     with studio.lock:
@@ -512,6 +539,11 @@ def export(studio, data: dict, task: Task) -> dict:
     items = []
     try:
         batch.mkdir(batch.path)
+        if picture is not None:
+            component, image = picture
+            out = batch.write(batch.path / ("dashboard-" + component + ".png"), _png(image))
+            items.append(dict(kind="dashboard", component=component, origin="editor", width=image.width,
+                              height=image.height, files=[dict(format="png", **out)]))
         for number, spec in enumerate(specs, 1):
             items.append(_collect(studio, install, spec, fmt, size, batch, number, len(specs)))
         task.update(.97, "核对文件与版本，写入导出清单")

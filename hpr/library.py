@@ -18,7 +18,7 @@ from .media import Media, local_file, INPUTS
 from .snapshot import digest, now
 from .tasks import Jobs, Task, explain
 from .store import draft_revision, check_draft
-from .vault import require, read_json, save_json, running, Conflict, Busy
+from .vault import require, read_json, save_json, running, Conflict, Busy, DASHBOARD_KEYS
 
 
 CACHE_LIMITS=(256,512,1024,2048,4096,8192,16384,32768)
@@ -405,6 +405,13 @@ class Studio:
                 pairing.picker_enabled(item.get("params",{}))
             start=n/len(items)
             progress=task.portion(start,(n+1)/len(items),f"{n+1} / {len(items)} · " if len(items)>1 else "")
+            if key in DASHBOARD_KEYS.values():
+                from . import dashboard_api
+                additions, previous = dashboard_api.stage(self,item,task,progress)
+                require(not done.keys() & additions.keys(), "批量操作包含重复目标")
+                done.update(additions)
+                revisions.update(previous)
+                continue
             if item.get("rebuild") is True:
                 require(not item.get("params") or item.get("params")=={"icon":True,"picker":True},
                         "更新图标会同时生成包内缩略图和选择页图标")
@@ -665,6 +672,15 @@ class Studio:
         def submit(title,handler,key="",parallel=False):
             return dict(job=self.jobs.submit(action,title,handler,key=key,parallel=parallel))
 
+        if action in ("dashboard","dashboard_load","dashboard_save","dashboard_export"):
+            from . import dashboard_api
+            title,handler={
+                "dashboard":("读取仪表盘组件",dashboard_api.read),
+                "dashboard_load":("打开仪表盘草稿",dashboard_api.load),
+                "dashboard_save":("保存仪表盘草稿",dashboard_api.save),
+                "dashboard_export":("导出仪表盘组件",dashboard_api.export),
+            }[action]
+            return submit(title,lambda t:handler(self,d,t))
         if action=="scan":
             return submit("重新扫描游戏素材",lambda t:self.scan(t,d.get("deep") is True),key="scan")
         if action=="gather":

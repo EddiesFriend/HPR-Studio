@@ -27,7 +27,8 @@ def self_test():
     from PIL import Image, ImageCms
     import psutil
 
-    from hpr import images, server, video
+    from hpr import __version__, dashboard, dashboard_api, images, server, video
+    check(len(dashboard.metadata()) == 13 and callable(dashboard_api.stage), "Dashboard components")
 
     base = Path(av.__file__).resolve().parent
     if getattr(sys, "frozen", False):
@@ -97,7 +98,7 @@ def self_test():
     modules = sorted(path.name for path in paths if path.parent == base)
     check(len(modules) == 9 and not any("av.libs" in path.parts for path in paths),
           "Loaded an unexpected media library")
-    return {"ok": True, "python": sys.version.split()[0], "numpy": np.__version__, "pillow": Image.__version__,
+    return {"ok": True, "studio": __version__, "dashboard": len(dashboard.PARTS), "python": sys.version.split()[0], "numpy": np.__version__, "pillow": Image.__version__,
             "psutil": psutil.__version__, "pyav": av.__version__, "ffmpeg": av.ffmpeg_version_info,
             "libraries": modules, "licenses": libs, "formats": list(images.FORMATS), "alpha16": True,
             "encoder": "h264_mf", "previewFrames": len(levels), "audioRates": desc["audio_rates"]}

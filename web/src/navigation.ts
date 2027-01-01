@@ -1,5 +1,5 @@
 import {tr} from './locale'
-import {LayoutDashboard,Sticker,Image,Film,BookHeart,Map,Route,Timer,Layers3,History,ShieldCheck,Settings2,Inbox} from 'lucide-vue-next'
+import {Gauge,LayoutDashboard,Sticker,Image,Film,BookHeart,Map,Route,Timer,Layers3,History,ShieldCheck,Settings2,Inbox} from 'lucide-vue-next'
 import type {Page} from './model'
 
 export const pages:{id:Page;label:string;icon:typeof Image;hotkey?:string}[][]=[
@@ -8,6 +8,7 @@ export const pages:{id:Page;label:string;icon:typeof Image;hotkey?:string}[][]=[
  {id:'decal',get label(){return tr('车辆贴图')},icon:Sticker,hotkey:'2'},
  {id:'loading',get label(){return tr('赛事加载图')},icon:Image,hotkey:'3'},
  {id:'video',get label(){return tr('背景视频')},icon:Film,hotkey:'4'},
+ {id:'dashboard',get label(){return tr('仪表盘设计器')},icon:Gauge,hotkey:'6'},
  {id:'favorites',get label(){return tr('收藏')},icon:BookHeart,hotkey:'5'}
  ],
  [

@@ -2,7 +2,7 @@ import {english,tr} from './locale'
 export type GuideArea={name:string,points:[number,number][],optional:boolean}
 export type GuideLayout={name:string,top:number,bottom:number,areas:GuideArea[],speedwall?:GuideArea[]}
 export type Guides={schema:number,layouts:Record<string,GuideLayout>,events:Record<string,string>}
-export type Kind='loading'|'decal'|'video'|'extra'
+export type Kind='dashboard'|'loading'|'decal'|'video'|'extra'
 export type Variant='file'|'std'|'4k'
 export type Origin='current'|'draft'|'history'|'baseline'|'scheme'|'stock'|'input'|'icons'
 export type RefSpec={key:string,variant:Variant,from:Origin,id?:string,sha?:string,draftRev?:string}
@@ -70,8 +70,8 @@ export function buildLabel(v?:{platform?:string,buildid?:string|null,ea_version?
  const source=(!v.platform||v.platform==='unknown')?tr('未识别安装来源'):v.platform
  return [source,v.buildid&&('Build '+v.buildid),v.ea_version].filter(Boolean).join(' · ')
 }
-export const kindName={get loading(){return tr('赛事加载图')},get decal(){return tr('车辆贴图')},get video(){return tr('背景视频')},get extra(){return tr('辅助图标')}}
-export const kindOne={get loading(){return tr('加载图')},get decal(){return tr('图案')},get video(){return tr('视频')},get extra(){return tr('图标')}}
+export const kindName={get dashboard(){return tr('仪表盘')}, get loading(){return tr('赛事加载图')},get decal(){return tr('车辆贴图')},get video(){return tr('背景视频')},get extra(){return tr('辅助图标')}}
+export const kindOne={get dashboard(){return tr('仪表盘')}, get loading(){return tr('加载图')},get decal(){return tr('图案')},get video(){return tr('视频')},get extra(){return tr('图标')}}
 export const versionName:Record<Variant,string>={get file(){return tr('文件')},get std(){return tr('普通')}, '4k':'4K'}
 export const originName:Record<Origin,string>={get current(){return tr('当前使用')},get baseline(){return tr('接管前版本')},get history(){return tr('历史版本')},get draft(){return tr('待应用')},get stock(){return tr('清单对应版本')},get scheme(){return tr('方案版本')},get input(){return tr('导入素材')},get icons(){return tr('同步图标')}}
 export const basisName:Record<string,string>={get game(){return tr('游戏内实测')},get structure(){return tr('文件引用')},get tutorial(){return tr('教程记录')},get visual(){return tr('画面识别')},get grid(){return tr('菜单定位')},get unidentified(){return tr('未识别')},get takeover(){return tr('接管时映射')}}

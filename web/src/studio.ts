@@ -12,6 +12,7 @@ export const session=shallowRef<State>({ready:false,revision:0,problem:'',paused
 export const activeJobs=computed(()=>session.value.jobs.filter(j=>!j.finished))
 export const bootError=ref('')
 export const nowPage=ref<Page>('home')
+export const dashboardDirty=ref(false)
 export const current=ref('')
 export const variant=ref<Variant>('file')
 export const assets=computed(()=>db.value?.assets||[])
@@ -211,6 +212,7 @@ export function selectAsset(a:Asset,v?:Variant,show=true){
  if(show)showInspector.value=true
 }
 export function navigate(page:Page,key?:string,v?:Variant,force=false){
+ if(page==='dashboard'&&nowPage.value===page&&(key||'')===current.value){searchVisible.value=false;return}
  const go=()=>{
   if(nowPage.value!==page){previousPage.value=nowPage.value;clearFilters()}
   if(key)clearFilters()
@@ -220,11 +222,13 @@ export function navigate(page:Page,key?:string,v?:Variant,force=false){
   if(key){
     const a=index.value.get(key)
     if(a){selectAsset(a,v);resetFilters.value++;focusTick.value++;remember(fileOf(a,variant.value))}
+   }else if(page==='dashboard'){
+    current.value='';focusTick.value++
   }else if(['loading','video','decal','extra'].includes(page) && item.value?.kind!==page){
     current.value=''
   }
  }
- if(editor.value&&!force)confirmAction(tr('离开编辑器？'),tr('当前构图尚未保存。已生成的待应用版本会保留。'),tr('离开'),go)
+ if((editor.value||dashboardDirty.value)&&!force)confirmAction(tr('离开编辑器？'),tr('当前构图尚未保存。已生成的待应用版本会保留。'),tr('离开'),go)
  else go()
 }
 export function openAsset(key:string,v?:Variant){
@@ -307,7 +311,7 @@ export function initHost(){
  })
  host('state')
 }
-async function choose(options:Record<string,any>,objects?:File[]){
+export async function choose(options:Record<string,any>,objects?:File[]){
  if(!bridge)throw new Error(tr('请用 HPR Studio 桌面程序选择文件。'))
  const id=String(++serial)
  return new Promise<string[]>((resolve,reject)=>{
@@ -353,7 +357,7 @@ export function connect(path=''){
 export const imageFilter=()=>tr('图片|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.tif;*.tiff;*.tga;*.gif;*.dds')
 const movieFilter=()=>tr('视频|*.mp4;*.mov;*.mkv;*.avi;*.webm;*.m4v;*.wmv;*.mpg;*.mpeg;*.mts;*.ts;*.bik;*.bk2')
 export async function importMany(kind:Kind,selected?:string[],random=false){
- if(editingBusy.value||kind==='extra')return
+ if(editingBusy.value||kind==='extra'||kind==='dashboard')return
  editingBusy.value=true
  try{
   const paths=selected||await choose({action:'pick',multiple:true,title:tr('批量导入 · ')+kindName[kind],
@@ -378,6 +382,7 @@ export async function dropped(event:DragEvent){
 export async function edit(f:FileItem,path='',targets?:FileItem[]){
  if(editingBusy.value)return
  const a=index.value.get(f.key)!
+ if(a.kind==='dashboard'){openAsset(a.key);return}
  if(a.kind==='extra'||f.error){notify(tr('当前资源仅可查看，请检查文件状态。'));return}
  const selection=checked.value.map(k=>index.value.get(k)).filter(Boolean) as Asset[]
  if(!targets)targets=checked.value.includes(f.key)?selection.map(x=>fileOf(x,x.key===f.key?f.variant:undefined)):[f]

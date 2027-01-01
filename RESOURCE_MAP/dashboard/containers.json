@@ -1,0 +1,569 @@
+{
+  "scope": "PC Remastered. Static references from challenge selectors and identical GeneSys layout instances. Zero-based index rows. Runtime activation depends on game mode.",
+  "modes": [
+    {
+      "definition_id": 204782,
+      "name": "PatrolDefinition",
+      "primitive": "SetLayoutGroup",
+      "groups": {
+        "LayoutGroup": 597558
+      }
+    },
+    {
+      "definition_id": 256655,
+      "name": "RaceDefinition",
+      "primitive": "SetLayoutGroup",
+      "groups": {
+        "LayoutGroup": 256241
+      }
+    },
+    {
+      "definition_id": 256656,
+      "name": "InterceptorDefinition",
+      "primitive": "SetPursuitRaceLayoutGroup",
+      "groups": {
+        "CopLayoutGroup": 224740,
+        "RacerLayoutGroup": 821138
+      }
+    },
+    {
+      "definition_id": 256667,
+      "name": "HPOfflineCopDefinition",
+      "primitive": "SetPursuitRaceLayoutGroup",
+      "groups": {
+        "CopLayoutGroup": 204710,
+        "RacerLayoutGroup": 204780
+      }
+    },
+    {
+      "definition_id": 590205,
+      "name": "TimeTrialsDefinition",
+      "primitive": "SetLayoutGroup",
+      "groups": {
+        "LayoutGroup": 590257
+      }
+    },
+    {
+      "definition_id": 590621,
+      "name": "RapidResponseDefinition",
+      "primitive": "SetLayoutGroup",
+      "groups": {
+        "LayoutGroup": 590257
+      }
+    },
+    {
+      "definition_id": 649479,
+      "name": "OnlineRaceDefinition",
+      "primitive": "SetLayoutGroup",
+      "groups": {
+        "LayoutGroup": 649577
+      }
+    },
+    {
+      "definition_id": 675150,
+      "name": "HPOfflineRacerDefinition",
+      "primitive": "SetPursuitRaceLayoutGroup",
+      "groups": {
+        "CopLayoutGroup": 204710,
+        "RacerLayoutGroup": 204780
+      }
+    },
+    {
+      "definition_id": 675155,
+      "name": "HPOnlineModeDefinition",
+      "primitive": "SetPursuitRaceLayoutGroup",
+      "groups": {
+        "CopLayoutGroup": 204710,
+        "RacerLayoutGroup": 204780
+      }
+    },
+    {
+      "definition_id": 675187,
+      "name": "OnlineInterceptorDefinition",
+      "primitive": "SetPursuitRaceLayoutGroup",
+      "groups": {
+        "CopLayoutGroup": 224740,
+        "RacerLayoutGroup": 821138
+      }
+    },
+    {
+      "definition_id": 1091102,
+      "name": "OnlineArmsRaceDefinition",
+      "primitive": "SetLayoutGroup",
+      "groups": {
+        "LayoutGroup": 1091104
+      }
+    },
+    {
+      "definition_id": 1100377,
+      "name": "Online Most Wanted Definition",
+      "primitive": "SetPursuitRaceLayoutGroup",
+      "groups": {
+        "CopLayoutGroup": 1091124,
+        "RacerLayoutGroup": 1091125
+      }
+    },
+    {
+      "definition_id": 1270562,
+      "name": "DuelDefinition",
+      "primitive": "SetLayoutGroup",
+      "groups": {
+        "LayoutGroup": 256241
+      }
+    },
+    {
+      "definition_id": 1270563,
+      "name": "GauntletDefinition",
+      "primitive": "SetLayoutGroup",
+      "groups": {
+        "LayoutGroup": 590257
+      }
+    }
+  ],
+  "layouts": {
+    "792144": "racer dial",
+    "792539": "cop dial",
+    "792252": "racer damage",
+    "792513": "cop damage"
+  },
+  "rasters": {
+    "10292836": {
+      "name": "792143_ARGB_0",
+      "width": 256,
+      "height": 512,
+      "dxgi": 87,
+      "mips": 1,
+      "uv_pixels_xyxy": [
+        0,
+        0,
+        153,
+        398
+      ],
+      "gpu_sha256": "ad91d6adac2978c4f0a1df58e0894f0f6744a03ff08b9f805467e13c241e2ae8",
+      "copies": 12
+    },
+    "292259A9": {
+      "name": "792138_ARGB_0",
+      "width": 32,
+      "height": 256,
+      "dxgi": 87,
+      "mips": 1,
+      "uv_pixels_xyxy": [
+        0,
+        0,
+        18,
+        252
+      ],
+      "gpu_sha256": "79362849cf2b9a0bff58347f1028e95074d3e5004c2f9553dec4ee61aa8dc046",
+      "copies": 13
+    },
+    "3F3EBCE7": {
+      "name": "824668_ARGB_0",
+      "width": 64,
+      "height": 64,
+      "dxgi": 87,
+      "mips": 1,
+      "uv_pixels_xyxy": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "gpu_sha256": "8b14887786b382e8fe475d2464c9ed3552823f2120b2c38bb73da0abf5d3ac29",
+      "copies": 12
+    },
+    "9EA62FD5": {
+      "name": "792140_ARGB_0",
+      "width": 1024,
+      "height": 512,
+      "dxgi": 87,
+      "mips": 1,
+      "uv_pixels_xyxy": [
+        0,
+        0,
+        648,
+        468
+      ],
+      "gpu_sha256": "4e4af93d9e9f06675daf3e5b7d025ae2c9efda6b576379bcf4d0e493cd129ba0",
+      "copies": 13
+    },
+    "C629AA8F": {
+      "name": "792137_DXT1_0",
+      "width": 256,
+      "height": 256,
+      "dxgi": 71,
+      "mips": 1,
+      "uv_pixels_xyxy": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "gpu_sha256": "bf8f5e92810cf7025f01dd889c2646fd004aed64e8823564708947b115b5ae6a",
+      "copies": 13
+    },
+    "D4AA1061": {
+      "name": "792139_DXT5_0",
+      "width": 128,
+      "height": 256,
+      "dxgi": 77,
+      "mips": 1,
+      "uv_pixels_xyxy": [
+        0,
+        0,
+        128,
+        256
+      ],
+      "gpu_sha256": "d66328c5eb019ff7c5a98d46f183da090a9eced87169478e457ee5b772da4f52",
+      "copies": 13
+    },
+    "EDA161FE": {
+      "name": "792142_DXT5_0",
+      "width": 64,
+      "height": 128,
+      "dxgi": 77,
+      "mips": 1,
+      "uv_pixels_xyxy": [
+        0,
+        0,
+        64,
+        128
+      ],
+      "gpu_sha256": "2778b4c3637b6ae7835bbe19dc035f852797f671b8559b12d6169e261f5a3b3a",
+      "copies": 12
+    },
+    "FBA0B311": {
+      "name": "824670_ARGB_0",
+      "width": 128,
+      "height": 128,
+      "dxgi": 87,
+      "mips": 1,
+      "uv_pixels_xyxy": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "gpu_sha256": "b5fbb0d40e8e4ec2c06ec1dd962b127d160f8f219209d1aace2b1d485ca2d171",
+      "copies": 13
+    }
+  },
+  "containers": [
+    {
+      "file": "UI/GROUPS/1091104.BNDL",
+      "sha256": "862fd14d27ee7fab7baa00d738c8c0c358b0f21f3cd09805501b740d04a33dd4",
+      "layout_indices": {
+        "792144": 692,
+        "792252": 694
+      },
+      "text_style_indices": {
+        "792170": 362,
+        "792171": 363,
+        "792172": 364
+      },
+      "raster_indices": {
+        "10292836": 18,
+        "292259A9": 46,
+        "3F3EBCE7": 65,
+        "9EA62FD5": 162,
+        "C629AA8F": 210,
+        "D4AA1061": 221,
+        "EDA161FE": 250,
+        "FBA0B311": 267
+      }
+    },
+    {
+      "file": "UI/GROUPS/1091124.BNDL",
+      "sha256": "7fc331e7d1b114bc1cdcfc22ad7919c77615db6472a95623e1e1c0a54bf22e99",
+      "layout_indices": {
+        "792513": 739,
+        "792539": 741
+      },
+      "text_style_indices": {
+        "792170": 375,
+        "792171": 376,
+        "792172": 377
+      },
+      "raster_indices": {
+        "10292836": 25,
+        "292259A9": 57,
+        "3F3EBCE7": 92,
+        "9EA62FD5": 171,
+        "C629AA8F": 214,
+        "D4AA1061": 229,
+        "EDA161FE": 274,
+        "FBA0B311": 293
+      }
+    },
+    {
+      "file": "UI/GROUPS/1091125.BNDL",
+      "sha256": "fd3ff37c95fd0c50ea21fc5f741a72eeaef01021bab938f861f36073439d0f32",
+      "layout_indices": {
+        "792144": 748,
+        "792252": 749
+      },
+      "text_style_indices": {
+        "792170": 391,
+        "792171": 392,
+        "792172": 393
+      },
+      "raster_indices": {
+        "10292836": 20,
+        "292259A9": 53,
+        "3F3EBCE7": 75,
+        "9EA62FD5": 176,
+        "C629AA8F": 229,
+        "D4AA1061": 243,
+        "EDA161FE": 275,
+        "FBA0B311": 296
+      }
+    },
+    {
+      "file": "UI/GROUPS/204710.BNDL",
+      "sha256": "857cd5ff22d0a4e7cc737cf57cb34acd973c0d78d51c6881d9acfc42f6961a22",
+      "layout_indices": {
+        "792513": 786,
+        "792539": 788
+      },
+      "text_style_indices": {
+        "792170": 401,
+        "792171": 402,
+        "792172": 403
+      },
+      "raster_indices": {
+        "10292836": 23,
+        "292259A9": 47,
+        "3F3EBCE7": 77,
+        "9EA62FD5": 195,
+        "C629AA8F": 243,
+        "D4AA1061": 255,
+        "EDA161FE": 296,
+        "FBA0B311": 310
+      }
+    },
+    {
+      "file": "UI/GROUPS/204780.BNDL",
+      "sha256": "c0a474310a1ec15578b81707d2a8c36247ba4eb0df870a8d0a0a32d2a9a1331f",
+      "layout_indices": {
+        "792144": 748,
+        "792252": 750
+      },
+      "text_style_indices": {
+        "792170": 394,
+        "792171": 395,
+        "792172": 396
+      },
+      "raster_indices": {
+        "10292836": 18,
+        "292259A9": 43,
+        "3F3EBCE7": 61,
+        "9EA62FD5": 181,
+        "C629AA8F": 233,
+        "D4AA1061": 243,
+        "EDA161FE": 272,
+        "FBA0B311": 290
+      }
+    },
+    {
+      "file": "UI/GROUPS/224740.BNDL",
+      "sha256": "4471960fa3e5bc183141a553e8df877bb7356318793d0c7d39ff1fa8c75dd79a",
+      "layout_indices": {
+        "792513": 694,
+        "792539": 696
+      },
+      "text_style_indices": {
+        "792170": 356,
+        "792171": 357,
+        "792172": 358
+      },
+      "raster_indices": {
+        "10292836": 27,
+        "292259A9": 45,
+        "3F3EBCE7": 72,
+        "9EA62FD5": 189,
+        "C629AA8F": 232,
+        "D4AA1061": 239,
+        "EDA161FE": 275,
+        "FBA0B311": 286
+      }
+    },
+    {
+      "file": "UI/GROUPS/256241.BNDL",
+      "sha256": "965d7eb46b0ec4bd8ebf792c0350b5a01f261d7141c8bf417b04a4cf774565ef",
+      "layout_indices": {
+        "792144": 542,
+        "792252": 544
+      },
+      "text_style_indices": {
+        "792170": 306,
+        "792171": 307,
+        "792172": 308
+      },
+      "raster_indices": {
+        "10292836": 17,
+        "292259A9": 35,
+        "3F3EBCE7": 48,
+        "9EA62FD5": 141,
+        "C629AA8F": 179,
+        "D4AA1061": 187,
+        "EDA161FE": 206,
+        "FBA0B311": 217
+      }
+    },
+    {
+      "file": "UI/GROUPS/590257.BNDL",
+      "sha256": "c55c06bf8ac0f9097a5a4f824ae524cb563a17ef3a242854c6425c9da4e0157e",
+      "layout_indices": {
+        "792144": 707,
+        "792252": 709,
+        "792513": 715,
+        "792539": 716
+      },
+      "text_style_indices": {
+        "792170": 367,
+        "792171": 368,
+        "792172": 369
+      },
+      "raster_indices": {
+        "10292836": 21,
+        "292259A9": 46,
+        "3F3EBCE7": 60,
+        "9EA62FD5": 182,
+        "C629AA8F": 231,
+        "D4AA1061": 239,
+        "EDA161FE": 266,
+        "FBA0B311": 282
+      }
+    },
+    {
+      "file": "UI/GROUPS/597558.BNDL",
+      "sha256": "a0c45f7d1b275bb436eac8308cc44bb610e347f82e89eda843c3b066f320c2e0",
+      "layout_indices": {
+        "792144": 392,
+        "792539": 394
+      },
+      "text_style_indices": {
+        "792170": 241,
+        "792171": 242,
+        "792172": 243
+      },
+      "raster_indices": {
+        "292259A9": 23,
+        "9EA62FD5": 108,
+        "C629AA8F": 133,
+        "D4AA1061": 136,
+        "FBA0B311": 161
+      }
+    },
+    {
+      "file": "UI/GROUPS/649577.BNDL",
+      "sha256": "88048ec534df7549d4f7d80fb35ca1af5d46c2414ee776792ddb426de7c3bf78",
+      "layout_indices": {
+        "792144": 531,
+        "792252": 533
+      },
+      "text_style_indices": {
+        "792170": 304,
+        "792171": 305,
+        "792172": 306
+      },
+      "raster_indices": {
+        "10292836": 15,
+        "292259A9": 33,
+        "3F3EBCE7": 48,
+        "9EA62FD5": 130,
+        "C629AA8F": 164,
+        "D4AA1061": 172,
+        "EDA161FE": 195,
+        "FBA0B311": 207
+      }
+    },
+    {
+      "file": "UI/GROUPS/821138.BNDL",
+      "sha256": "5239a2d40dcce622e53f6f9c1569688a98a2ba6bcebfebe2901e1097b1d37bef",
+      "layout_indices": {
+        "792144": 618,
+        "792252": 620
+      },
+      "text_style_indices": {
+        "792170": 338,
+        "792171": 339,
+        "792172": 340
+      },
+      "raster_indices": {
+        "10292836": 19,
+        "292259A9": 39,
+        "3F3EBCE7": 52,
+        "9EA62FD5": 168,
+        "C629AA8F": 214,
+        "D4AA1061": 219,
+        "EDA161FE": 241,
+        "FBA0B311": 257
+      }
+    },
+    {
+      "file": "UI/LAYOUTS/792144.BNDL",
+      "sha256": "dda5388e617496550f821d84e7d1cbdeec163ff5f8f0b2c793e4c4ff26f10e7a",
+      "layout_indices": {
+        "792144": 52
+      },
+      "text_style_indices": {
+        "792170": 43,
+        "792171": 44,
+        "792172": 45
+      },
+      "raster_indices": {
+        "292259A9": 1,
+        "9EA62FD5": 8,
+        "C629AA8F": 11,
+        "D4AA1061": 12,
+        "FBA0B311": 14
+      }
+    },
+    {
+      "file": "UI/LAYOUTS/792252.BNDL",
+      "sha256": "ed6c3deb333d8ae2fc29f364f8f7d588c0448ddb26b9d4f32dab007a3c84fd4c",
+      "layout_indices": {
+        "792252": 35
+      },
+      "text_style_indices": {},
+      "raster_indices": {
+        "10292836": 2,
+        "3F3EBCE7": 3,
+        "EDA161FE": 7
+      }
+    },
+    {
+      "file": "UI/LAYOUTS/792513.BNDL",
+      "sha256": "93bf714b7e9bf054f324f8203de3d243a0067b18e5b7a528ac011a1e7fc8bca6",
+      "layout_indices": {
+        "792513": 33
+      },
+      "text_style_indices": {},
+      "raster_indices": {
+        "10292836": 0,
+        "3F3EBCE7": 3,
+        "EDA161FE": 7
+      }
+    },
+    {
+      "file": "UI/LAYOUTS/792539.BNDL",
+      "sha256": "326a5d80cc4cedb098bc76048018e8befe02887988dc5aa247c641cbc9c94c46",
+      "layout_indices": {
+        "792539": 52
+      },
+      "text_style_indices": {
+        "792170": 29,
+        "792171": 30,
+        "792172": 31
+      },
+      "raster_indices": {
+        "292259A9": 1,
+        "9EA62FD5": 8,
+        "C629AA8F": 12,
+        "D4AA1061": 13,
+        "FBA0B311": 14
+      }
+    }
+  ]
+}

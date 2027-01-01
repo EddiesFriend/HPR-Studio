@@ -19,6 +19,7 @@ import Viewer from './components/Viewer.vue'
 import Editor from './components/Editor.vue'
 import Review from './components/Review.vue'
 import Pending from './components/Pending.vue'
+import DashboardDesigner from './components/DashboardDesigner.vue'
 import Startup from './components/Startup.vue'
 import MapView from './components/MapView.vue'
 import Research from './components/Research.vue'
@@ -29,7 +30,7 @@ import Schemes from './components/Schemes.vue'
 import SchemeForm from './components/SchemeForm.vue'
 import ExportDialog from './components/Export.vue'
 import ImportGroup from './components/ImportGroup.vue'
-import {showInspector,exportItems,importGroup,radWelcome,radSetup,radProblem,radProgress,configuring,dismissRad} from './studio'
+import {dashboardDirty,focusTick,showInspector,exportItems,importGroup,radWelcome,radSetup,radProblem,radProgress,configuring,dismissRad} from './studio'
 const drag=ref(0)
 const active=computed(()=>activeJobs.value.find(j=>j.id===jobFocus.value)||activeJobs.value[0])
 const incomplete=computed(()=>!db.value?.details.backup||!!db.value?.details.interrupted.length||!!db.value?.details.problems.length)
@@ -39,8 +40,8 @@ const gallery=computed(()=>collection.includes(nowPage.value))
 const working=computed(()=>activeJobs.value.some(j=>['apply','recover','backup','queue_apply','stage','import','gather','rad','scheme','map_import','verify','sheet'].includes(j.action)))
 const navigationActive=computed(()=>nowPage.value==='extra'?'research':nowPage.value)
 function closeWindow(){
- if(working.value||editor.value||db.value?.queue.some(j=>j.state==='waiting')){
-  confirmAction(tr('退出 HPR Studio？'),[editor.value?tr('未保存的构图会丢失。'):'',working.value?tr('转换会停止，已开始的游戏写入会先完成。'):'',
+ if(working.value||editor.value||dashboardDirty.value||db.value?.queue.some(j=>j.state==='waiting')){
+  confirmAction(tr('退出 HPR Studio？'),[editor.value||dashboardDirty.value?tr('未保存的构图会丢失。'):'',working.value?tr('转换会停止，已开始的游戏写入会先完成。'):'',
    db.value?.queue.some(j=>j.state==='waiting')?tr('待应用队列会在下次打开工作室时继续。'):''].join(''),tr('退出'),()=>host('close'))
  }else host('close')
 }
@@ -97,7 +98,7 @@ onUnmounted(()=>window.removeEventListener('keydown',keys))
       <span v-if="labels[i]" class="navlabel">{{labels[i]}}</span>
       <button v-for="p of group" :key="p.id" :data-page="p.id" :class="{chosen:navigationActive===p.id}" :title="p.label+(p.hotkey?'   Alt + '+p.hotkey:'')"
        :aria-current="navigationActive===p.id?'page':undefined" @click="navigate(p.id)">
-       <component :is="p.icon"/><span class="ellipsis">{{p.label}}</span>
+       <component :is="p.icon"/><span class="ellipsis">{{p.id==='dashboard'?text('仪表盘设计器','Dashboard'):p.label}}</span>
        <span class="navnum" v-if="p.id==='pending'&&waiting">{{waiting}}</span>
        <i class="dot accent" v-if="p.id==='backup'&&incomplete"/>
       </button>
@@ -114,6 +115,7 @@ onUnmounted(()=>window.removeEventListener('keydown',keys))
        <Inspector v-if="item&&showInspector" :key="item.key" :asset="item"/>
       </template>
       <Pending v-else-if="nowPage==='pending'"/>
+      <DashboardDesigner v-else-if="nowPage==='dashboard'" :key="focusTick"/>
       <Startup v-else-if="nowPage==='startup'"/>
       <MapView v-else-if="nowPage==='map'"/>
       <Research v-else-if="nowPage==='research'"/>

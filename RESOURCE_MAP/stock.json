@@ -3638,6 +3638,66 @@
       "size": 2680,
       "sha1": "1833b2ce371986fcd08a6543c2ab86932ff17779"
     },
+    "UI/GROUPS/1091104.BNDL": {
+      "size": 1717250,
+      "sha1": "a389ff1d78aa89cd9410e362c2eb4019bb613085"
+    },
+    "UI/GROUPS/1091124.BNDL": {
+      "size": 1507914,
+      "sha1": "e44cb2d727da28b045a4981cb58a5158de71e7c2"
+    },
+    "UI/GROUPS/1091125.BNDL": {
+      "size": 1506056,
+      "sha1": "6fb0d35da88683cd9abd7a4348dcb4a4e072a2cf"
+    },
+    "UI/GROUPS/204710.BNDL": {
+      "size": 2133624,
+      "sha1": "4f9c2ebd8ce3fa7a4ad7c7c4f05a20c3f9b37ece"
+    },
+    "UI/GROUPS/204780.BNDL": {
+      "size": 1767359,
+      "sha1": "c731e6a4c56d36dffa7a336e681f43c06e7f0b0f"
+    },
+    "UI/GROUPS/224740.BNDL": {
+      "size": 1777249,
+      "sha1": "81ea08ebbc9affb730bcc977f388c16b3ea66106"
+    },
+    "UI/GROUPS/256241.BNDL": {
+      "size": 1594445,
+      "sha1": "cdae0b5ee21e9f166523f02675922362c6d5e0cd"
+    },
+    "UI/GROUPS/590257.BNDL": {
+      "size": 2085679,
+      "sha1": "0a19905de522b7150a2abd6bf0d533237a23682e"
+    },
+    "UI/GROUPS/597558.BNDL": {
+      "size": 1111654,
+      "sha1": "b84f755223f23fdb91db20d392b771d8461ec809"
+    },
+    "UI/GROUPS/649577.BNDL": {
+      "size": 1590349,
+      "sha1": "e28761b6caea81b634f9f7ff05806c5e92d4b507"
+    },
+    "UI/GROUPS/821138.BNDL": {
+      "size": 1367692,
+      "sha1": "01d98dc287a885749380ac1f4b234b4fba7a129e"
+    },
+    "UI/LAYOUTS/792144.BNDL": {
+      "size": 185995,
+      "sha1": "c3d4b11ef1ef48ce6d3980e9772d864b566ca6ba"
+    },
+    "UI/LAYOUTS/792252.BNDL": {
+      "size": 41331,
+      "sha1": "255f41d5c0c14d58b7d1affc46cdd12d39d1c6af"
+    },
+    "UI/LAYOUTS/792513.BNDL": {
+      "size": 40253,
+      "sha1": "37bb958b4d39c988624066385a6f97a759f88661"
+    },
+    "UI/LAYOUTS/792539.BNDL": {
+      "size": 185995,
+      "sha1": "fe913dd9518b36ea20c4f44668a5110a72038abc"
+    },
     "UI/LOADING/1259204.BNDL": {
       "size": 2097536,
       "sha1": "f916af893dbd7d6f087f4323015faa56172f7d9b"

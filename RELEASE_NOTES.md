@@ -1,6 +1,20 @@
-# HPR Studio 1.1.1　版本说明
+# HPR Studio 1.2.0　版本说明
 
 Windows x64 · 《极品飞车 14 热力追踪 重制版》PC 版 · [中文使用说明](USER_GUIDE.md) · [English guide](USER_GUIDE_EN.md)
+
+## 1.2.0 仪表盘设计器
+
+- **把自己的图片放进表盘。** 按 **Alt + 6**，导入背景或选择工作室生成的「落日」「冰峰」「极光」。拖动、缩放、旋转或翻转图片，单独编辑边框、刻度、转速数字、指针和状态图标。可用「冰川」「碧潮」「熔岩」「钛银」快速配色。
+- **先试读，再应用。** 在独立预览、日间、夜间或自选截图中拖动分隔线对比。模拟加速、换挡、超速、氮气和损伤。车速、挡位与里程文字、状态着色及实际转速红线由游戏决定。
+- **按场景管理。** 每个场景可保存一份设计草稿，导出组件 PNG，并按目标场景生成待用版本。仪表盘与其他素材共用方案、退出队列、历史和恢复。恢复单个组件时，从对应场景的接管前备份读取，只处理所选区域。已验证版本支持在离开线下竞速或警察热力追踪赛事后热替换对应表盘。
+- **从 1.1.1 升级。** 暂停退出队列，等待写入结束，关闭工作室。更新原目录中的程序文件并保留 `backup` 与 `workspace`。重新打开后按 **F5** 核对备份和待用列表。详见[使用说明](USER_GUIDE.md#仪表盘设计器)。
+
+### 1.2.0 highlights
+
+- **Dashboard Designer** opens with **Alt + 6**. Add artwork or try the built-in Sunset, Alpine and Aurora backgrounds. Restyle the rims, ticks, RPM digits, needle and indicators, or start with the Glacier, Lagoon, Magma or Titanium palette.
+- **Drive preview** simulates acceleration, shifts, overspeed, nitrous and damage. Compare your edits against the current dashboard in isolation, by day, by night or over a screenshot. The game controls live readouts, state colours and the actual redline.
+- **Scene selection** lets you stage the dashboards you want alongside other assets. Save one editable design per scene, export individual components, use presets and the exit queue, or restore one component from each scene’s initial backup. On the verified build, hot swapping is available after leaving an offline race or a Cop Hot Pursuit event.
+- **Upgrading from 1.1.1** requires no new workspace. Pause the exit queue, let active writes finish and close Studio. Update the application files in place, preserve `backup` and `workspace`, then press **F5** to check your library. See the [user guide](USER_GUIDE_EN.md#dashboard-designer).
 
 ## 1.1.1 更新
 
@@ -35,7 +49,7 @@ MIT covers only HPR Studio’s own code. Third-party licenses still apply. The p
 
 ## 安装和升级
 
-首次使用请完整解压到本地可写目录，双击 **HPR Studio.exe**。先检查游戏目录及「备份管理」。工作室支持车贴、遮罩、缩略图和选择页图标联动，加载图预览与导出，视频转换与取景，自定义方案、退出队列、修改历史及单项或整批恢复。
+首次使用请完整解压到本地可写目录，双击 **HPR Studio.exe**。先检查游戏目录及「备份管理」。工作室支持车贴、遮罩、缩略图和选择页图标联动，加载图预览与导出，视频转换与取景，仪表盘设计，自定义方案、退出队列、修改历史及单项或整批恢复。
 
 升级时先检查并暂停退出队列，等写入结束后关闭工作室。在原目录更新整套程序文件，保留 `backup` 和 `workspace`。新解压到其他位置的副本会使用独立工作区。**接管前备份保留首次备份时已有的自定义内容。** 即使后来用 Steam 恢复过游戏，也请先比较接管前版本和清单对应版本再恢复。
 

@@ -19,7 +19,7 @@ from .snapshot import BLOCK, GAME_EXE
 
 # Exact local metadata confirmed against the Steam ACF and a verified snapshot.
 # A new supported build requires a reviewed reference and a new integrity pin.
-_REFERENCE_SHA256 = "612e119e5aea9c6de4f28f953a7bf7580b5e4df48ed79db38df856fb499db0ca"
+_REFERENCE_SHA256 = "de79398f72f829d0df2d9fd03e6e5a53f9011ddd96258b8a66d3d6a18863748e"
 _EXE_SHA256 = "fab844539ad04f18b8c920615e27812fb22612d42c537417964a502d9862a017"
 _LIMIT = 2 * 1024 * 1024
 

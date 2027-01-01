@@ -123,7 +123,16 @@ def inventory():
     prior=get_json("evidence/loading/audit.json")
     stock=get_json("evidence/stock/comparison.json")
     catalog=get_json("RESOURCE_MAP/stock.json")
-    check(digest(ROOT/"RESOURCE_MAP/stock.json")==stock["definition_sha256"],"Stock fingerprint")
+    # The sealed loading study predates the extra dashboard paths. Authenticate
+    # today's entire reference and reproduce the exact reference from that study.
+    from hpr.stock import _REFERENCE_SHA256
+    from hpr.vault import DASHBOARD_KEYS
+    check(digest(ROOT/"RESOURCE_MAP/stock.json")==_REFERENCE_SHA256,"Current stock fingerprint")
+    prior_catalog={**catalog,"resources":dict(catalog["resources"])}
+    for rel in DASHBOARD_KEYS:
+        prior_catalog["resources"].pop(rel)
+    old_table=(json.dumps(prior_catalog,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
+    check(sha(old_table)==stock["definition_sha256"],"Stock fingerprint")
     check(catalog["build"]==stock["build"]=="10351285","Wrong build")
     check(SNAPSHOT.resolve()==SNAPSHOT,"Refuse redirected sources")
     prior_by_id={r["id"]:r for r in prior["items"]}

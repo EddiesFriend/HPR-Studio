@@ -1,0 +1,523 @@
+<script setup lang="ts">
+import {computed,onBeforeUnmount,onMounted,ref,shallowRef,watch} from 'vue'
+import {Undo2,Redo2,RotateCcw,Save,FolderOpen,Eye,EyeOff,Layers3,Check,
+ ArrowRight,Image,Hash,Gauge,Sun,PanelTop,BatteryMedium,Wrench,Clock3,Scan,RefreshCw,
+ Circle,CircleDot,Flame,Paintbrush,Activity,Zap} from 'lucide-vue-next'
+import {api} from '../api'
+import {english,text as t} from '../locale'
+import {spec,type Source,type FileItem} from '../model'
+import {index,assets,current as entry,run,notify,fail,pick,choose,imageFilter,reveal,confirmAction,applyDrafts,
+ pinScheme,checkChanges,remember,overlay,dashboardDirty,rescan} from '../studio'
+import {copScene,clamp,decode,decodeMap,embed,freshLayers,hasEffect,removeImage,resetLayer,serialize,snapshot,
+ type DashboardAssets,type Images,type Layers,type SavedDesign,type Surface} from '../dashboard'
+import {backdrop,type Backdrop} from '../dashboardArt'
+import {asStage,paintPart,palette,themes,type Theme} from '../dashboardPaint'
+import DashboardProperties from './DashboardProperties.vue'
+import DashboardStage from './DashboardStage.vue'
+
+// Scope is fixed for this editor session. Navigating to another dashboard
+// re-mounts the page after Studio has checked for unsaved edits.
+const specific=index.value.get(entry.value)?.kind==='dashboard'
+const origin=specific?entry.value:'h1'
+const file=computed(()=>index.value.get(origin)?.files.file)
+const members=computed(()=>assets.value.filter(a=>a.kind==='dashboard').flatMap(a=>a.files.file?[a.files.file]:[]))
+const disk=computed(()=>members.value.map(f=>[f.key,f.sha256,f.baseline].join(':')).join(','))
+const baseDisk=ref(''),data=shallowRef<DashboardAssets>(),saved=shallowRef<SavedDesign|null>(null)
+const current=shallowRef<Images>({}),baseline=shallowRef<Images>({}),masks=shallowRef<Images>({})
+const pictures:Images={},sources:Record<string,string>={}
+const scene=shallowRef<Surface>()
+const selected=ref('face'),busy=ref(false),problem=ref(''),stale=computed(()=>!!data.value&&disk.value!==baseDisk.value)
+const layers=ref<Layers>({}),layer=computed(()=>layers.value[selected.value])
+const canBlend=computed(()=>{
+ const {face,numbers}=layers.value
+ return !!face?.source&&!face.off&&!face.hidden&&!!numbers&&!numbers.hidden&&(!numbers.source||numbers.off)
+})
+const effective=computed(()=>{
+ const {numbers}=layers.value
+ return numbers?.blend&&!canBlend.value?{...layers.value,numbers:{...numbers,blend:false}}:layers.value
+})
+const changed=computed(()=>Object.keys(effective.value).filter(id=>hasEffect(effective.value[id])||effective.value[id].restore))
+const ids=computed(()=>data.value?.supported??[])
+const label=(id:string)=>{const d=data.value!.metadata[id];return t(d.zh,d.en)}
+const icons:Record<string,unknown>={face:Image,outer:Circle,inner:CircleDot,numbers:Hash,panels:PanelTop,needle:Gauge,
+ ticks:Sun,healthBase:Activity,bottle:Zap,boost:BatteryMedium,redline:Flame,wrench:Wrench,health:Activity}
+const groups=computed(()=>[
+ {title:t('表盘','Dial'),ids:['face','outer','inner','ticks','numbers','panels','needle','redline']},
+ {title:t('状态','Indicators'),ids:['bottle','boost','wrench','health','healthBase']}
+].map(g=>({...g,ids:g.ids.filter(id=>ids.value.includes(id))})))
+const cache=new Map<string,{key:string,im:HTMLCanvasElement}>()
+const parts=computed(()=>{
+ // A shared layout may carry just the condition indicators. The other
+ // parts are context only and must never enter the outgoing edit payload.
+ const out:Images={...current.value}
+ for(const [id,l] of Object.entries(effective.value)){
+   const blend=id==='numbers'&&l.blend
+   const key=JSON.stringify(blend?[l,effective.value.face]:l)
+   const c=cache.get(id)
+   if(c?.key===key){out[id]=c.im;continue}
+   const original=l.restore?baseline.value[id]:current.value[id]
+   const face=effective.value.face
+   const under=blend?paintPart('face',current.value.face,face,pictures[face.source!]):undefined
+   const im=paintPart(id,original,l,l.source?pictures[l.source]:undefined,masks.value[id],under)
+   cache.set(id,{key,im})
+   out[id]=im
+ }
+ return out
+})
+const stamp=computed(()=>JSON.stringify(layers.value)),savedStamp=ref('{}')
+const dirty=computed(()=>!!data.value&&stamp.value!==savedStamp.value)
+watch(dirty,value=>{dashboardDirty.value=value},{flush:'sync'})
+const outdated=computed(()=>!!saved.value&&data.value?.group!==saved.value.group)
+const past=shallowRef<Layers[]>([]),future=shallowRef<Layers[]>([])
+let previous:Layers={},gesture=0,previousGesture=-1,last=0,serial=0,alive=true
+function setState(newLayers:Layers,clean=false){
+ previous=snapshot(newLayers);layers.value=newLayers
+ previousGesture=-1
+ if(clean){savedStamp.value=stamp.value;past.value=[];future.value=[]}
+}
+function trimSources(){
+ const keep=new Set<number>()
+ for(const state of [layers.value,...past.value,...future.value]){
+   for(const l of Object.values(state))if(l.source)keep.add(l.source)
+ }
+ for(const k of Object.keys(sources))if(!keep.has(+k)){delete sources[k];delete pictures[k]}
+}
+watch(stamp,s=>{
+ if(s===JSON.stringify(previous))return
+ const now=performance.now()
+ if(gesture!==previousGesture||now-last>500)past.value=[...past.value.slice(-59),previous]
+ previousGesture=gesture;last=now;future.value=[]
+ previous=snapshot(layers.value)
+ trimSources()
+})
+function step(redo=false){
+ if(busy.value)return
+ const from=redo?future:past,to=redo?past:future
+ if(!from.value.length)return
+ to.value=[...to.value,snapshot(layers.value)]
+ setState(from.value[from.value.length-1])
+ from.value=from.value.slice(0,-1)
+}
+function theme(a:Theme){
+ palette(layers.value,a.colors)
+ selected.value='outer'
+}
+function move(dx:number,dy:number){
+ const l=layer.value
+ l.x=clamp(l.x+dx,-250,250);l.y=clamp(l.y+dy,-250,250)
+}
+function zoomArtwork(factor:number){layer.value.zoom=clamp(Math.round(layer.value.zoom*factor),10,500)}
+async function execute(fn:()=>Promise<void>,loading=false){
+ if(busy.value)return
+ busy.value=true
+ try{await fn()}
+ catch(e){if(alive){if(loading&&!data.value)problem.value=e instanceof Error?e.message:String(e);else fail(e)}}
+ finally{busy.value=false}
+}
+async function readBaseline(){
+ const f=file.value!
+ if(!f?.baseline)throw new Error(t('请先关联接管前备份。','Link the pre-Studio backup first.'))
+ const a=await run<DashboardAssets>('dashboard',{...spec(f,'baseline'),sha:f.baseline})
+ return decodeMap(a.components)
+}
+async function getBaseline(){
+ if(!baseline.value.face)baseline.value=await readBaseline()
+}
+function restore(){
+ const id=selected.value
+ if(members.value.every(f=>f.baseline&&f.baseline===f.sha256)){
+   layers.value[id]=resetLayer()
+   notify(t('游戏已与接管前一致。已清除此组件的设计改动。','Already at the pre-Studio version. Cleared edits to this part.'))
+   return
+ }
+ void execute(async()=>{await getBaseline();layers.value[id]={...resetLayer(),restore:true}})
+}
+async function readDesign(d:SavedDesign,initial=false){
+ const newLayers=freshLayers(ids.value)
+ const art=await decodeMap(d.design.sources)
+ const remap:Record<string,number>={}
+ if(Object.values(d.design.layers).some(l=>l.restore))await getBaseline()
+ for(const [n,src] of Object.entries(d.design.sources)){
+    const id=++serial;remap[n]=id;sources[id]=src;pictures[id]=art[n]
+ }
+ for(const [id,l] of Object.entries(d.design.layers)){
+   if(!newLayers[id])continue
+   Object.assign(newLayers[id],l)
+   if(l.source)newLayers[id].source=remap[l.source]
+ }
+ if(initial)setState(newLayers,true)
+ else layers.value=newLayers
+ savedStamp.value=outdated.value?'':stamp.value
+}
+function openDesign(){
+ const d=saved.value
+ if(!d)return
+ const doRead=()=>execute(()=>readDesign(d))
+ if(outdated.value||dirty.value)confirmAction(t('打开已存设计？','Open saved design?'),
+  outdated.value?t('游戏文件已有变化。设计将以当前组件为底重新合成，应用前请对比检查。','Game files changed. The design will be recomposed over current parts. Compare before applying.'):
+   t('当前修改可在打开后撤销。','You can undo this to return to your changes.'),t('打开','Open'),doRead)
+ else void doRead()
+}
+function save(){
+ if(!data.value||busy.value||stale.value)return
+ const doSave=()=>execute(async()=>{
+   const design=serialize(layers.value,sources)
+   if(JSON.stringify(design).length>4*1024*1024-512)throw new Error(t('设计超过 4 MB，请缩小图片后重试。','Design exceeds 4 MB. Use smaller images.'))
+   const {sha,group}=data.value!
+   const result=await run<{revision:string,updated:string}>('dashboard_save',{key:origin,sha,group,revision:saved.value?.revision??null,design})
+   saved.value={sha,group,design,...result}
+   savedStamp.value=stamp.value
+   notify(t('设计草稿已保存，不影响游戏。','Design saved locally. No game files changed.'),'success')
+ })
+ if(outdated.value)confirmAction(t('覆盖之前的设计？','Replace previous design?'),
+   t('之前的草稿对应另一版游戏文件。此操作只会更新设计草稿。','The previous design used different game files. Only the saved design will be replaced.'),t('保存','Save'),doSave)
+ else void doSave()
+}
+function open(auto=true,keep=false){
+ return execute(async()=>{
+   const f=file.value
+   problem.value=''
+   if(!f?.sha256||f.error)throw new Error(f?.error||t('未找到可用的仪表盘，请扫描游戏目录。','Dashboard unavailable. Scan the game folder.'))
+   const version=disk.value
+   const recovery=keep?serialize(layers.value,sources):undefined
+   const a=await run<DashboardAssets>('dashboard',{...spec(f),sha:f.sha256})
+   const [images,clips]=await Promise.all([decodeMap(a.components),decodeMap(Object.fromEntries(
+    Object.entries(a.metadata).filter(([,m])=>!!m.mask).map(([id,m])=>[id,m.mask!])
+   ))])
+   if(!alive)return
+   const originals=recovery&&Object.values(recovery.layers).some(l=>l.restore)?await readBaseline():{}
+   if(!alive)return
+   current.value=images;masks.value=clips;baseline.value=originals;cache.clear()
+   data.value=a;baseDisk.value=version;staged.value=undefined;chooseScope.value=false
+   if(recovery){
+     setState(recovery.layers,true)
+     savedStamp.value=''
+   }else setState(freshLayers(ids.value),true)
+   trimSources()
+   if(!layers.value[selected.value])selected.value=ids.value[0]
+   remember(f)
+   try{
+    saved.value=await run<SavedDesign|null>('dashboard_load',{key:origin})
+    if(auto&&saved.value&&!outdated.value&&alive)await readDesign(saved.value,true)
+   }catch(e){fail(e)}
+ },true)
+}
+function rebase(){
+ confirmAction(t('保留修改并重新读取？','Keep edits and reload?'),
+  t('将以新文件为底重新合成。如果新版本已包含同一张图片，可能重复叠加。请在生成前对比效果。','This recomposes your edits over the new files. The same artwork could appear twice. Compare before staging.'),
+  t('保留修改','Keep edits'),()=>open(false,true))
+}
+function reload(){
+ const act=()=>open(false)
+ if(dirty.value)confirmAction(t('重新读取游戏？','Reload game files?'),t('放弃未保存的设计修改，保留已生成的待用版本。','Discard unsaved edits and keep staged versions.'),t('重新读取','Reload'),act)
+ else void act()
+}
+async function useArt(id:string,url:string){
+ const image=await decode(url)
+ if(!alive)return
+ const num=++serial
+ sources[num]=url;pictures[num]=image
+ const l=layers.value[id]
+ removeImage(l)
+ l.source=num;l.hidden=false;l.fit=id==='face'?'cover':'contain'
+ if(id!=='face'){l.tint='';l.typeface='original';l.profile='original'}
+ selected.value=id
+}
+function preset(id:Backdrop){
+ void execute(()=>useArt('face',backdrop(id).toDataURL('image/png')))
+}
+function importArt(asScene=false,ev?:DragEvent){
+ const id=selected.value
+ void execute(async()=>{
+   let path=''
+   if(ev){
+     const files=Array.from(ev.dataTransfer?.files||[])
+     if(files.length!==1)throw new Error(t('请一次拖入一张图片。','Drop one image at a time.'))
+     ;[path]=await choose({action:'drop',x:ev.clientX,y:ev.clientY},files)
+   }else path=await pick(asScene?t('选择场景截图','Choose scene'):t('选择图片','Choose artwork'),imageFilter())
+   if(!path)return
+   const src=await run<Source>('import',{path,kind:'picture'},{focus:true})
+   try{
+    const image=await decode(src.url)
+    if(!alive)return
+    if(asScene){scene.value=image;return}
+    const info=data.value!.metadata[id]
+    const url=embed(image,Math.min(1536,Math.max(512,Math.max(info.width,info.height)*2)))
+    await useArt(id,url)
+   }finally{void api('unpin',{url:src.url}).catch(()=>{})}
+ })
+}
+function exportPart(){
+ const id=selected.value
+ void execute(async()=>{
+    const image=(parts.value[id] as HTMLCanvasElement).toDataURL('image/png')
+    const result=await run<{manifest:string}>('dashboard_export',{component:id,image})
+    notify(t('组件已导出。','Component exported.'),'success',t('打开目录','Show folder'),()=>reveal(result.manifest))
+ })
+}
+
+// Scope chooses physical HUD scenes. The actual component mapping is verified
+// a second time on the server before a single pending version is produced.
+const chooseScope=ref(false),scope=ref<string[]>([])
+const revisions=computed(()=>Object.fromEntries(members.value.map(f=>[f.key,f.draftRev??null])))
+let scopeRevisions:Record<string,string|null>={}
+const available=computed(()=>members.value.filter(f=>{
+ const ids=(f.info as {components?:string[]}).components
+ return !ids?.length||changed.value.some(id=>ids.includes(id))
+}))
+const targets=computed(()=>available.value.filter(f=>scope.value.includes(f.key)))
+const missing=computed(()=>changed.value.filter(id=>!targets.value.some(f=>{
+ const ids=(f.info as {components?:string[]}).components
+ return !ids?.length||ids.includes(id)
+})))
+const sceneName=(f:FileItem)=>{
+ const a=index.value.get(f.key)!
+ return ((english.value&&a.name_en)||a.name).replace(/^(仪表盘|Dashboard)\s*·\s*/,'')
+}
+const staged=shallowRef<{stamp:string,revisions:Record<string,string>}>()
+const ready=computed(()=>{
+ const batch=staged.value
+ if(!batch||stale.value||batch.stamp!==stamp.value)return []
+ const items=members.value.filter(f=>f.draft&&f.draftRev&&batch.revisions[f.key]===f.draftRev)
+ return items.length===Object.keys(batch.revisions).length?items:[]
+})
+const previousDrafts=computed(()=>targets.value.filter(f=>!!f.draft).length)
+function showScope(){
+ if(busy.value||!changed.value.length||stale.value)return
+ scopeRevisions=revisions.value
+ scope.value=specific?[origin]:available.value.map(f=>f.key)
+ chooseScope.value=true
+}
+function stage(){
+ if(busy.value||!targets.value.length||stale.value||missing.value.length)return
+ const doStage=()=>execute(async()=>{
+   const d=data.value!
+   const f=file.value!
+   const keys=targets.value.map(v=>v.key)
+   if(Object.entries(revisions.value).some(([id,rev])=>scopeRevisions[id]!==rev)){
+     chooseScope.value=false
+     throw new Error(t('待用版本有变化，请重新选择范围。','Staged versions changed. Select the scenes again.'))
+   }
+   const params={...asStage(effective.value,parts.value),group:d.group,revisions:scopeRevisions,keys}
+   const {count,ids}=await run<{count:number,ids:string[]}>('stage',{items:[
+    {key:f.key,variant:'file',baseSha:d.sha,draftRev:f.draftRev??null,params}
+   ]},{focus:true,refresh:true})
+   const files=members.value.filter(v=>ids.includes(v.key+'.file'))
+   staged.value={stamp:stamp.value,revisions:Object.fromEntries(files.map(v=>[v.key,v.draftRev!]))}
+   chooseScope.value=false
+   notify(t('已生成 '+count+' 份待用版本。游戏文件未变动。','Staged '+count+' versions. Game files are unchanged.'),'success')
+ })
+ if(previousDrafts.value)confirmAction(t('替换已有待用版本？','Replace staged versions?'),
+  t('选中范围内有 '+previousDrafts.value+' 份待用版本。将按游戏当前组件重新生成，不会叠加之前的修改。','The selection includes '+previousDrafts.value+' staged versions. New versions use the current game files, discarding previous pending edits for the affected scenes.'),t('重新生成','Replace'),doStage)
+ else void doStage()
+}
+function restoreAll(){
+ const items=members.value.filter(f=>f.baseline&&f.baseline!==f.sha256)
+ void checkChanges(items.map(f=>spec(f,'baseline')),t('恢复全部仪表盘','Restore all dashboards'))
+}
+function selectPart(id:string){
+ if(layers.value[id])selected.value=id
+ else notify(t('此场景不含该组件。请从左侧“仪表盘设计器”打开完整表盘。','This scene does not include that part. Open Dashboard Designer from the sidebar for the full dial.'))
+}
+function shortcut(e:KeyboardEvent){
+ if(overlay.value||busy.value||!data.value)return
+ if(e.key==='Escape'&&chooseScope.value){e.stopImmediatePropagation();chooseScope.value=false;return}
+ if(!e.ctrlKey||e.altKey)return
+ const key=e.key.toLowerCase()
+ if(!['z','y','s','enter'].includes(key))return
+ if((key==='z'||key==='y')&&(e.target as HTMLElement)?.matches('input:not([type=range])'))return
+ e.preventDefault();e.stopImmediatePropagation()
+ if(chooseScope.value){if(key==='enter')stage();return}
+ if((key==='s'||key==='enter')&&e.target instanceof HTMLInputElement)e.target.blur()
+ if(key==='s'){if(dirty.value)save()}
+ else if(key==='enter')showScope()
+ else step(key==='y'||e.shiftKey)
+}
+onMounted(()=>{window.addEventListener('keydown',shortcut,true);void open()})
+onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,true);dashboardDirty.value=false})
+</script>
+
+<template>
+ <div class="db-root stack grow" data-dashboard :data-db-origin="origin" @pointerdown.capture="gesture++" @dragover.prevent @drop.prevent.stop="!chooseScope&&!overlay&&data&&importArt(false,$event)">
+  <div v-if="problem" class="empty grow center">
+   <div class="stack"><b>{{t('未能载入仪表盘','Could not load dashboard')}}</b><span class="hint">{{problem}}</span>
+    <div class="row">
+     <button class="btn" @click="open()"><RefreshCw/>{{t('重试','Retry')}}</button>
+     <button class="btn primary" @click="rescan()"><Scan/>{{t('重新扫描','Rescan')}}</button>
+    </div>
+   </div>
+  </div>
+  <div v-else-if="!data" class="grow center muted" role="status"><span class="spinner"/>{{t('正在读取游戏仪表盘…','Reading dashboard parts…')}}</div>
+  <template v-else>
+   <div class="db-top row gap6" :inert="busy||chooseScope">
+    <h2>{{t('仪表盘设计器','Dashboard Designer')}}</h2>
+    <span class="small status" :class="dirty?'accent':'muted'">{{dirty?t('未保存','Unsaved'):saved&&!outdated&&changed.length?t('已保存','Saved'):''}}</span>
+    <span class="grow"/>
+    <button class="icon" :disabled="!past.length" :title="t('撤销','Undo')+' · Ctrl Z'" @click="step()" data-db-undo><Undo2/></button>
+    <button class="icon" :disabled="!future.length" :title="t('重做','Redo')+' · Ctrl Y'" @click="step(true)" data-db-redo><Redo2/></button>
+    <button class="icon" :disabled="!changed.length&&!dirty&&!Object.values(layers).some(l=>l.source)" :title="t('重置设计，可撤销','Reset design (can undo)')" @click="layers=freshLayers(ids)" data-db-reset><RotateCcw/></button>
+    <span class="separator"/>
+    <button class="icon" :title="t('重新读取游戏文件','Reload game files')" @click="reload" data-db-reload><RefreshCw/></button>
+    <button v-if="saved" class="tool" :class="{on:outdated}" :title="outdated?t('草稿使用较早的游戏文件，请对比检查。','Design is based on earlier game files. Compare before use.'):t('打开已存设计','Open saved design')" @click="openDesign" data-db-open><FolderOpen/><span>{{t('打开草稿','Open design')}}</span></button>
+    <button class="btn" :disabled="!dirty||stale" :title="t('保存可继续编辑的草稿','Save editable design')+' · Ctrl S'" @click="save" data-db-save><Save/>{{t('保存草稿','Save design')}}</button>
+   </div>
+   <div v-if="specific&&file" class="source row">
+    <span class="accent ellipsis">{{sceneName(file)}}</span>
+    <span class="muted ellipsis">{{ids.length===13?t('默认只生成此场景','Only this scene is selected by default'):t('仅列出此场景包含的组件，其他部件仅作参照','Only parts in this scene are editable. Other parts are shown for context.')}}</span>
+   </div>
+   <div v-if="stale" class="stale row">
+    <span class="grow">{{t('游戏文件已变化。请重新读取后再生成。','Game files changed. Reload before staging.')}}</span>
+    <button v-if="dirty" class="btn small" @click="rebase">{{t('保留修改并读取','Reload & keep edits')}}</button>
+    <button class="btn small" @click="reload"><RefreshCw/>{{t('重新读取','Reload')}}</button>
+   </div>
+   <div class="db-main grow" :inert="busy">
+    <div class="db-nav stack" :inert="chooseScope">
+     <div class="scroll grow">
+      <div v-if="ids.includes('outer')" class="palette">
+       <div class="group spread"><span>{{t('表盘配色','Dial palette')}}</span><Paintbrush/></div>
+       <div class="themes">
+        <button v-for="a in themes" :key="a.id" class="theme" :data-theme="a.id" :title="t(a.zh,a.en)" @click="theme(a)">
+         <i :style="{background:'linear-gradient(115deg,'+a.colors[0]+' 50%,'+a.colors[1]+' 50%)'}"/>
+         <span>{{t(a.zh,a.en)}}</span>
+        </button>
+       </div>
+      </div>
+      <div class="layers" v-for="g in groups.filter(g=>g.ids.length)" :key="g.title">
+       <div class="group">{{g.title}}</div>
+       <div class="part row gap4" v-for="id in g.ids" :key="id" :class="{active:selected===id,disabled:layers[id].hidden}">
+        <button class="part-name grow" @click="selected=id" :title="label(id)" :data-db-part="id" :aria-pressed="selected===id">
+         <component :is="icons[id]"/><span class="ellipsis">{{english&&id==='panels'?'Frames':label(id)}}</span><i v-if="changed.includes(id)" class="marker"/>
+        </button>
+        <button :title="layers[id].hidden?t('显示','Show'):t('隐藏','Hide')" :aria-label="label(id)+' · '+t('可见','Visible')" class="icon small" @click="layers[id].hidden=!layers[id].hidden" :aria-pressed="!layers[id].hidden">
+         <EyeOff v-if="layers[id].hidden"/><Eye v-else/>
+        </button>
+       </div>
+      </div>
+     </div>
+     <div class="utility">
+      <button class="tool small" :title="t('将当前游戏中的仪表盘保存为方案','Save in-game dashboards as a scheme')" @click="pinScheme(members,'current')" data-db-current-scheme><Layers3/><span>{{t('保存当前游戏方案','Save in-game set')}}</span></button>
+      <button class="tool small" :disabled="!members.some(f=>f.baseline&&f.baseline!==f.sha256)" :title="t('将全部仪表盘恢复到接管前版本','Restore all dashboards to the pre-Studio backup')" @click="restoreAll" data-db-restore-all><Clock3/><span>{{t('恢复全部仪表盘','Restore all parts')}}</span></button>
+     </div>
+    </div>
+    <DashboardStage :cop="copScene(origin)" :inert="chooseScope" :parts="parts" :current="current" :masks="masks" :scene="scene" :selected="selected"
+     :can-move="!!layer.source&&!layer.off&&!layer.hidden" :disabled="busy||chooseScope" @select="selectPart"
+     @move="move" @zoom-image="zoomArtwork" @scene="!chooseScope&&importArt(true)"/>
+    <aside class="db-right stack">
+     <template v-if="chooseScope">
+      <div class="scope stack grow scroll">
+       <b>{{t('选择应用范围','Target scenes')}}</b>
+       <span class="hint">{{t('选中多个场景会将同一份修改同步到各场景内对应的组件。未改动的部件和未选场景保持原样。','Checked scenes will share these edited parts wherever supported. Other parts and unchecked scenes stay untouched.')}}</span>
+       <span v-if="data.different.length" class="hint accent">{{t('部分场景已有不同的图像。请先保存当前游戏方案。','Some scenes have distinct art. Save the in-game set first.')}}</span>
+       <label class="check all">
+        <input type="checkbox" :checked="targets.length===available.length" :indeterminate="targets.length>0&&targets.length<available.length" @change="scope=targets.length===available.length?[]:available.map(f=>f.key)"/>
+        {{t('全部适用场景','All applicable scenes')}} · {{targets.length}} / {{available.length}}
+       </label>
+       <label class="check" v-for="f in available" :key="f.key">
+        <input type="checkbox" v-model="scope" :value="f.key" :data-db-scope="f.key"/>
+        {{sceneName(f)}}<i v-if="data.different.includes(f.key)" class="marker"/>
+       </label>
+      </div>
+      <div class="db-actions stack">
+       <span v-if="missing.length&&targets.length" class="hint accent">{{t('未覆盖','Not included')}} · {{missing.map(label).join(' / ')}}</span>
+       <div class="row gap8">
+        <button class="btn" @click="chooseScope=false">{{t('返回','Back')}}</button>
+        <button class="btn primary grow" :disabled="!targets.length||!!missing.length||stale" @click="stage" data-db-stage><Check/>{{t('确认生成','Stage')}}</button>
+       </div>
+      </div>
+     </template>
+     <template v-else>
+      <DashboardProperties :key="selected" :layer="layer" :id="selected" :info="data.metadata[selected]"
+       :digits="canBlend?layers.numbers:undefined" :src="data.components[selected]" :art="layer.source?sources[layer.source]:undefined" :can-restore="!!file?.baseline&&!stale"
+       @import="importArt()" @backdrop="preset" @reset="layers[selected]=resetLayer()" @restore="restore" @export="exportPart" @unify="c=>palette(layers,[c,c,c])"/>
+      <div class="db-actions stack gap8">
+       <template v-if="ready.length">
+        <div class="spread">
+         <button class="tool small" @click="showScope">{{t('调整范围','Change scope')}}</button>
+         <button class="tool small" @click="pinScheme(ready)" data-db-scheme><Layers3/>{{t('保存方案','Save set')}}</button>
+        </div>
+        <button class="btn primary large" @click="applyDrafts(ready)" data-db-apply>{{t('检查并应用','Review & apply')}} · {{ready.length}}<ArrowRight/></button>
+       </template>
+       <template v-else>
+        <span class="small muted">{{changed.length?t('已改 '+changed.length+' 项 · 生成后可检查再应用',changed.length+' edited · Review before applying'):t('已载入游戏当前组件','Current game parts loaded')}}</span>
+        <button class="btn primary large" :disabled="!changed.length||stale" @click="showScope" data-db-prepare>{{t('生成待用版本','Stage changes')}}<ArrowRight/></button>
+       </template>
+      </div>
+     </template>
+    </aside>
+   </div>
+   <div v-if="busy" class="db-working center"><span class="spinner"/>{{t('处理中…','Working…')}}</div>
+  </template>
+ </div>
+</template>
+<style scoped>
+.db-root{height:100%;position:relative;container:dashboard / inline-size;gap:0;overflow:hidden}
+.db-main{display:grid;grid-template-columns:clamp(175px,17%,211px) minmax(0,1fr) clamp(265px,24%,320px);grid-template-rows:minmax(0,1fr)}
+.db-top{padding:12px 18px;border-bottom:var(--line);flex:none}
+h2{font-size:1.2rem;font-weight:640;letter-spacing:-.02em;white-space:nowrap;margin:0 6px 0 0}
+.separator{height:17px;width:1px;background:#ffffff21;margin:0 4px}
+.db-nav,.db-right{gap:0;background:var(--nav);border-right:var(--line);overflow:hidden;min-height:0}
+.db-right{background:var(--panel);border-right:none;border-left:var(--line)}
+.db-nav>.scroll{padding:15px 9px 12px;scrollbar-gutter:stable}
+.group{margin:16px 7px 6px;color:var(--quiet);font-size:.85rem;font-weight:540}
+.palette .group{margin-top:0}.palette .group svg{width:14px;height:14px}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;padding:0 4px}
+.theme{padding:7px 3px;gap:6px;font-size:.86rem;color:var(--body);border-radius:5px;background:#ffffff06;border:var(--line)}
+.theme:hover{background:var(--hover2)}
+.theme i{width:13px;height:13px;border-radius:50%;flex:none}
+.part{color:var(--body);border-radius:6px;gap:2px;margin-top:2px}
+.part:hover{background:var(--hover)}
+.part.active{background:var(--glow);color:var(--accent)}
+.part-name{height:33px;justify-content:start;font-size:.935rem;padding:0 0 0 8px;gap:9px}
+.part-name svg{width:16px;height:16px;color:var(--muted)}
+.active .part-name svg{color:var(--accent)}
+.part.disabled .part-name{opacity:.5}
+.part .icon{opacity:.38;margin-right:2px}
+.part:hover .icon,.active .icon,.disabled .icon,.part .icon:focus{opacity:1}
+.marker{border-radius:50%;background:var(--accent);width:5px;height:5px;flex:none}
+.utility{padding:8px;border-top:var(--line)}
+.utility button{width:100%;justify-content:start;margin:1px 0}
+.scope{padding:16px}
+.scope .check{min-height:22px;line-height:1.4}
+.scope .all{padding:9px 0;border-block:var(--line)}
+.hint{line-height:1.55}
+.db-actions{padding:13px 15px;border-top:var(--line);flex:none}
+.db-actions .spread{gap:4px}
+.db-actions .tool{padding-inline:6px}
+.db-actions>.small{text-align:center;font-size:.86rem}
+.source{padding:6px 16px;background:var(--nav);font-size:.88rem;border-bottom:var(--line)}
+.source>.accent{max-width:45%;flex:none}
+.stale{padding:7px 14px;color:var(--accent);font-size:.92rem;background:var(--glow)}
+.db-working{position:absolute;left:50%;top:65px;transform:translateX(-50%);font-size:.94rem;padding:10px 14px;border-radius:8px;background:var(--panel);box-shadow:0 4px 20px #0005;z-index:2}
+.empty>.stack{max-width:430px;padding:20px}
+@container dashboard (max-width:1000px){
+ .db-main{grid-template-columns:165px minmax(0,1fr) 254px}
+ .db-top{padding-inline:12px;gap:3px}
+ .db-nav>.scroll{padding-inline:5px}
+ .part-name{font-size:.87rem;padding-left:6px;gap:6px}
+ .theme{font-size:.81rem;gap:4px}
+}
+@container dashboard (max-width:864px){
+ .db-main{grid-template-columns:58px minmax(0,1fr) 238px}
+ .db-top .tool span,.status,.part-name span,.group,.part .icon,.utility span,.theme span{display:none}
+ .db-nav>.scroll{padding-inline:7px;scrollbar-gutter:auto}
+ .part{margin:3px auto;max-width:40px}
+ .part-name,.utility button{padding:0;justify-content:center;position:relative}
+ .part-name svg{width:17px;height:17px}
+ .part .marker{position:absolute;right:2px;top:4px}
+ .themes{gap:4px;padding:0}
+ .theme{background:none;border:none}
+ .layers{border-top:var(--line);margin-top:6px}
+ .db-actions{padding:10px}
+}
+@media(max-height:800px){
+ .part-name{height:29px}
+ .group{margin-top:10px}
+ .db-nav>.scroll{padding-block:9px}
+ .db-top{padding-block:7px}
+ .db-actions{padding-block:9px}
+}
+@media(max-height:590px){
+ .db-actions .small:not(.tool){display:none}.utility{padding-block:2px}
+ .part-name{height:26px}
+}
+</style>

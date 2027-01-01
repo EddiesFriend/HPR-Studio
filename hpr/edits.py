@@ -12,10 +12,12 @@ from . import catalog, images, video, loading, decals, framing
 from .media import Media, Input
 from .snapshot import Snapshot, digest, now, readonly
 from .tasks import Task
-from .vault import require, HASH, RESOURCE, immutable_copy, Conflict
+from .vault import require, HASH, RESOURCE, DASHBOARD_KEYS, immutable_copy, Conflict
 
 
 def slot(key, variant):
+    if key in DASHBOARD_KEYS.values() and variant == "file":
+        return key+".file"
     if not re.fullmatch(r"(?:[ldv]\d+|a[A-Za-z0-9_]+)", key, flags=re.ASCII) or \
             variant not in (("std","4k") if key.startswith("v") else ("file",)):
         raise ValueError("素材或版本不存在")
@@ -52,6 +54,9 @@ class Edits:
     def validate(self, rel: str, source: Path, baseline: Path, task=None):
         require(RESOURCE.fullmatch(rel), "不支持修改该文件")
         kind = catalog.identity(rel)[0]
+        if kind=="dashboard":
+            from . import dashboard
+            return dashboard.validate(source,baseline)
         if kind=="loading":
             return loading.validate(source,baseline)
         if kind=="decal":

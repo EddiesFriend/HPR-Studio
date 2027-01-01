@@ -13,7 +13,7 @@ import pytest
 
 from hpr import catalog, discovery, stock
 from hpr.snapshot import GAME_EXE, Snapshot
-from hpr.vault import RESOURCE
+from hpr.vault import RESOURCE, DASHBOARD_KEYS
 from research.stock.audit import encode
 from research.stock.manifest import BUILD, DEPOT, GID, NotPlaintext, definition, installed, parse
 
@@ -73,7 +73,8 @@ def test_pinned_reference_contains_no_private_paths_or_non_targets():
     assert set(d) == {"schema", "appid", "build", "source", "exe", "resources"}
     assert set(d["source"]) == {"depot", "manifest", "manifest_sha256", "created_utc"}
     assert d["exe"]["path"] == GAME_EXE
-    assert len(d["resources"]) == 1197 and CUSTOM.upper() not in d["resources"]
+    assert len(d["resources"]) == 1197 + len(DASHBOARD_KEYS) and CUSTOM.upper() not in d["resources"]
+    assert set(DASHBOARD_KEYS).issubset(d["resources"])
     assert all(RESOURCE.fullmatch(rel) and rel == rel.upper() and set(row) == {"size", "sha1"}
                and len(bytes.fromhex(row["sha1"])) == 20 and row["size"] > 0
                for rel, row in d["resources"].items())
@@ -124,7 +125,7 @@ def test_damaged_or_ineligible_depot_cannot_generate_reference(bad, depotcache):
 
 
 def test_verified_backup_and_custom_addition(checked, base, sample):
-    assert checked.available and checked.count == 1197
+    assert checked.available and checked.count == 1197 + len(DASHBOARD_KEYS)
     assert checked.reason == "" and checked.build == BUILD
     assert checked.matches(FIVE, sample) is True
     assert checked.matches(FIVE.lower().replace("/", "\\"), sample) is True
@@ -275,9 +276,18 @@ def test_parallel_verification_shares_executable_check(base, sample, monkeypatch
     assert results == [True] * 12 and len(calls) == 1
 
 
+def original_audit_reference_sha256():
+    # The first takeover reports deliberately predate Dashboard Designer.
+    # Reconstruct the *exact* audited table without rewriting their evidence.
+    original = json.loads(REFERENCE.read_bytes())
+    for rel in DASHBOARD_KEYS:
+        original["resources"].pop(rel)
+    return hashlib.sha256(encode(original)).hexdigest()
+
+
 def test_final_audit_counts_and_sha256_seal(base):
     report = json.loads((REPORT / "comparison.json").read_text(encoding="utf-8"))
-    assert report["definition_sha256"] == stock._REFERENCE_SHA256
+    assert report["definition_sha256"] == original_audit_reference_sha256()
     assert report["snapshot"]["manifest_sha256"] == base.seal["manifest_sha256"]
     assert report["snapshot"]["verified_sha256"] == len(base.files)
     assert report["executable"]["snapshot_sha256"] == stock._EXE_SHA256
@@ -295,7 +305,7 @@ def test_runtime_replay_agrees_with_source_depot_audit():
     reference = json.loads((REPORT / "comparison.json").read_text(encoding="utf-8"))
     runtime = json.loads((REPORT / "runtime.json").read_text(encoding="utf-8"))
     assert runtime["build"] == reference["build"] == BUILD
-    assert runtime["definition_sha256"] == stock._REFERENCE_SHA256
+    assert runtime["definition_sha256"] == original_audit_reference_sha256()
     assert runtime["snapshot_manifest_sha256"] == reference["snapshot"]["manifest_sha256"]
     assert runtime["checked"] == reference["supported"]["backup_paths"] == 1198
     assert runtime["counts"] == reference["supported"]["counts"]

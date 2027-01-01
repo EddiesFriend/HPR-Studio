@@ -1,8 +1,8 @@
 # HPR Studio
 
-[![Download HPR Studio 1.1.1 for Windows x64](https://img.shields.io/badge/Download_for_Windows-x64%20%20%7C%20%20v1.1.1-ff943f?style=for-the-badge&labelColor=24272d)](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.1.1/HPR-Studio-v1.1.1-Windows-x64.zip)
+[![Download HPR Studio for Windows x64](https://img.shields.io/badge/Download_for_Windows-x64%20%20%7C%20%20Latest-ff943f?style=for-the-badge&labelColor=24272d)](https://github.com/EddiesFriend/HPR-Studio/releases/latest)
 
-**[下载 Windows x64 运行包 · ZIP · 44 MB](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.1.1/HPR-Studio-v1.1.1-Windows-x64.zip)** · [Release notes / 版本说明](https://github.com/EddiesFriend/HPR-Studio/releases/tag/v1.1.1)
+**[Windows x64 运行包与版本说明](https://github.com/EddiesFriend/HPR-Studio/releases/latest)** · [Release notes / 版本说明](https://github.com/EddiesFriend/HPR-Studio/releases/latest)
 
 Extract the entire ZIP, then run **HPR Studio.exe**. 完整解压后双击 **HPR Studio.exe**。
 
@@ -17,8 +17,15 @@ A desktop asset editor for the PC edition of **Need for Speed Hot Pursuit Remast
 | Decals | Import a transparent image and prepare the artwork, mask, thumbnail and linked selection icon together. |
 | Loading screens | Search by event or location, inspect shared slots and assign images by ID or shuffle a folder of images across a filtered selection. |
 | Bink videos | Preview menu and startup clips, choose the Standard or 4K folder, trim and frame your video, then review the converted file. |
+| Dashboard Designer | Add a background, restyle the dial, change the needle or indicators and simulate a drive before staging edits for selected scenes. |
 
 Loading screens and videos use their numeric IDs so titles stay accurate after replacement. Add your own names and tags when helpful. You can save several sets of edits, compare versions and queue an application for when the game exits.
+
+### Dashboard Designer
+
+![Dashboard Designer in HPR Studio / 仪表盘设计器](docs/dashboard.png)
+
+Press **Alt + 6**, choose **Background → Add background**, then drag your artwork into place. **Ctrl + scroll** resizes the artwork. You can also start with **Sunset**, **Alpine** or **Aurora**, generated locally. Try **Accelerate** to check the moving needle and readability. Save your editable design locally, then stage the scenes you want. Review the file list in **Pending** before applying. The game draws speed, gear and mileage text. [Dashboard guide](USER_GUIDE_EN.md#dashboard-designer) · [Resource mapping](research/dashboard/FORMAT.md)
 
 ### Getting started
 
@@ -28,11 +35,13 @@ Loading screens and videos use their numeric IDs so titles stay accurate after r
 
 ## 中文简介
 
-HPR Studio 用于管理《极品飞车 14 热力追踪 重制版》PC 版的车贴、赛事加载图和背景视频。可从透明图生成车贴及关联图标，按赛事条件批量分配加载图，也可以分别替换普通与 4K 目录中的视频。素材库默认显示加载图和视频的数字 ID，保留赛事、场景和个人标注。
+HPR Studio 用于管理《极品飞车 14 热力追踪 重制版》PC 版的车贴、赛事加载图、背景视频和驾驶仪表盘。可从透明图生成车贴及关联图标，按赛事条件批量分配加载图，也可以分别替换普通与 4K 目录中的视频。素材库默认显示加载图和视频的数字 ID，保留赛事、场景和个人标注。
+
+按 **Alt + 6** 打开[仪表盘设计器](USER_GUIDE.md#仪表盘设计器)。选「自定义背景 → 添加背景」，拖动图片，按住 **Ctrl** 滚动滚轮调整大小。也可直接用工作室本地生成的「落日」「冰峰」或「极光」。分别调整边框、转速刻度与数字、指针和状态图标，用「模拟加速」检查读数是否清晰。保存设计草稿后，按场景生成待用版本。车速、挡位和里程文字由游戏动态绘制。
 
 首次使用请先核对游戏目录和备份。生成待用版本后，检查所有共用该素材的赛事，再确认应用。首次接管备份保留当时已有的修改。请勿分享运行后的工作目录。
 
-普通玩家请用页面顶部的[下载按钮](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.1.1/HPR-Studio-v1.1.1-Windows-x64.zip)。GitHub 的 **Code → Download ZIP** 只提供源码。自行构建请阅读[构建与分发](docs/BUILD.md)。视频转换依赖单独获取的 RAD Video Tools。首次导入视频时可按提示获取、选择已有工具或跳过。
+普通玩家请用页面顶部的[下载按钮](https://github.com/EddiesFriend/HPR-Studio/releases/latest)。GitHub 的 **Code → Download ZIP** 只提供源码。自行构建请阅读[构建与分发](docs/BUILD.md)。视频转换依赖单独获取的 RAD Video Tools。首次导入视频时可按提示获取、选择已有工具或跳过。
 
 ## Scope and licensing
 

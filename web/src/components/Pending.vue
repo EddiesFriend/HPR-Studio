@@ -13,6 +13,11 @@ const initial=pendingBatch.value
 pendingBatch.value=undefined
 const excluded=ref<string[]>(initial?drafts.value.map(f=>f.rel).filter(p=>!initial.includes(p)):[])
 const chosen=computed(()=>available.value.filter(f=>!excluded.value.includes(f.rel)))
+const hud=computed(()=>available.value.filter(f=>index.value.get(f.key)?.kind==='dashboard'))
+function hudOnly(only:boolean){
+ const ids=new Set(hud.value.map(f=>f.rel))
+ excluded.value=available.value.filter(f=>ids.has(f.rel)!==only).map(f=>f.rel)
+}
 const changed=computed(()=>chosen.value.filter(f=>!sameDraft(f)))
 const all=computed(()=>available.value.length===chosen.value.length)
 function toggle(path:string){excluded.value=excluded.value.includes(path)?excluded.value.filter(p=>p!==path):[...excluded.value,path]}
@@ -56,6 +61,10 @@ function unqueue(id:string){
      <input type="checkbox" :disabled="!available.length" :checked="all&&!!available.length" :indeterminate="!all&&!!chosen.length" @change="excluded=all?available.map(f=>f.rel):[]"/>
      {{chosen.length?tr('已选 ')+chosen.length:tr('全选')}}
     </label>
+    <template v-if="hud.length&&hud.length<available.length">
+     <button class="tool small" @click="hudOnly(true)">{{tr('仅选仪表盘')}} · {{hud.length}}</button>
+     <button class="tool small" @click="hudOnly(false)">{{tr('仅选仪表盘以外的素材')}}</button>
+    </template>
     <span class="grow"/>
     <button class="icon" :title="tr('移出待应用')" :disabled="!chosen.length" @click="hideDraft(chosen)"><Trash2/></button>
     <button class="tool" :disabled="!chosen.length" @click="exportFiles(chosen,'draft')" data-export-drafts><Download/>{{tr("导出")}}</button>

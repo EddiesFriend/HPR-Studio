@@ -351,9 +351,12 @@ class Installation:
         base=self.base
         seal=base.seal["manifest_sha256"]
         cached=self.db.get("system","stock",{})
-        if cached.get("seal")==seal and cached.get("build")==self.stock.build:
-            return cached
         rows=[k for k in base.files if RESOURCE.fullmatch(k)]
+        # Existing v1.1 workspaces have no verdict for the newly allowed HUD
+        # files. An identical game build does not imply an unchanged target set.
+        if (cached.get("seal")==seal and cached.get("build")==self.stock.build
+                and set(cached.get("files", {}))==set(rows)):
+            return cached
         out=dict(seal=seal,build=self.stock.build,files={})
         for i,rel in enumerate(rows):
             task.check()

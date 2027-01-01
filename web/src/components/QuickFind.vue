@@ -16,8 +16,12 @@ const options=computed(()=>{
   const file=searchFile(a,terms,preferred,dir)
   return file?[{a,file,score:rank(a,word,file.variant)}]:[]
  }).sort((a,b)=>a.score-b.score):recentFiles.value
- const actions=allPages.filter(p=>!word||p.label.toLowerCase().includes(word))
+ const actions=allPages.filter(p=>!word||p.label.toLowerCase().includes(word)||
+   (p.id==='dashboard'&&['hud','dashboard','dashboard designer','tachometer','speedometer','仪表盘','速度表','转速表'].some(k=>k.includes(word))))
+ const pages=actions.map(p=>({id:p.id,file:null,icon:p.icon,label:p.label,sub:tr('前往页面'),run:()=>navigate(p.id)}))
+ const promote=(p:{id:string})=>p.id==='dashboard'&&['hud','dashboard','dashboard designer','tachometer','speedometer','仪表盘','仪表盘设计器','速度表','转速表'].includes(word)
  return [
+   ...pages.filter(promote),
    ...found.slice(0,65).map(({a,file})=>{
     const entry=word&&a.kind==='loading'?races(a).find(e=>eventMatches(e,terms)):undefined
     const icon=a.kind==='decal'&&file.info.resource_ids?.I
@@ -26,7 +30,7 @@ const options=computed(()=>{
     const sub=[kindName[a.kind],a.kind==='video'?versionName[file.variant]+tr(' 目录'):'',secondaryRef(a),detail].filter(Boolean).join('  ·  ')
     return {id:a.key+'.'+file.variant,file,icon:null,label:title(a,file.variant),sub,run:()=>openAsset(a.key,file.variant)}
    }),
-   ...actions.map(p=>({id:p.id,file:null,icon:p.icon,label:p.label,sub:tr('前往页面'),run:()=>navigate(p.id)}))]
+   ...pages.filter(p=>!promote(p))]
 })
 function rank(a:Asset,s:string,v:Variant){
  if(a.ref===s||title(a,v).toLowerCase()===s)return 0

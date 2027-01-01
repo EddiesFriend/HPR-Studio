@@ -243,7 +243,7 @@ watch(variant,()=>hoverDraft.value=false)
    <span class="small ellipsis muted" v-if="f.draft">{{tr("待应用 ·")}} {{f.draft.name}}</span>
    <div class="row gap8">
     <button class="btn large" @click="exportFiles([f])" data-export :title="tr('导出当前')+kindOne[a.kind]" :aria-label="tr('导出当前素材')"><Download/></button>
-    <button :class="['btn','large','grow',{primary:!f.draft}]" :disabled="editingBusy||!!shadow" @click="edit(f)" data-edit><Import/>{{f.draft?tr('换素材'):movie?tr('导入视频'):tr('导入图片')}}</button>
+    <button :class="['btn','large','grow',{primary:!f.draft}]" :disabled="editingBusy||!!shadow" @click="edit(f)" data-edit><Import/>{{a.kind==='dashboard'?tr('仪表盘设计器'):f.draft?tr('换素材'):movie?tr('导入视频'):tr('导入图片')}}</button>
     <button class="btn primary large grow" v-if="f.draft" :disabled="pendingReview||!!shadow||sameDraft(f)" @click="applyDrafts([f])" data-apply><CheckCircle2/>{{sameDraft(f)?tr('内容相同'):tr('应用')}}</button>
     <button class="btn large" v-else-if="hasChange(f)&&first" @click="section='versions'"><History/>{{tr("恢复")}}</button>
    </div>

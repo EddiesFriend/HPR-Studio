@@ -14,14 +14,35 @@ from .snapshot import Snapshot, digest, now
 from .stock import Stock
 from .store import Database
 from .tasks import Task, explain
-from .vault import HASH, RESOURCE, read_json, require
+from .vault import HASH, RESOURCE, DASHBOARD_KEYS, read_json, require
 
 FOLDERS = (
     ("DECALLIBRARY", ".bin"),
     ("UI/LOADING", ".bndl"),
     ("UI/MOVIES", ".bik"),
     ("UI/MOVIES_4K", ".bik"),
+    ("UI/GROUPS", ".bndl"),
+    ("UI/LAYOUTS", ".bndl"),
 )
+# Dashboard artwork repeats in race-specific groups and in shared layouts.
+# Display the scope in the review sheet, history, and custom configurations.
+_DASHBOARD_SCENES = {
+    "1091104": ("线上军备竞赛", "Online Arms Race"),
+    "1091124": ("线上最高通缉 · 警察", "Online Most Wanted · Cop"),
+    "1091125": ("线上最高通缉 · 车手", "Online Most Wanted · Racer"),
+    "204710": ("热力追踪 · 警察", "Hot Pursuit · Cop"),
+    "204780": ("热力追踪 · 车手", "Hot Pursuit · Racer"),
+    "224740": ("拦截 · 警察", "Interceptor · Cop"),
+    "256241": ("线下竞速与对决", "Offline Race & Duel"),
+    "590257": ("计时、快速反应与挑战赛", "Time Trial, Rapid Response & Gauntlet"),
+    "597558": ("自由驾驶", "Free Drive"),
+    "649577": ("线上竞速", "Online Race"),
+    "821138": ("拦截 · 车手", "Interceptor · Racer"),
+    "792144": ("车手共用表盘", "Shared Racer Dial"),
+    "792539": ("警察共用表盘", "Shared Cop Dial"),
+    "792252": ("车手车损", "Racer Health"),
+    "792513": ("警察车损", "Cop Health"),
+}
 FILE_SCHEMA = 2
 AUXILIARY = re.compile(r"DECALLIBRARY/(?:CAT|ICO)_[A-Z0-9_]+\.BIN", re.I | re.ASCII)
 _CHANGE = "_fileChange"
@@ -143,6 +164,9 @@ def mapped_path(game: Path, rel: str) -> Path:
 
 def identity(rel: str):
     p = Path(rel)
+    if rel.upper() in DASHBOARD_KEYS:
+        key = DASHBOARD_KEYS[rel.upper()]
+        return "dashboard", key[1:], "file", key
     if rel.upper().startswith("DECALLIBRARY/"):
         match = re.fullmatch(r"TEX_(\d+)_\d+_DL", p.stem, re.I | re.ASCII)
         if not match:
@@ -170,6 +194,9 @@ def inspect(game, rel, base: Snapshot | None, previous=None, *, deep=False):
             info = decals.inspect(p)
             if kind == "decal":
                 require(str(info["resource_ids"]["D"]) == ref, "贴图包名与主图资源号不一致")
+        elif kind == "dashboard":
+            from . import dashboard
+            info = dashboard.inspect(p)
         elif kind == "loading":
             info = loading.inspect(p)
             require(info["id"] == ref, "内部加载图与外部文件名不一致")
@@ -293,6 +320,10 @@ class Definitions:
             elif d.get("slot_confidence") == "placed":
                 result.update(basis="game")
                 result["evidence"].append("已在游戏车辆上放置定位")
+        elif kind == "dashboard":
+            zh, en = _DASHBOARD_SCENES[Path(f["rel"]).stem]
+            result.update(name="仪表盘 · " + zh, name_en="Dashboard · " + en, category="仪表盘",
+                          basis="structure" if info else "unidentified", scenes=["驾驶", zh])
         elif kind == "video":
             v = self.videos.get(ref, {})
             for prop in ("name","name_en","scenes","screens","basis","category","notes","evidence"):

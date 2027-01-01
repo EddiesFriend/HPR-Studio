@@ -1,8 +1,8 @@
-# HPR Studio 1.1.1 · User guide
+# HPR Studio 1.2.0 · User guide
 
 Windows x64 · Need for Speed Hot Pursuit Remastered for PC · [中文使用说明](USER_GUIDE.md)
 
-Use your own images and clips for car decals, event loading screens, menu backgrounds and startup videos. **Staging creates drafts.** You can preview, export or save them as a preset without changing game files. Review them in **Pending** before applying or authorizing a queued change.
+Use your own images and clips for car decals, event loading screens, dashboard artwork, menu backgrounds and startup videos. **Staging creates drafts.** You can preview, export or save them as a preset without changing game files. Review them in **Pending** before applying or authorizing a queued change.
 
 ## Get started
 
@@ -14,13 +14,13 @@ Use your own images and clips for car decals, event loading screens, menu backgr
 
 **Language.** Studio uses your Windows display language by default. It shows Simplified Chinese for Chinese display languages, including Traditional Chinese, and English otherwise. In **Settings → Language** (设置 → 界面语言), choose **English**, **中文** or **Use Windows**. Studio saves this choice in the workspace. Switching clears the current library filters and leaves your game language and notes unchanged.
 
-**Updating an existing copy.** Check and pause any exit queue, wait for active writes to finish and close Studio. To retain your records, update all application files in the original Studio folder, keeping `backup` and `workspace` in their original locations. Reopen Studio, press **F5** and verify the game path, backup, drafts and queue before you resume. Avoid merging workspaces from different installations.
+**Updating from 1.1.1 or earlier.** Check and pause any exit queue, wait for active writes to finish and close Studio. To retain your records, update all application files in the original Studio folder, keeping `backup` and `workspace` in their original locations. Reopen Studio, press **F5** and verify the game path, backup, drafts and queue before you resume. Avoid merging workspaces from different installations.
 
 The `backup` folder preserves the game as it was when Studio first took a backup, including any edits already present. The `workspace` folder holds preferences, the index, drafts, history and presets. **Restoring the game through Steam does not update your old Studio backup.** Compare **In use**, **Pre-Studio version** and **Manifest version** before restoring an asset.
 
 ## Find and preview assets
 
-- **Ctrl + K** searches IDs, paths, names, tags, events and tools. Use the arrow keys and Enter to open a result. **Ctrl + F** filters the current library. **Alt + 1** through **Alt + 5** switch pages.
+- **Ctrl + K** searches IDs, paths, names, tags, events and tools. Use the arrow keys and Enter to open a result. **Ctrl + F** filters the current library. **Alt + 1** through **Alt + 6** switch pages.
 - **Loading screens and videos use only their numeric ID as the default title.** You can still see linked events and scenes. To name an asset, click the pencil in the details panel, enter a **Display name** and select **Save details**. Standard and 4K videos with the same ID share notes. Check the folder when previewing or replacing a clip. Decals keep their design names.
 - Use the arrow keys to browse, **Space** to open a preview and the wheel to zoom. Star an asset to save it in **Favorites**. **Overview** and the empty search panel show recent items. Recent items remember the exact video folder. Favorites group both folders under one ID.
 - **Research** can match a game screenshot to similar loading screens. Treat matches as leads. Personal notes and event links help organize your library without changing the game's references.
@@ -80,6 +80,20 @@ Any commercial use of RAD Video Tools requires a separate license in advance. Sh
 5. Select **Convert and verify**. You can let the task run in the background. Preview the staged version in **Pending** before applying. Main and multiplayer menus rotate several clips. There is no confirmed fixed order. Re-enter the scene if the target has not appeared yet.
 6. **Startup** lets you inspect and replace intro videos with the game closed. A shorter clip brought up the title earlier in tests, but did not establish that the main menu accepted input sooner. There is no skip switch.
 
+## Dashboard Designer
+
+Press **Alt + 6**. If you have a custom dashboard, choose **Save in-game set** first to keep the current files for each scene together. The editor shows one reference dashboard. A scene warning means other files contain different artwork.
+
+1. **Add a background.** Choose **Background → Add background** or drop a PNG, JPG, WebP or compatible DDS. Or open **Studio artwork** for **Sunset**, **Alpine** and **Aurora**, generated locally. Studio clips the artwork to the existing dial plate, keeping the separate marks and needle. **Fill** crops the edges to preserve proportions. **Fit** keeps the whole image. **Stretch** changes its proportions.
+2. **Frame your image.** Drag the artwork to move it. Use **Ctrl + scroll** to resize it and **Shift + drag** to pan the preview. The right panel lets you rotate, flip, centre, adjust position and control image and plate opacity. Disable an image temporarily to see the plate or remove it from the design. For bright artwork, try **Darken readout areas** on the plate. An opaque image may obscure the redline. **Blend RPM digit backing** also edits the RPM digits to help them blend into the background. It requires visible digits without a replacement image.
+3. **Set the style.** Pick a palette for both rims, tick marks, RPM digits and readout frames. Select individual components in the list or preview. Depending on the part, you can adjust colour, opacity and edge effects, replace an image, export a PNG or change the RPM lettering. If you have not replaced the component with an image, choose **Technical**, **Sport italic** or **Monospaced** for RPM digits and **Arrowhead**, **Split tip** or **Long needle** for the needle. The game tints the needle and icons. Nitrous and damage arcs use transparency. The redline mask is either visible or transparent.
+4. **Check readability.** Switch between **Isolated**, **Daylight**, **Night** or your screenshot. Choose **Compare** and drag the divider, or show the current game dashboard. Use **Accelerate** or adjust speed, RPM, gear and nitrous individually. Try the Cop or Racer colours, overspeed and damage. In a short window, choose **Sliders** to expand the controls. The game draws speed, gear and mileage. Fonts, colour changes and the redline vary by game language, car and driving state. Simulation controls only affect the preview.
+5. **Save and apply.** Use **Ctrl + Z** to undo, **Ctrl + Y** to redo and **Ctrl + S** to save a local design with its settings and images. Each scene has its own draft. The default sidebar view shares a draft with Online Arms Race. Keep the original images. Large artwork is resized for editing. If the design exceeds 4 MB, use fewer or smaller images. Select **Stage changes**, review **Target scenes** and choose **Stage**. You can **Save set** before **Review & apply** or combine the edits with other assets in **Pending**.
+6. **Choose the scope.** Opening the designer from the sidebar selects all applicable scenes. Opening a specific scene from search or recent items selects just that scene. Change the selection before staging. Components missing from the current scene only appear for reference. When choosing particular events, check which dials and damage layouts are shared. Free Drive has no damage segment. Include at least one compatible scene per edited component. Unselected components and files stay unchanged. Staging uses the current files on disk. Review any existing staged versions before replacing them.
+7. **Restore.** **Reset component** clears edits to the part in this design. **Use pre-Studio part** selects the corresponding component from the initial backup. Stage and apply it to make the change. To restore only the background, start from the current game files and check that the background is the only edited part. **Restore all parts** reviews whole dashboard files. Use **History** or an earlier preset to return to a previous edit.
+
+If game files change, press **F5** and reload the designer. Opening an older design recomposes it over the current components. Compare the result before applying. Studio blocks a whole-file restore if another mod changed unrelated resources in the same file. Dashboard changes default to applying after you exit the game. Only the two dashboard entries below support hot swapping.
+
 ## Batches, presets and applying changes
 
 - **One image for several targets.** Ctrl-click or Shift-click editable targets of the same image type, then choose **Use one image**.
@@ -98,7 +112,9 @@ Any commercial use of RAD Video Tools requires a separate license in advance. Sh
 | Decals and picker icons | Exit the livery editor completely before applying and reopen it afterward. Changing tabs alone can leave old icons visible. |
 | Loading screens | Leave the loading screen before applying. Check the next time the event loads. |
 | Eligible 4K folder clips | Leave the menu or map, re-enter and wait for the clip. Supported IDs on the reference build are 1254115, 1254889, 1254891, 1272088, 1272495 and 1283064. |
-| Other clips, startup videos and unverified builds | Close the game before applying. Restart it to check. |
+| Dashboard · Offline Race & Duel | Return to the career map, apply, then re-enter the event. Sunset and a single-component restore were tested in Roadsters Reborn. |
+| Dashboard · Hot Pursuit · Cop | Return to cop mission selection, apply, then re-enter the event. Tested in Escape to the Beach. |
+| Other dashboards, other clips, startup videos and unverified builds | Close the game before applying. Restart it to check. |
 
 ## Restore, undo and export
 
@@ -109,7 +125,7 @@ Any commercial use of RAD Video Tools requires a separate license in advance. Sh
 
 ## What Studio changes in the game
 
-Studio replaces decal textures and linked icons, loading screens and video files. It reads event links from game data. It does not patch the executable or DLLs, inject code into the game process, change race rules or vehicle performance, or overwrite saves. Asset changes still affect local game files. No guarantee about online play is implied. To keep an installation unchanged, use previews and exports without applying changes to it.
+Studio replaces decal textures and linked icons, loading screens, dashboard textures and video files. It reads event links from game data. It does not patch the executable or DLLs, inject code into the game process, change race rules or vehicle performance, or overwrite saves. Asset changes still affect local game files. No guarantee about online play is implied. To keep an installation unchanged, use previews and exports without applying changes to it.
 
 ## Requirements and troubleshooting
 

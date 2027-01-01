@@ -1,4 +1,4 @@
-"""File transactions for the *three* supported cosmetic asset families.
+"""File transactions for supported cosmetic asset families.
 
 An immutable baseline guards every target. Each write has a separately verified
 before-image and a durable plan. Recovery refuses to overwrite third-party changes.
@@ -24,8 +24,19 @@ from .snapshot import GAME_EXE, Snapshot, digest, now, write_once, readonly
 # Shared pages are never generic replaceable resources. Their delta is
 # authorized separately, by exact icon ID, even for historical restores.
 CATEGORY = re.compile(r"DECALLIBRARY/CAT_\d+_\d+_UI\.BIN", re.I | re.ASCII)
+# Slot numbers are persisted in drafts and schemes. Keep the order stable and
+# never derive this allow-list from disk contents or editable mapping files.
+DASHBOARD_PATHS = (
+    *(f"UI/GROUPS/{n}.BNDL" for n in (
+        1091104, 1091124, 1091125, 204710, 204780, 224740, 256241, 590257, 597558, 649577, 821138)),
+    *(f"UI/LAYOUTS/{n}.BNDL" for n in (792144, 792539, 792252, 792513)),
+)
+DASHBOARD_KEYS = {rel: f"h{i}" for i, rel in enumerate(DASHBOARD_PATHS, 1)}
+# Only these files have been observed reloading on re-entry from a career menu.
+HOT_DASHBOARD = frozenset(("UI/GROUPS/256241.BNDL", "UI/GROUPS/204710.BNDL"))
 RESOURCE = re.compile(
-    r"(?:DECALLIBRARY/TEX_\d+_\d+_DL\.BIN|UI/LOADING/\d+\.BNDL|UI/MOVIES(?:_4K)?/\d+\.BIK)",
+    r"(?:DECALLIBRARY/TEX_\d+_\d+_DL\.BIN|UI/LOADING/\d+\.BNDL|UI/MOVIES(?:_4K)?/\d+\.BIK|"
+    + "|".join(map(re.escape, DASHBOARD_PATHS)) + ")",
     flags=re.I | re.ASCII,
 )
 HASH = re.compile("[a-f0-9]{64}", re.ASCII)
@@ -151,6 +162,16 @@ class Change:
     output: str         # approved output, never re-baselined on application
     mtime: int | None = None
     icon_ids: tuple[int, ...] = ()
+
+
+def check_dashboard_delta(source, current, rel):
+    """Reject losing unrelated content, including on a full baseline restore."""
+    from . import dashboard
+    try:
+        dashboard.validate(source, current)
+    except ValueError as exc:
+        raise Conflict("仪表盘包内还有其他改动或结构异常，已停止替换。请保留文件副本，检查其他模组后重新扫描。"
+                       + " · " + Path(rel).name) from exc
 
 
 class Vault:
@@ -384,7 +405,20 @@ class Vault:
                     category_icon.validate(c.source, target, icon_ids=c.icon_ids)
                 else:
                     require(not c.icon_ids, "仅分类包可携带图标范围")
-                    if not trusted:
+                    if c.rel.upper() in DASHBOARD_KEYS:
+                        if hot:
+                            from .stock import _EXE_SHA256
+                            require(c.rel.upper() in HOT_DASHBOARD
+                                    and self.base.files[GAME_EXE]["sha256"] == _EXE_SHA256,
+                                    "该版本请在游戏关闭后应用")
+                        # A trusted earlier file can still discard newly added HUD
+                        # resources. Verify both sides, never just the candidate.
+                        if not trusted:
+                            from . import dashboard
+                            dashboard.validate(c.source, base)
+                        if c.expected != self.base.files[c.rel]["sha256"]:
+                            check_dashboard_delta(c.source, target, c.rel)
+                    elif not trusted:
                         validator(c.rel, c.source, base)
                 meta = target.stat()
                 if c.output != c.expected:

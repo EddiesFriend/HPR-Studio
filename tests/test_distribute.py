@@ -67,7 +67,7 @@ def test_catalog_is_explicit_and_compilable():
     assert pack.TESTS == {p.relative_to(pack.ROOT).as_posix() for p in (pack.ROOT / "tests").glob("test_*.py")}
     assert pack.BACKEND == {p.relative_to(pack.ROOT).as_posix() for p in (pack.ROOT / "hpr").glob("*.py")}
     for name in pack.CODE | pack.MAPS:
-        assert not name.endswith((".dll", ".whl", ".exe", ".pyd", ".bik", ".bndl", ".bin",
+        assert name == "docs/dashboard.png" or not name.endswith((".dll", ".whl", ".exe", ".pyd", ".bik", ".bndl", ".bin",
                                   ".jpg", ".jpeg", ".png", ".dds", ".sqlite", ".db"))
         assert not set(Path(name).parts).intersection({"tmp", "backup", "workspace", "dist", "node_modules",
                                                       "external", "evidence", "screenshots"})
@@ -120,6 +120,8 @@ def test_build_bindings_and_personal_data_markers(project):
         pack.inspect_text("fake.md", b"Q:\\User" + b"s\\sample-name\\Desktop")
     with pytest.raises(ValueError, match="account"):
         pack.inspect_text("fake.md", b"7656119" + b"0" * 10)
+    with pytest.raises(ValueError, match="Unexpected dashboard screenshot"):
+        pack.inspect_text("docs/dashboard.png", b"An unreviewed image")
     with pytest.raises(ValueError, match="binary"):
         pack.inspect_text("fake.py", b"x\0x")
     first, second = project / "a.bin", project / "code.py"
@@ -132,7 +134,7 @@ def test_build_bindings_and_personal_data_markers(project):
 
 def test_host_rejects_renamed_developer_markers():
     pe = b"MZ" + bytes(58) + (64).to_bytes(4, "little") + b"PE\0\0d\x86"
-    header = pe + "HPR Studio HPRStudio.Desktop.67d7ed1a HprEngine.exe 1.1.1.0".encode("utf-16le")
+    header = pe + "HPR Studio HPRStudio.Desktop.67d7ed1a HprEngine.exe 1.2.0.0".encode("utf-16le")
     pack.check_host(header)
     for marker in (b"CapturePreviewAsync", b"AuditPicker", "--audit".encode("utf-16le"),
                    "runtime-env".encode("utf-16le")):

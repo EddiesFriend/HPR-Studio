@@ -13,7 +13,7 @@ from uuid import uuid4
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 APP, SOURCE = "HPR Studio", "HPR Studio Source"
 STEM = f"HPR-Studio-v{VERSION}-"
 APP_ZIP, SOURCE_ZIP = STEM + "Windows-x64.zip", STEM + "Source.zip"
@@ -47,7 +47,7 @@ MAPS = names("RESOURCE_MAP/", """
     decals events framing guides loading startup stock variant_names verification videos
 """, ".json")
 BACKEND = names("hpr/", """
-    __init__ annotations bulk cache catalog category_icon changes decal_labels decals discovery
+    __init__ annotations dashboard dashboard_api dashboard_bundle bulk cache catalog category_icon changes decal_labels decals discovery
     edits event_check exports framing images installation library loading location matcher media
     overrides pairing picker_state server snapshot stock store tasks vault video video_filter video_rad
 """, ".py")
@@ -56,20 +56,20 @@ HOST_SRC = names("native/", """
     app.manifest build.ps1
 """) | {"branding/HprStudio.ico"}
 FRONT = (names("web/", "index.html package.json package-lock.json tsconfig.json vite.config.ts")
-         | names("web/src/", "api compose framing guides main model navigation studio variants shuffle locale display uiEnglish engineEnglish resourceEnglish", ".ts")
+         | names("web/src/", "api dashboard dashboardArt dashboardPaint dashboardScene compose framing guides main model navigation studio variants shuffle locale display uiEnglish engineEnglish resourceEnglish", ".ts")
          | names("web/src/", "App.vue theme.css")
          | names("web/src/components/", """
-             Annotate Backups Choice Dial Editor EventRows Export Gallery History Home ImportGroup
+             Annotate Backups DashboardDesigner DashboardProperties DashboardStage Choice Dial Editor EventRows Export Gallery History Home ImportGroup
              Inspector MapView Mark Modal Pending PictureStage Player QuickFind Research Review
              SchemeForm Schemes Settings Shot Startup VariantSelect Viewer
          """, ".vue"))
-ENGINE_SRC = BACKEND | names("scripts/", "engine_entry.py HprEngine.spec build_engine.ps1") | {
+ENGINE_SRC = BACKEND | {"branding/HprStudio.ico", "web/package.json"} | names("scripts/", "engine_entry.py HprEngine.spec build_engine.ps1") | {
     "requirements-lock.txt", "tools/media-runtime/numeric/build-info.json",
     "tools/media-runtime/source/runtime-audit.json",
 }
 TESTS = names("tests/test_", """
     annotations assemble_notices bulk cache cache_options category_icon change_detection
-    decal_evidence decals discovery distribute event_check exports framing icon_edges integrity_boundary loading_limits
+    dashboard_bundle dashboard_integration dashboard_layers decal_evidence decals discovery distribute event_check exports framing icon_edges integrity_boundary loading_limits
     matcher overrides pairing poster_rules safety_followup server stock studio_guard studio_library
     studio_media studio_media_images studio_queue studio_recovery studio_snapshots studio_store
     studio_versions vault vault_category video
@@ -91,7 +91,7 @@ CODE = (ENGINE_SRC | HOST_SRC | FRONT | TESTS | HELPERS
         | names("scripts/", "assemble_notices.py distribute.py emblem.py")
         | names("docs/", "BUILD.md RUNTIME_NOTICES.md INTEGRITY_AUDIT.md")
         | names("tools/media-runtime/numeric/", "README.md inputs.json rebuild.py")
-        | {"branding/emblem.svg", "web/tests/shuffle.test.mjs", "web/tests/asset-titles.test.mjs", ".gitignore", ".gitattributes"})
+        | {"docs/dashboard.png", "research/dashboard/FORMAT.md", "RESOURCE_MAP/dashboard/containers.json", "branding/emblem.svg", "web/tests/dashboard.test.mjs", "web/tests/shuffle.test.mjs", "web/tests/asset-titles.test.mjs", ".gitignore", ".gitattributes"})
 
 
 
@@ -280,7 +280,7 @@ def engine_files(payload: Path) -> Bundle:
     require(re.fullmatch(r"tmp/engine_package/run-[0-9a-f]{12}/payload\.json",
                          manifest.relative_to(ROOT).as_posix()), "Select the build's payload.json")
     report = json.loads(read(manifest.with_name("self-test.json")))
-    expected = dict(python="3.12.16", numpy="2.3.5", pillow="13.0.0", psutil="7.2.2",
+    expected = dict(studio=VERSION, dashboard=13, python="3.12.16", numpy="2.3.5", pillow="13.0.0", psutil="7.2.2",
                     pyav="19.1.0", ffmpeg="9.1", encoder="h264_mf", previewFrames=30)
     require(report.get("ok") is True and report.get("alpha16") is True
             and all(report.get(k) == v for k, v in expected.items())
@@ -312,6 +312,12 @@ def web_names(index: bytes) -> set[str]:
 
 def inspect_text(name: str, data: bytes) -> None:
     """Review first-party packaging inputs. Third-party license texts keep their original attribution."""
+    if name == "docs/dashboard.png":
+        # One reviewed editor screenshot for the bilingual README. A new
+        # capture needs the same privacy and artwork review before release.
+        require(digest(data) == "915b452f79ffba0fd673c2774bbdcce12a04693e50f872b4912d7a572bc7944e",
+                "Unexpected dashboard screenshot")
+        return
     if name == "branding/HprStudio.ico":
         require(data.startswith(b"\0\0\1\0"), "Invalid studio icon")
         return

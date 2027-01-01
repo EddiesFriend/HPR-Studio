@@ -288,9 +288,9 @@ class Media:
     def poster(self, kind: str, path: Path, sha: str, width: int, *, role="", picture=None, stop=None):
         """Cache by bytes, never by file modification time alone."""
         require(isinstance(width,int) and 96<=width<=2560 and HASH.fullmatch(sha), "预览参数错误")
-        require(kind in {"video","picture","decal","loading","extra"} and
+        require(kind in {"video","picture","decal","loading","extra","dashboard"} and
                 (role=="" or kind=="decal" and role in ("D","I","M")), "预览通道无效")
-        transparent = kind in {"extra","decal","picture"}
+        transparent = kind in {"extra","decal","picture","dashboard"}
         suffix = ".png" if transparent else ".jpg"
         identity = self._timed_keys.get(sha,sha) if kind=="video" else sha
         dest = self.cache/f"{kind}-{role}{identity}-{width}-2{suffix}"
@@ -329,6 +329,9 @@ class Media:
                         with self._rad_readers:
                             timing = {"at":self._cover_times[sha]} if sha in self._cover_times else {}
                             pic = video.thumbnail(path, width, rad=self.rad, work=self.work, cancelled=stop, **timing)
+                elif kind=="dashboard":
+                    from . import dashboard
+                    pic = dashboard.preview(path)
                 elif kind=="loading":
                     pic = loading.preview(path, width=width)
                 elif kind=="picture":
