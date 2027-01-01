@@ -1,0 +1,681 @@
+{
+  "pyav": "19.1.0",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "windows": "10.0.19045",
+  "machine": "AMD64",
+  "bytes": 17339226,
+  "files": {
+    "av/__init__.py": {
+      "sha256": "23602621054bf78e8daae5f0cbc7b4b492208d23892533a979861521e04b3526",
+      "bytes": 3453
+    },
+    "av/__main__.py": {
+      "sha256": "692b81b642d89512bb3928b756490ee1629a1defd9049bdbca4fc94aacd3c172",
+      "bytes": 1633
+    },
+    "av/_bundle.cp312-win_amd64.pyd": {
+      "sha256": "2f40abf65db88ee03a92a0e0090a2c2ea6c14928ca8384e739c3881f9ad852c3",
+      "bytes": 1886208,
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "avcodec-63.dll",
+        "avdevice-63.dll",
+        "avfilter-12.dll",
+        "avformat-63.dll",
+        "avutil-61.dll",
+        "python312.dll",
+        "swresample-7.dll",
+        "swscale-10.dll"
+      ]
+    },
+    "av/_bundle.pyi": {
+      "sha256": "32261767ad6be19fe88799d9aefa62597bfae153b095fec65550b0e0cc6ddfcc",
+      "bytes": 205
+    },
+    "av/_core.pyi": {
+      "sha256": "140944c2f6c6e078225e6ba99d6a62d6379b4d646a56f13c405393c5986a6e9d",
+      "bytes": 251
+    },
+    "av/about.py": {
+      "sha256": "cbfae6536bb1811e1cb109d39ac3eb2f152032b3cb48e73a68f4e6f2596fd743",
+      "bytes": 23
+    },
+    "av/audio/__init__.py": {
+      "sha256": "70a8f0b60d5e3bd2d4adc522b7e10b1591f5c15b4fbfc3452e98b2b9f240ebcd",
+      "bytes": 91
+    },
+    "av/audio/__init__.pyi": {
+      "sha256": "e866b9eef9da894563c49fe5106d29d8134a92a87832243b711629bab5ba2cc1",
+      "bytes": 1993
+    },
+    "av/audio/codeccontext.pyi": {
+      "sha256": "ba5058ddd4fa5c350b6d4c43f9b0737a7def19183be01903db89565887b849ef",
+      "bytes": 1213
+    },
+    "av/audio/fifo.pyi": {
+      "sha256": "7966e9c1dd55192297e571808914491ce295f71b7a00ba0eb16b13ed6b1015a9",
+      "bytes": 745
+    },
+    "av/audio/format.pyi": {
+      "sha256": "e38cdb98ff9902e65af4aceb410210394777b07ee4b1ff1396708fd4a9f8e75c",
+      "bytes": 520
+    },
+    "av/audio/frame.pyi": {
+      "sha256": "bdd1b8d910ee25c4ead49f974dee783d7a9f59f62af768d99baac8a667b0a3ac",
+      "bytes": 1148
+    },
+    "av/audio/layout.pyi": {
+      "sha256": "ce86d2ff0d8fbfda0b2f73b53e14041db21ee695890931ecf9f19b0ec30aff2d",
+      "bytes": 387
+    },
+    "av/audio/plane.pyi": {
+      "sha256": "0fbddcc43d8465839657c6f43279031612bb98a5f24ea6603deb0be5529627fe",
+      "bytes": 90
+    },
+    "av/audio/resampler.pyi": {
+      "sha256": "83e748b836187d58c19a7b14401bca0117e46daf3f04b414ca714aca4ca1ebc2",
+      "bytes": 901
+    },
+    "av/audio/stream.pyi": {
+      "sha256": "2207785b0197bf71c7cc3b384fd5a6de6a0793a6ef0ffb0fc6859043bcbde969",
+      "bytes": 3337
+    },
+    "av/avcodec-63.dll": {
+      "sha256": "04882c19ce5e18bc89d938e9b313b9d77b4f81fec8dd54441843c615d6b36370",
+      "bytes": 8975360,
+      "imports": [
+        "KERNEL32.dll",
+        "avutil-61.dll",
+        "dav1d.dll",
+        "ole32.dll",
+        "swresample-7.dll"
+      ]
+    },
+    "av/avdevice-63.dll": {
+      "sha256": "7c25a618a08522b94410dee8cd81382f22b272b7e486cb8247594913ecf80d1a",
+      "bytes": 107520,
+      "imports": [
+        "KERNEL32.dll",
+        "avformat-63.dll",
+        "avutil-61.dll"
+      ]
+    },
+    "av/avfilter-12.dll": {
+      "sha256": "c7f7ab83597e4a4ec2876bdb3126a044c45bbaeb5a2b1f9fcc1cfe4c65eb0f85",
+      "bytes": 343040,
+      "imports": [
+        "KERNEL32.dll",
+        "avutil-61.dll",
+        "swresample-7.dll",
+        "swscale-10.dll"
+      ]
+    },
+    "av/avformat-63.dll": {
+      "sha256": "cc936155df6686c8f4906598e61fa9d71537df0c93ee4430f2c04aab9a4c9917",
+      "bytes": 1345024,
+      "imports": [
+        "KERNEL32.dll",
+        "avcodec-63.dll",
+        "avutil-61.dll"
+      ]
+    },
+    "av/avutil-61.dll": {
+      "sha256": "140d45bcdf382070d6e9a51c3cc7f410cd87a4856d9a15fd3b57d1d128c5bcdb",
+      "bytes": 1138688,
+      "imports": [
+        "KERNEL32.dll",
+        "bcrypt.dll"
+      ]
+    },
+    "av/bitstream.pyi": {
+      "sha256": "0aaf0a90d181069bad74fcaed486ac25970ced478188b255701d4d6053e449ae",
+      "bytes": 498
+    },
+    "av/buffer.pyi": {
+      "sha256": "9906fc45ae808c8d2a4e1b0699c8f9574578f89552cc4187b08cf28f60dd5cb4",
+      "bytes": 397
+    },
+    "av/codec/__init__.py": {
+      "sha256": "557a3a46424e2fcae8edc3e00c767adb1dd3a9d1aa99970d5f77e45557fb95b3",
+      "bytes": 332
+    },
+    "av/codec/codec.pyi": {
+      "sha256": "841a434fe2e285950a92b61c3f3fd59621f27e5f6e7fc2f8a0acddb3fd560f5f",
+      "bytes": 4861
+    },
+    "av/codec/context.pyi": {
+      "sha256": "c4b0636c6475c2b3fac900391f2d231bda3109c16d9880b7519008ab46bc1817",
+      "bytes": 6800
+    },
+    "av/codec/hwaccel.pyi": {
+      "sha256": "4bc9d469c61484a9749ac958b0925887314999ee1cfed3bb0d1a7f5d284e5249",
+      "bytes": 1914
+    },
+    "av/container/__init__.py": {
+      "sha256": "fc64e935e5f3d1ba3dde8b53677bfa7e14bddb7f198cea1b9f709142fd9d77de",
+      "bytes": 148
+    },
+    "av/container/__init__.pyi": {
+      "sha256": "4d055a456f0473d287598f483028e26ea73165d333379baa260d956c2f585260",
+      "bytes": 249
+    },
+    "av/container/core.pyi": {
+      "sha256": "7bb58573aaa42bd1c890775cdb7f8ee4e660ffdd2ee456386c8b3f55edb61e59",
+      "bytes": 5054
+    },
+    "av/container/input.pyi": {
+      "sha256": "b5586fd76b71092b66a81a990bd0518403f14dd607239e930a9c5e370ec52067",
+      "bytes": 4194
+    },
+    "av/container/output.pyi": {
+      "sha256": "d3a09f78e7c487acdf1767f7d784040ce755d9f5b0c4d8b9b6ce8657f7d66ce5",
+      "bytes": 2709
+    },
+    "av/container/streams.pyi": {
+      "sha256": "d83c76de2726322ef138fe95bf17dd250cf76f95872e67526c010047fbfe2819",
+      "bytes": 1340
+    },
+    "av/datasets.py": {
+      "sha256": "57bc291a57bff0041e4fcff409278658d84b4a34a1c98f890522116aeec7d7d7",
+      "bytes": 3004
+    },
+    "av/dav1d.dll": {
+      "sha256": "8597d6c5672b0251de1041898aa78b2dc6a39a0030b217a930df44463b30b188",
+      "bytes": 1853440,
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll"
+      ]
+    },
+    "av/device.pyi": {
+      "sha256": "1a471832c20e927f989ad42fbbb812cbe85a82bb08b405f7af3c3272a3b29b83",
+      "bytes": 402
+    },
+    "av/dictionary.pyi": {
+      "sha256": "5faf5d30754791baabd9677c721bba126bb7697ad0f62c19d3335a002888301a",
+      "bytes": 1075
+    },
+    "av/error.pyi": {
+      "sha256": "0d82bae1d4d604399985979d47c51d07bf0b7fcc83ae0bcd68bb5e45dfad9c63",
+      "bytes": 5492
+    },
+    "av/filter/__init__.py": {
+      "sha256": "dcf855420e5be763cc9806897f6a6630a6d2713be8edcbca49aff5669addd209",
+      "bytes": 117
+    },
+    "av/filter/__init__.pyi": {
+      "sha256": "5945de40100b0ce26bb7a517cf17f5d13cf7b7389b0fc5fbb5ab5c12451166c9",
+      "bytes": 167
+    },
+    "av/filter/context.pyi": {
+      "sha256": "0b1d1330fd0dc5de133d501d9e0507e94c1334d23d11b9d385fd1504b36f037a",
+      "bytes": 897
+    },
+    "av/filter/filter.pyi": {
+      "sha256": "8df250361df7bce742982cab430dac812fa310b30df37c984700e590c33d6f91",
+      "bytes": 430
+    },
+    "av/filter/graph.pyi": {
+      "sha256": "6c3328b2c2deb003e5a6c227b1b35cd317a032821a72d5e9fe992b6ea8359417",
+      "bytes": 1971
+    },
+    "av/filter/link.pyi": {
+      "sha256": "ed8d66e58e4f43d504616dddcc3d0c2e9a7a4e55dd92c88ebb81e3c57b98df60",
+      "bytes": 1077
+    },
+    "av/filter/loudnorm.pyi": {
+      "sha256": "37f1ee5e94254da64ba672a37ea324ebc69cddd8f299dcb7c7ff5e9f7dec03be",
+      "bytes": 106
+    },
+    "av/format.pyi": {
+      "sha256": "c89e8ca08ea8a5578fc3c55561f54a4d2ac464d165dd1bbf81d80a4540836d8f",
+      "bytes": 1159
+    },
+    "av/frame.pyi": {
+      "sha256": "96c0521365b138e16e9a29db520494b94fb2cdebc0793a173a489714751a488f",
+      "bytes": 1114
+    },
+    "av/index.pyi": {
+      "sha256": "c10fb430787b28f86c63684837f0d7605239c0091c9d0a542a635f7f44b004a9",
+      "bytes": 835
+    },
+    "av/logging.pyi": {
+      "sha256": "5864fcc5155bdc977ccc095b7af0c171e3431812b07b445075677fbcb89442c4",
+      "bytes": 960
+    },
+    "av/opaque.pyi": {
+      "sha256": "874066be831914ff379e06d7bf8a97c4090586e8d0d3369164af593d001087bb",
+      "bytes": 60
+    },
+    "av/packet.pyi": {
+      "sha256": "ea909f729374a756344e895e80883898c84af86d3cbdbb65284ded1c6bc97066",
+      "bytes": 3825
+    },
+    "av/plane.pyi": {
+      "sha256": "984f3b5c7287b4d5fb31a361be7555d8f685d0c0954d3f0036bf846296e962e8",
+      "bytes": 219
+    },
+    "av/py.typed": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "av/rational.pyi": {
+      "sha256": "6cda9e07d0fabb79d118d96a3eda3414f6e5d68e219b05a52752ce1d88a93040",
+      "bytes": 2496
+    },
+    "av/sidedata/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "av/sidedata/encparams.pyi": {
+      "sha256": "922bcaefc9f35dd1882b328391c994300871fcdb2c06ee60117d2e56d2b10d47",
+      "bytes": 1046
+    },
+    "av/sidedata/motionvectors.pyi": {
+      "sha256": "e0f8f531f958064508657e2ba5f5ba044c5ffee32a01ccccde4e6ac79469c5a0",
+      "bytes": 1097
+    },
+    "av/sidedata/sidedata.pyi": {
+      "sha256": "9e16d71c7e1f74ba33bf058aa944be200a6f2596d9a06bfa4b622a6250ca04b9",
+      "bytes": 2291
+    },
+    "av/stream.pyi": {
+      "sha256": "686ef4f0e6bfb7aaf4ef1f9b1d427c4d92baefb9c7d3f01996b56b12f8387432",
+      "bytes": 2585
+    },
+    "av/subtitles/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "av/subtitles/__init__.pyi": {
+      "sha256": "fa19c126a0bc4b9a521bab3c995ce938fc039c4234f96933dd346d7f2ee31d5a",
+      "bytes": 927
+    },
+    "av/subtitles/codeccontext.pyi": {
+      "sha256": "f5566c9a60124d3c9fb93c76154d1b35e2dd9361b09dc318663c277c725da66e",
+      "bytes": 649
+    },
+    "av/subtitles/stream.pyi": {
+      "sha256": "890d5425ed10a46c4e69ce355dc0fd8fc7bafb5591702f252ddc13506a3e88d4",
+      "bytes": 1480
+    },
+    "av/subtitles/subtitle.pyi": {
+      "sha256": "57c86bd710843d39c75223793ec22de99f94a66d48852cde3434eb864d0052b9",
+      "bytes": 1802
+    },
+    "av/swresample-7.dll": {
+      "sha256": "affb0725d4d4df22d7dd36c9ac9e13e4c2f0ecfed048b904d870c6517d542b1a",
+      "bytes": 238592,
+      "imports": [
+        "KERNEL32.dll",
+        "avutil-61.dll"
+      ]
+    },
+    "av/swscale-10.dll": {
+      "sha256": "05e834fbeb3494324a8ff6bc5ee9c391e5c128575a6d8bcf290480ea22e23f74",
+      "bytes": 1327104,
+      "imports": [
+        "KERNEL32.dll",
+        "avutil-61.dll"
+      ]
+    },
+    "av/video/__init__.py": {
+      "sha256": "56adfde8becf3233214c386f1593db70ba94f6681d011f363569352b4f101fae",
+      "bytes": 91
+    },
+    "av/video/__init__.pyi": {
+      "sha256": "de2b9e4ba93f1dd7716b57a28f4c4f0e2f91bb91291a9e1552c9a4e64c9c80eb",
+      "bytes": 2986
+    },
+    "av/video/codeccontext.pyi": {
+      "sha256": "c68fce16023e0b2c4f9a4f0dab921aca8733f557567d368e67cf59ceb2c8d4ea",
+      "bytes": 2316
+    },
+    "av/video/format.pyi": {
+      "sha256": "3be61be3a8d6663e38cb230931152677866533bbf1b084428533c976c77e4b4e",
+      "bytes": 1467
+    },
+    "av/video/frame.pyi": {
+      "sha256": "b2638f24d8f375c6f02975b615ee446fedb1f5bdab9d5dee02f6c6b6ea6a2449",
+      "bytes": 5132
+    },
+    "av/video/plane.pyi": {
+      "sha256": "f52c0c319ff29a9b75f5e0c1344279158a02d3b83e474384e81d3084c3acaff3",
+      "bytes": 544
+    },
+    "av/video/reformatter.pyi": {
+      "sha256": "d6f354232b6730990c03f4f011e69876e58d22c1f5e706d1eda17296ad475815",
+      "bytes": 2382
+    },
+    "av/video/stream.pyi": {
+      "sha256": "3ec70d0995dd40dd8d86b6900da74ffd6e7d9b6f1c7d17b096943a51686318a1",
+      "bytes": 7122
+    },
+    "av-19.1.0.dist-info/direct_url.json": {
+      "sha256": "6b722e068ad40e619426130c9669120d330e000a442ddce0bacbb37a092867c4",
+      "bytes": 78
+    },
+    "av-19.1.0.dist-info/entry_points.txt": {
+      "sha256": "dd731d337d2287aef79cb4915730ec1cb066198365b7bc10d71c96f31a070338",
+      "bytes": 42
+    },
+    "av-19.1.0.dist-info/INSTALLER": {
+      "sha256": "bc33022edcb7639ff53355b4e91dade50a0bbf0299efeb6171d1ec0ba5029cfc",
+      "bytes": 6
+    },
+    "av-19.1.0.dist-info/licenses/AUTHORS.rst": {
+      "sha256": "9f9975a38e774a8a61e3c3a66aeaa04ad02892ae6ac2455532e0d3031808e2b0",
+      "bytes": 6703
+    },
+    "av-19.1.0.dist-info/licenses/LICENSE.txt": {
+      "sha256": "76af0461ffb92e19f1c14449e95557d83a2dfaa1baf202d49e5f1d8746c0da19",
+      "bytes": 1505
+    },
+    "av-19.1.0.dist-info/METADATA": {
+      "sha256": "1fe94e6aef416e84b80bcb74abd1356be21060e6f2a1cd8b4f8a6ad2dfa64e94",
+      "bytes": 5518
+    },
+    "av-19.1.0.dist-info/RECORD": {
+      "sha256": "ec0cdff4909c7b09f764ca075e9c489f7c3def562c6f8a49dab95381da1a8fa9",
+      "bytes": 6485
+    },
+    "av-19.1.0.dist-info/REQUESTED": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "av-19.1.0.dist-info/top_level.txt": {
+      "sha256": "4ee405facb6f14737c8a57ebdfa72da9ceff311e483a152aad1d22ea2e60351f",
+      "bytes": 3
+    },
+    "av-19.1.0.dist-info/WHEEL": {
+      "sha256": "b2601f60075ce318a1cf4b08f2b52cc397e708f776ca360504cd2ea7a3a21031",
+      "bytes": 101
+    }
+  },
+  "loaded": [
+    "av/_bundle.cp312-win_amd64.pyd",
+    "av/avcodec-63.dll",
+    "av/avdevice-63.dll",
+    "av/avfilter-12.dll",
+    "av/avformat-63.dll",
+    "av/avutil-61.dll",
+    "av/dav1d.dll",
+    "av/swresample-7.dll",
+    "av/swscale-10.dll"
+  ],
+  "ffmpeg": {
+    "libavutil": {
+      "version": [
+        61,
+        19,
+        100
+      ],
+      "configuration": "--target-os=win32 --arch=x86_64 --toolchain=msvc --prefix=stage --enable-shared --disable-static --disable-debug --disable-doc --disable-programs --disable-autodetect --disable-network --disable-gpl --disable-version3 --disable-nonfree --disable-sdl2 --disable-devices --disable-hwaccels --enable-w32threads --enable-mediafoundation --enable-zlib --disable-protocols --enable-protocol=file --disable-encoders --enable-encoder='aac,h264_mf,png,mjpeg,ffv1,mpeg4,pcm_s16le,rawvideo' --disable-muxers --enable-muxer='mp4,mov,matroska,avi,wav,image2,null' --disable-demuxers --enable-demuxer='bink,mov,matroska,avi,mpegts,mpegps,mpegvideo,m4v,h264,hevc,vvc,asf,asf_o,flv,live_flv,dv,ogg,wav,mp3,aac,flac,ape,ac3,eac3,dts,mjpeg,gif,apng,image2,image2pipe,rawvideo,ivf,obu,av1,mxf' --disable-decoders --enable-decoder='bink,binkaudio_dct,binkaudio_rdft,h264,hevc,vvc,mpeg4,h263,h263i,h263p,mpeg1video,mpeg2video,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,vp6,vp6a,vp6f,vp8,vp9,av1,flv,dvvideo,ffv1,huffyuv,prores,dnxhd,rawvideo,mjpeg,png,apng,gif,webp,bmp,targa,tiff,qtrle,cfhd,theora,aac,aac_latm,ac3,eac3,alac,dca,flac,mp1*,mp2*,mp3*,opus,vorbis,wavpack,wmav1,wmav2,wmapro,wmalossless,pcm_*,adpcm_*,ape' --extra-cflags=-I../zlib-1.4 --extra-ldflags='-LIBPATH:../zlib-1.4' --enable-libdav1d --enable-decoder=libdav1d --disable-filters --enable-filter='scale,crop,pad,format,setsar,settb,setpts,fps,trim,tpad,transpose,hflip,vflip,atrim,asetpts,aresample,aformat,volume'",
+      "license": "LGPL version 2.1 or later"
+    },
+    "libavcodec": {
+      "version": [
+        63,
+        24,
+        100
+      ],
+      "configuration": "--target-os=win32 --arch=x86_64 --toolchain=msvc --prefix=stage --enable-shared --disable-static --disable-debug --disable-doc --disable-programs --disable-autodetect --disable-network --disable-gpl --disable-version3 --disable-nonfree --disable-sdl2 --disable-devices --disable-hwaccels --enable-w32threads --enable-mediafoundation --enable-zlib --disable-protocols --enable-protocol=file --disable-encoders --enable-encoder='aac,h264_mf,png,mjpeg,ffv1,mpeg4,pcm_s16le,rawvideo' --disable-muxers --enable-muxer='mp4,mov,matroska,avi,wav,image2,null' --disable-demuxers --enable-demuxer='bink,mov,matroska,avi,mpegts,mpegps,mpegvideo,m4v,h264,hevc,vvc,asf,asf_o,flv,live_flv,dv,ogg,wav,mp3,aac,flac,ape,ac3,eac3,dts,mjpeg,gif,apng,image2,image2pipe,rawvideo,ivf,obu,av1,mxf' --disable-decoders --enable-decoder='bink,binkaudio_dct,binkaudio_rdft,h264,hevc,vvc,mpeg4,h263,h263i,h263p,mpeg1video,mpeg2video,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,vp6,vp6a,vp6f,vp8,vp9,av1,flv,dvvideo,ffv1,huffyuv,prores,dnxhd,rawvideo,mjpeg,png,apng,gif,webp,bmp,targa,tiff,qtrle,cfhd,theora,aac,aac_latm,ac3,eac3,alac,dca,flac,mp1*,mp2*,mp3*,opus,vorbis,wavpack,wmav1,wmav2,wmapro,wmalossless,pcm_*,adpcm_*,ape' --extra-cflags=-I../zlib-1.4 --extra-ldflags='-LIBPATH:../zlib-1.4' --enable-libdav1d --enable-decoder=libdav1d --disable-filters --enable-filter='scale,crop,pad,format,setsar,settb,setpts,fps,trim,tpad,transpose,hflip,vflip,atrim,asetpts,aresample,aformat,volume'",
+      "license": "LGPL version 2.1 or later"
+    },
+    "libavformat": {
+      "version": [
+        63,
+        16,
+        100
+      ],
+      "configuration": "--target-os=win32 --arch=x86_64 --toolchain=msvc --prefix=stage --enable-shared --disable-static --disable-debug --disable-doc --disable-programs --disable-autodetect --disable-network --disable-gpl --disable-version3 --disable-nonfree --disable-sdl2 --disable-devices --disable-hwaccels --enable-w32threads --enable-mediafoundation --enable-zlib --disable-protocols --enable-protocol=file --disable-encoders --enable-encoder='aac,h264_mf,png,mjpeg,ffv1,mpeg4,pcm_s16le,rawvideo' --disable-muxers --enable-muxer='mp4,mov,matroska,avi,wav,image2,null' --disable-demuxers --enable-demuxer='bink,mov,matroska,avi,mpegts,mpegps,mpegvideo,m4v,h264,hevc,vvc,asf,asf_o,flv,live_flv,dv,ogg,wav,mp3,aac,flac,ape,ac3,eac3,dts,mjpeg,gif,apng,image2,image2pipe,rawvideo,ivf,obu,av1,mxf' --disable-decoders --enable-decoder='bink,binkaudio_dct,binkaudio_rdft,h264,hevc,vvc,mpeg4,h263,h263i,h263p,mpeg1video,mpeg2video,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,vp6,vp6a,vp6f,vp8,vp9,av1,flv,dvvideo,ffv1,huffyuv,prores,dnxhd,rawvideo,mjpeg,png,apng,gif,webp,bmp,targa,tiff,qtrle,cfhd,theora,aac,aac_latm,ac3,eac3,alac,dca,flac,mp1*,mp2*,mp3*,opus,vorbis,wavpack,wmav1,wmav2,wmapro,wmalossless,pcm_*,adpcm_*,ape' --extra-cflags=-I../zlib-1.4 --extra-ldflags='-LIBPATH:../zlib-1.4' --enable-libdav1d --enable-decoder=libdav1d --disable-filters --enable-filter='scale,crop,pad,format,setsar,settb,setpts,fps,trim,tpad,transpose,hflip,vflip,atrim,asetpts,aresample,aformat,volume'",
+      "license": "LGPL version 2.1 or later"
+    },
+    "libavdevice": {
+      "version": [
+        63,
+        5,
+        100
+      ],
+      "configuration": "--target-os=win32 --arch=x86_64 --toolchain=msvc --prefix=stage --enable-shared --disable-static --disable-debug --disable-doc --disable-programs --disable-autodetect --disable-network --disable-gpl --disable-version3 --disable-nonfree --disable-sdl2 --disable-devices --disable-hwaccels --enable-w32threads --enable-mediafoundation --enable-zlib --disable-protocols --enable-protocol=file --disable-encoders --enable-encoder='aac,h264_mf,png,mjpeg,ffv1,mpeg4,pcm_s16le,rawvideo' --disable-muxers --enable-muxer='mp4,mov,matroska,avi,wav,image2,null' --disable-demuxers --enable-demuxer='bink,mov,matroska,avi,mpegts,mpegps,mpegvideo,m4v,h264,hevc,vvc,asf,asf_o,flv,live_flv,dv,ogg,wav,mp3,aac,flac,ape,ac3,eac3,dts,mjpeg,gif,apng,image2,image2pipe,rawvideo,ivf,obu,av1,mxf' --disable-decoders --enable-decoder='bink,binkaudio_dct,binkaudio_rdft,h264,hevc,vvc,mpeg4,h263,h263i,h263p,mpeg1video,mpeg2video,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,vp6,vp6a,vp6f,vp8,vp9,av1,flv,dvvideo,ffv1,huffyuv,prores,dnxhd,rawvideo,mjpeg,png,apng,gif,webp,bmp,targa,tiff,qtrle,cfhd,theora,aac,aac_latm,ac3,eac3,alac,dca,flac,mp1*,mp2*,mp3*,opus,vorbis,wavpack,wmav1,wmav2,wmapro,wmalossless,pcm_*,adpcm_*,ape' --extra-cflags=-I../zlib-1.4 --extra-ldflags='-LIBPATH:../zlib-1.4' --enable-libdav1d --enable-decoder=libdav1d --disable-filters --enable-filter='scale,crop,pad,format,setsar,settb,setpts,fps,trim,tpad,transpose,hflip,vflip,atrim,asetpts,aresample,aformat,volume'",
+      "license": "LGPL version 2.1 or later"
+    },
+    "libavfilter": {
+      "version": [
+        12,
+        8,
+        100
+      ],
+      "configuration": "--target-os=win32 --arch=x86_64 --toolchain=msvc --prefix=stage --enable-shared --disable-static --disable-debug --disable-doc --disable-programs --disable-autodetect --disable-network --disable-gpl --disable-version3 --disable-nonfree --disable-sdl2 --disable-devices --disable-hwaccels --enable-w32threads --enable-mediafoundation --enable-zlib --disable-protocols --enable-protocol=file --disable-encoders --enable-encoder='aac,h264_mf,png,mjpeg,ffv1,mpeg4,pcm_s16le,rawvideo' --disable-muxers --enable-muxer='mp4,mov,matroska,avi,wav,image2,null' --disable-demuxers --enable-demuxer='bink,mov,matroska,avi,mpegts,mpegps,mpegvideo,m4v,h264,hevc,vvc,asf,asf_o,flv,live_flv,dv,ogg,wav,mp3,aac,flac,ape,ac3,eac3,dts,mjpeg,gif,apng,image2,image2pipe,rawvideo,ivf,obu,av1,mxf' --disable-decoders --enable-decoder='bink,binkaudio_dct,binkaudio_rdft,h264,hevc,vvc,mpeg4,h263,h263i,h263p,mpeg1video,mpeg2video,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,vp6,vp6a,vp6f,vp8,vp9,av1,flv,dvvideo,ffv1,huffyuv,prores,dnxhd,rawvideo,mjpeg,png,apng,gif,webp,bmp,targa,tiff,qtrle,cfhd,theora,aac,aac_latm,ac3,eac3,alac,dca,flac,mp1*,mp2*,mp3*,opus,vorbis,wavpack,wmav1,wmav2,wmapro,wmalossless,pcm_*,adpcm_*,ape' --extra-cflags=-I../zlib-1.4 --extra-ldflags='-LIBPATH:../zlib-1.4' --enable-libdav1d --enable-decoder=libdav1d --disable-filters --enable-filter='scale,crop,pad,format,setsar,settb,setpts,fps,trim,tpad,transpose,hflip,vflip,atrim,asetpts,aresample,aformat,volume'",
+      "license": "LGPL version 2.1 or later"
+    },
+    "libswscale": {
+      "version": [
+        10,
+        5,
+        100
+      ],
+      "configuration": "--target-os=win32 --arch=x86_64 --toolchain=msvc --prefix=stage --enable-shared --disable-static --disable-debug --disable-doc --disable-programs --disable-autodetect --disable-network --disable-gpl --disable-version3 --disable-nonfree --disable-sdl2 --disable-devices --disable-hwaccels --enable-w32threads --enable-mediafoundation --enable-zlib --disable-protocols --enable-protocol=file --disable-encoders --enable-encoder='aac,h264_mf,png,mjpeg,ffv1,mpeg4,pcm_s16le,rawvideo' --disable-muxers --enable-muxer='mp4,mov,matroska,avi,wav,image2,null' --disable-demuxers --enable-demuxer='bink,mov,matroska,avi,mpegts,mpegps,mpegvideo,m4v,h264,hevc,vvc,asf,asf_o,flv,live_flv,dv,ogg,wav,mp3,aac,flac,ape,ac3,eac3,dts,mjpeg,gif,apng,image2,image2pipe,rawvideo,ivf,obu,av1,mxf' --disable-decoders --enable-decoder='bink,binkaudio_dct,binkaudio_rdft,h264,hevc,vvc,mpeg4,h263,h263i,h263p,mpeg1video,mpeg2video,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,vp6,vp6a,vp6f,vp8,vp9,av1,flv,dvvideo,ffv1,huffyuv,prores,dnxhd,rawvideo,mjpeg,png,apng,gif,webp,bmp,targa,tiff,qtrle,cfhd,theora,aac,aac_latm,ac3,eac3,alac,dca,flac,mp1*,mp2*,mp3*,opus,vorbis,wavpack,wmav1,wmav2,wmapro,wmalossless,pcm_*,adpcm_*,ape' --extra-cflags=-I../zlib-1.4 --extra-ldflags='-LIBPATH:../zlib-1.4' --enable-libdav1d --enable-decoder=libdav1d --disable-filters --enable-filter='scale,crop,pad,format,setsar,settb,setpts,fps,trim,tpad,transpose,hflip,vflip,atrim,asetpts,aresample,aformat,volume'",
+      "license": "LGPL version 2.1 or later"
+    },
+    "libswresample": {
+      "version": [
+        7,
+        6,
+        100
+      ],
+      "configuration": "--target-os=win32 --arch=x86_64 --toolchain=msvc --prefix=stage --enable-shared --disable-static --disable-debug --disable-doc --disable-programs --disable-autodetect --disable-network --disable-gpl --disable-version3 --disable-nonfree --disable-sdl2 --disable-devices --disable-hwaccels --enable-w32threads --enable-mediafoundation --enable-zlib --disable-protocols --enable-protocol=file --disable-encoders --enable-encoder='aac,h264_mf,png,mjpeg,ffv1,mpeg4,pcm_s16le,rawvideo' --disable-muxers --enable-muxer='mp4,mov,matroska,avi,wav,image2,null' --disable-demuxers --enable-demuxer='bink,mov,matroska,avi,mpegts,mpegps,mpegvideo,m4v,h264,hevc,vvc,asf,asf_o,flv,live_flv,dv,ogg,wav,mp3,aac,flac,ape,ac3,eac3,dts,mjpeg,gif,apng,image2,image2pipe,rawvideo,ivf,obu,av1,mxf' --disable-decoders --enable-decoder='bink,binkaudio_dct,binkaudio_rdft,h264,hevc,vvc,mpeg4,h263,h263i,h263p,mpeg1video,mpeg2video,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,vp6,vp6a,vp6f,vp8,vp9,av1,flv,dvvideo,ffv1,huffyuv,prores,dnxhd,rawvideo,mjpeg,png,apng,gif,webp,bmp,targa,tiff,qtrle,cfhd,theora,aac,aac_latm,ac3,eac3,alac,dca,flac,mp1*,mp2*,mp3*,opus,vorbis,wavpack,wmav1,wmav2,wmapro,wmalossless,pcm_*,adpcm_*,ape' --extra-cflags=-I../zlib-1.4 --extra-ldflags='-LIBPATH:../zlib-1.4' --enable-libdav1d --enable-decoder=libdav1d --disable-filters --enable-filter='scale,crop,pad,format,setsar,settb,setpts,fps,trim,tpad,transpose,hflip,vflip,atrim,asetpts,aresample,aformat,volume'",
+      "license": "LGPL version 2.1 or later"
+    }
+  },
+  "decoders": [
+    "aac",
+    "aac_latm",
+    "ac3",
+    "adpcm_4xm",
+    "adpcm_adx",
+    "adpcm_afc",
+    "adpcm_agm",
+    "adpcm_aica",
+    "adpcm_argo",
+    "adpcm_ct",
+    "adpcm_dtk",
+    "adpcm_ea",
+    "adpcm_ea_maxis_xa",
+    "adpcm_ea_r1",
+    "adpcm_ea_r2",
+    "adpcm_ea_r3",
+    "adpcm_ea_xas",
+    "adpcm_ima_acorn",
+    "adpcm_ima_alp",
+    "adpcm_ima_amv",
+    "adpcm_ima_apc",
+    "adpcm_ima_apm",
+    "adpcm_ima_citrix",
+    "adpcm_ima_cunning",
+    "adpcm_ima_dat4",
+    "adpcm_ima_dk3",
+    "adpcm_ima_dk4",
+    "adpcm_ima_ea_eacs",
+    "adpcm_ima_ea_sead",
+    "adpcm_ima_iss",
+    "adpcm_ima_moflex",
+    "adpcm_ima_mtf",
+    "adpcm_ima_oki",
+    "adpcm_ima_qt",
+    "adpcm_ima_rad",
+    "adpcm_ima_smjpeg",
+    "adpcm_ima_ssi",
+    "adpcm_ima_wav",
+    "adpcm_ima_ws",
+    "adpcm_ima_xbox",
+    "adpcm_ms",
+    "adpcm_mtaf",
+    "adpcm_psx",
+    "adpcm_rhetorex",
+    "adpcm_sanyo",
+    "adpcm_sbpro_2",
+    "adpcm_sbpro_3",
+    "adpcm_sbpro_4",
+    "adpcm_swf",
+    "adpcm_thp",
+    "adpcm_thp_le",
+    "adpcm_vima",
+    "adpcm_xa",
+    "adpcm_xmd",
+    "adpcm_yamaha",
+    "adpcm_zork",
+    "alac",
+    "ape",
+    "apng",
+    "av1",
+    "binkaudio_dct",
+    "binkaudio_rdft",
+    "binkvideo",
+    "bmp",
+    "cfhd",
+    "dca",
+    "dnxhd",
+    "dvvideo",
+    "eac3",
+    "ffv1",
+    "flac",
+    "flv",
+    "g722",
+    "g726",
+    "g726le",
+    "gif",
+    "h263",
+    "h263i",
+    "h263p",
+    "h264",
+    "hevc",
+    "huffyuv",
+    "libdav1d",
+    "mjpeg",
+    "mp1",
+    "mp1float",
+    "mp2",
+    "mp2float",
+    "mp3",
+    "mp3adu",
+    "mp3adufloat",
+    "mp3float",
+    "mp3on4",
+    "mp3on4float",
+    "mpeg1video",
+    "mpeg2video",
+    "mpeg4",
+    "msmpeg4",
+    "msmpeg4v1",
+    "msmpeg4v2",
+    "opus",
+    "pcm_alaw",
+    "pcm_bluray",
+    "pcm_dvd",
+    "pcm_dvda",
+    "pcm_f16le",
+    "pcm_f24le",
+    "pcm_f32be",
+    "pcm_f32le",
+    "pcm_f64be",
+    "pcm_f64le",
+    "pcm_lxf",
+    "pcm_mulaw",
+    "pcm_s16be",
+    "pcm_s16be_planar",
+    "pcm_s16le",
+    "pcm_s16le_planar",
+    "pcm_s24be",
+    "pcm_s24daud",
+    "pcm_s24le",
+    "pcm_s24le_planar",
+    "pcm_s32be",
+    "pcm_s32le",
+    "pcm_s32le_planar",
+    "pcm_s64be",
+    "pcm_s64le",
+    "pcm_s8",
+    "pcm_s8_planar",
+    "pcm_sga",
+    "pcm_u16be",
+    "pcm_u16le",
+    "pcm_u24be",
+    "pcm_u24le",
+    "pcm_u32be",
+    "pcm_u32le",
+    "pcm_u8",
+    "pcm_vidc",
+    "png",
+    "prores",
+    "qtrle",
+    "rawvideo",
+    "targa",
+    "theora",
+    "tiff",
+    "vc1",
+    "vorbis",
+    "vp3",
+    "vp6",
+    "vp6a",
+    "vp6f",
+    "vp8",
+    "vp9",
+    "vvc",
+    "wavpack",
+    "webp",
+    "wmalossless",
+    "wmapro",
+    "wmav1",
+    "wmav2",
+    "wmv1",
+    "wmv2",
+    "wmv3"
+  ],
+  "encoders": [
+    "aac",
+    "ffv1",
+    "h263",
+    "h264_mf",
+    "mjpeg",
+    "mpeg4",
+    "pcm_s16le",
+    "png",
+    "rawvideo"
+  ],
+  "filters": [
+    "abuffer",
+    "abuffersink",
+    "aformat",
+    "aresample",
+    "asetpts",
+    "atrim",
+    "buffer",
+    "buffersink",
+    "crop",
+    "format",
+    "fps",
+    "hflip",
+    "pad",
+    "scale",
+    "setpts",
+    "setsar",
+    "settb",
+    "tpad",
+    "transpose",
+    "trim",
+    "vflip",
+    "volume"
+  ]
+}

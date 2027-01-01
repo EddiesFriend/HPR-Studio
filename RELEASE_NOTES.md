@@ -1,0 +1,49 @@
+# HPR Studio 1.1.1　版本说明
+
+Windows x64 · 《极品飞车 14 热力追踪 重制版》PC 版 · [中文使用说明](USER_GUIDE.md) · [English guide](USER_GUIDE_EN.md)
+
+## 1.1.1 更新
+
+- **加载图和视频按数字 ID 显示。** 更换画面后，编号仍指向同一位置。关联赛事、场景与个人标注保留，普通和 4K 视频按目录区分。车贴名称不变。
+- **首次转换视频时引导配置 RAD。** 工作室会自动识别兼容的已安装工具。未检测到可用工具时，单项导入、拖入和批量导入共用一次「启用视频转换功能」提示。可选「获取并配置」「选择已有工具」或「暂不启用」。跳过后，可在「设置 → 视频转换」或播放器内手动启用。
+- **支持离线配置。** 可选已安装的 `radvideo64.exe` 或从 [RAD 官网](https://www.radgametools.com/bnkdown.htm) 取得的 `RADTools.exe`。工作室对下载包和离线包执行相同的 SHA-256 核验，只提取通过核验的组件，不运行安装器。
+
+### 1.1.1 highlights
+
+- Loading screens and videos default to numeric IDs. Linked events, scenes and personal notes remain available. Standard and 4K clips stay separate by folder. Decal names are unchanged.
+- Studio detects compatible RAD installations. If needed, **Enable video conversion** appears once across single imports, drag and drop, and batch imports. Choose **Download and set up**, **Use existing tools** or **Not now**. You can return to **Settings → Video conversion** or the player to set up RAD later.
+- Select an installed `radvideo64.exe` or an official `RADTools.exe` package for offline setup. Studio checks SHA-256 hashes and extracts the verified component without launching the installer.
+
+## 许可与内测分发 · Licensing and testing
+
+MIT 许可仅覆盖 HPR Studio 自有代码。第三方组件保留各自许可。开源仓库、源码包和 Windows 发行包均不附 RAD 工具、游戏文件或个人数据。RAD Video Tools 用于商业用途须事先另获许可，请勿再分发。**内测只发原始发行 ZIP，切勿转发运行过的目录。**
+
+MIT covers only HPR Studio’s own code. Third-party licenses still apply. The public source, source archive and Windows release omit RAD tools, game files and personal data. Commercial use of RAD Video Tools requires a separate license in advance. Do not redistribute the tools. **Send testers only the original release ZIP. Once you run Studio, keep that folder private.**
+
+## 1.1.0 功能回顾
+
+- **中英文界面。** 默认跟随 Windows 显示语言。中文系统显示简体中文，其他系统显示英文。可在「设置 → 界面语言」或 **Settings → Language** 随时切换。选择保存在当前工作区，不改变游戏语言、文件名或个人标注。
+- **按当前安装识别赛事。** 根据本机游戏文件核对赛事名称、模式、阵营与加载图的关联。同名入口可能对应不同赛事，详情和应用前的清单会显示关联范围。更换游戏文件后请按 **F5** 重新扫描。普通与 4K 视频按实际存在的文件分别识别。
+- **随机分配加载图。** 在「赛事加载图」选好场景和模式，点「随机分配」导入最多 128 张图片。也可在导入窗口调整阵营、区域、状态和关键词。查看图片数、不同加载图数及对应入口后，可重新分配或生成待用版本。按编号精确配对的「批量导入」仍然保留。
+- **减少误选。** 批量导入后自动打开「待应用」，只勾选本批次。从侧栏重新进入时，默认勾选全部未排队的草稿。生成待用版本不会写入游戏。核对目标、画面和共用范围后再应用。
+
+### 随机分配的计数方式
+
+同一张加载图即使关联多个赛事也只分配一次。图片少时随机轮用，使用次数最多相差一次。数量相等时一一配对。图片多时随机抽取所需数量，确认一次后按预览生成，其余源文件保持原样。若已有草稿，窗口会提示替换范围。
+
+**筛选外的赛事也可能共用同一张加载图。** 例如 Steam Build 10351285 原版中，「线上多人 → 最高通缉」下的 52 个入口使用 49 张加载图。另有 175 个筛选外入口也会用到这些图。若需保留某个入口的画面，在「待应用」取消勾选对应的共用图。个人标注不会改变游戏中的引用。
+
+## 安装和升级
+
+首次使用请完整解压到本地可写目录，双击 **HPR Studio.exe**。先检查游戏目录及「备份管理」。工作室支持车贴、遮罩、缩略图和选择页图标联动，加载图预览与导出，视频转换与取景，自定义方案、退出队列、修改历史及单项或整批恢复。
+
+升级时先检查并暂停退出队列，等写入结束后关闭工作室。在原目录更新整套程序文件，保留 `backup` 和 `workspace`。新解压到其他位置的副本会使用独立工作区。**接管前备份保留首次备份时已有的自定义内容。** 即使后来用 Steam 恢复过游戏，也请先比较接管前版本和清单对应版本再恢复。
+
+## 已知范围
+
+- Steam Build 10351285 原版可识别 906 个车贴、111 张加载图和 96 个视频编号。普通目录有 96 个视频文件，4K 目录有 84 个。赛事索引包含 407 个挑战和 421 个入口。实际数量以本机扫描为准。未对每个目标逐一进行游戏内替换测试。
+- 工作室只向游戏目录应用美术和视频素材，不改写游戏主程序、DLL、赛事规则、车辆性能或存档。热替换依赖游戏重新读取文件，必须先离开相关场景。菜单视频会轮换。可编辑启动片头，尚未证实能缩短进入可操作主菜单的时间。
+- 读取 Bink 2 和生成 BIK 需要单独配置官方 RAD Video Tools。发布包不含第三方补丁、个人工作区或备份。
+- 本版使用动态链接的 FFmpeg 9.1（LGPL 2.1 或更高版本）。许可、对应源码及构建说明位于 `licenses/media-runtime/`，其他组件声明见 `licenses/`。
+
+HPR Studio 是独立工具。请仅使用有权处理的素材。

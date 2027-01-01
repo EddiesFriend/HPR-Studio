@@ -1,0 +1,43 @@
+{
+  "output": "../tmp/native/preview",
+  "width": 1280,
+  "height": 720,
+  "scale": 100,
+  "timeout": 30000,
+  "steps": [
+    {
+      "wait": "document.readyState === \"complete\" && !!document.body?.children.length"
+    },
+    {
+      "js": "await document.fonts.ready; return {title:document.title, count:document.images.length};",
+      "delay": 400,
+      "shot": "window"
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "scale": 125,
+      "delay": 250,
+      "shot": "small-125"
+    },
+    {
+      "scale": 150,
+      "delay": 250,
+      "shot": "small-150"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "scale": 100,
+      "delay": 250,
+      "shot": "medium"
+    },
+    {
+      "width": 2560,
+      "height": 1440,
+      "scale": 100,
+      "delay": 250,
+      "shot": "large"
+    }
+  ]
+}

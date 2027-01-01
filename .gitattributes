@@ -1,0 +1,8 @@
+# Keep the exact bytes used by the offline licensing and integrity checks on Windows.
+* -text
+*.ico binary
+*.tar.* binary
+*.zip binary
+*.whl binary
+*.zst binary
+*.xz binary

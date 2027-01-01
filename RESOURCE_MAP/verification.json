@@ -1,0 +1,432 @@
+{
+  "schema": 1,
+  "build": "10351285",
+  "observations": {
+    "d1286748": {
+      "level": "game",
+      "scope": "replacement",
+      "summary": "370Z Roadster 左车门。第 11 个标签第 5 列第 3 行。导入透明 PNG 后，图案、车身缩略图和选择页一起更新。还原后重开编辑器，三处均显示数字 5。",
+      "evidence": [
+        "base1-grid5",
+        "base1-5Placed",
+        "base1-rampLarge",
+        "base1-restore5",
+        "cold01-Tfirst",
+        "cold01-brightScale",
+        "cold01-reT",
+        "uiLive1-five",
+        "uiLive1-placed5",
+        "uiLive1-scaled5",
+        "uiLive1-reFive",
+        "uiLive1-original5"
+      ],
+      "hot": "decal"
+    },
+    "l1259204": {
+      "level": "game",
+      "scope": "replacement",
+      "summary": "生涯里 Roadsters Reborn、V12 For Victory、Block Buster 共用同一张测试图。恢复后重新开始赛事，底图随之还原。",
+      "evidence": [
+        "base1-loadA4",
+        "base1-loadB1",
+        "base1-restartF3",
+        "cold01-rLoad4",
+        "cold01-vLoad4",
+        "cold01-pLoad4",
+        "cold01-pReadback3",
+        "uiLive1-rLoad5",
+        "uiLive1-rLoaded",
+        "uiLive1-rReadback4"
+      ],
+      "hot": "loading",
+      "confirmedEvents": [
+        "321312@695655",
+        "572461@695655",
+        "529337@695711"
+      ]
+    },
+    "v1254891": {
+      "level": "game",
+      "hot": "main",
+      "verifiedVariants": [
+        "4k"
+      ],
+      "summary": "离开主菜单后替换 4K 目录版本，回到主菜单读到 1254891 视频标记。菜单会轮换视频。",
+      "evidence": [
+        "base1-returnMain1",
+        "base1-mainLoop",
+        "cold01-t080",
+        "cold01-fPool1",
+        "uiLive1-setA2",
+        "uiLive1-setH6"
+      ],
+      "scope": "replacement"
+    },
+    "v1254889": {
+      "level": "game",
+      "hot": "online",
+      "verifiedVariants": [
+        "4k"
+      ],
+      "summary": "离开线上多人，替换 4K 目录版本。重进显示 1254889 标记，恢复后已在另一次启动中读回同编号画面。",
+      "evidence": [
+        "base1-targetOnline",
+        "base1-onlineCversion",
+        "uiLive1-setC3",
+        "uiLive1-setD5"
+      ],
+      "scope": "replacement"
+    },
+    "d1285986": {
+      "level": "game",
+      "hot": "decal",
+      "summary": "第 2 个星形标签，第 52 列第 1 行。与另一张放射纹图案相同，实测独立标记 5986。",
+      "evidence": [
+        "base1-dupe1-c52",
+        "base1-dupe1-placed52"
+      ],
+      "scope": "replacement"
+    },
+    "d1286545": {
+      "level": "game",
+      "hot": "decal",
+      "summary": "第 8 个标签，第 28 列第 3 行。实测 6545 标记并恢复。",
+      "evidence": [
+        "base1-dupe7-c28r3",
+        "base1-dupe7-placed28",
+        "base1-dupe7-F"
+      ],
+      "scope": "replacement"
+    },
+    "v1254115": {
+      "level": "game",
+      "hot": "career",
+      "verifiedVariants": [
+        "4k"
+      ],
+      "summary": "实测生涯地图的地形、云层在此视频里。替换后地形将被遮盖，赛事标记仍会叠在上面。退出生涯后已恢复验证。",
+      "evidence": [
+        "base1-mapCopen",
+        "base1-mapFcheck5",
+        "cold01-mapCold",
+        "cold01-careerF5",
+        "cold01-hdCareer"
+      ],
+      "scope": "replacement"
+    },
+    "v1272088": {
+      "level": "game",
+      "hot": "career",
+      "verifiedVariants": [
+        "4k"
+      ],
+      "summary": "进入生涯时的地图动画。运行中更新和还原后均已读回。4K 目录的 4096 × 2048 样本在 16∶9 下会裁去边缘，取景偏右。",
+      "evidence": [
+        "base1-mapC3",
+        "base1-mapFcheck1",
+        "cold01-careerOpen3",
+        "cold01-careerF2",
+        "uiLive1-mapStudio2",
+        "uiLive1-mapStudio5",
+        "uiLive1-mapStudio8",
+        "uiLive1-mapReadback3"
+      ],
+      "scope": "replacement"
+    },
+    "v1272495": {
+      "level": "game",
+      "hot": "main",
+      "verifiedVariants": [
+        "4k"
+      ],
+      "summary": "主菜单实测。进入生涯后可以替换；回主菜单时显示独立编号。正在播放时独占访问被拒绝。",
+      "evidence": [
+        "base1-main1272495",
+        "cold01-aPool3",
+        "cold01-gfxReturn",
+        "uiLive1-setA4",
+        "uiLive1-setC2",
+        "uiLive1-setE8",
+        "uiLive1-setH2"
+      ],
+      "scope": "replacement"
+    },
+    "d1286750": {
+      "level": "game",
+      "scope": "control",
+      "summary": "数字 4 已在选择页和车身定位。仅改 TEX 内的 I 缩略图时，选择页没有显示该标记，车身图案也没变。",
+      "evidence": [
+        "cold01-Tfirst",
+        "cold01-placed4",
+        "cold01-after4"
+      ]
+    },
+    "aCAT_10_0_UI": {
+      "level": "game",
+      "scope": "slot",
+      "summary": "仅替换过数字 5 在此页的图标。对应格显示 C5，切换分类仍留缓存。恢复后退出并重开涂装编辑器才刷新。",
+      "evidence": [
+        "cold01-Tfirst",
+        "cold01-iconF",
+        "cold01-afterFT",
+        "cold01-reT",
+        "uiLive1-five",
+        "uiLive1-placed5",
+        "uiLive1-reFive",
+        "uiLive1-original5"
+      ]
+    },
+    "d1273951": {
+      "level": "game",
+      "scope": "replacement",
+      "summary": "第 6 个标签第 5 列第 1 行，2∶1 图案。新图案正常上车，恢复后同进程重新放置即还原。",
+      "evidence": [
+        "cold01-selectRect",
+        "cold01-rectA",
+        "cold01-rectScale",
+        "cold01-rectF"
+      ],
+      "hot": "decal"
+    },
+    "l1259278": {
+      "level": "game",
+      "scope": "display",
+      "summary": "生涯 Coast to Coast 与 Future Perfect 分属两处，实拍底图相同。已比对 111 张加载图，未单独改写此编号。",
+      "evidence": [
+        "cold01-coastLoad4",
+        "cold01-futureLoad4"
+      ],
+      "confirmedEvents": [
+        "321314@695655",
+        "321313@695661"
+      ]
+    },
+    "l1259293": {
+      "level": "game",
+      "scope": "display",
+      "summary": "警方试驾 Do Look After It 的底图。实拍与文件引用一致，未单独改写此编号。",
+      "evidence": [
+        "cold01-cpLoad5"
+      ],
+      "confirmedEvents": [
+        "572470@695711"
+      ]
+    },
+    "v1254910": {
+      "level": "game",
+      "scope": "replacement",
+      "summary": "厂商标识至标题的完整短片。独立 4 秒标记已显示，换短片未测出可操作菜单提前。关闭游戏后再更新。",
+      "evidence": [
+        "marker1-t015"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1283064": {
+      "level": "game",
+      "scope": "replacement",
+      "summary": "线上多人菜单的轮换片段。启动前写入独立标记后命中，返回主菜单还原。同一进程重新进入已读回同编号银车。",
+      "evidence": [
+        "cold01-aPool4",
+        "cold01-onlineF01",
+        "cold01-fPool0",
+        "uiLive1-setA1",
+        "uiLive1-setE5",
+        "uiLive1-setE7"
+      ],
+      "hot": "online",
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254890": {
+      "level": "game",
+      "scope": "display",
+      "summary": "主菜单轮换时实拍，唯一占用的对应文件在4K目录。已核对画面与调用路径，未单独替换验证。",
+      "evidence": [
+        "cold01-mainFirst",
+        "cold01-aPool5",
+        "cold01-lowOnlineReturn",
+        "uiLive1-setB8",
+        "uiLive1-setC4",
+        "uiLive1-setE4",
+        "uiLive1-setH4",
+        "uiLive1-setH8"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254892": {
+      "level": "game",
+      "scope": "display",
+      "summary": "主菜单轮换时实拍，唯一占用的对应文件在4K目录。已核对画面与调用路径，未单独替换验证。",
+      "evidence": [
+        "cold01-hdMain",
+        "uiLive1-setA8",
+        "uiLive1-setB2",
+        "uiLive1-setD2",
+        "uiLive1-setE2"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254893": {
+      "level": "game",
+      "scope": "display",
+      "summary": "主菜单轮换时实拍，唯一占用的对应文件在普通目录。已核对画面与调用路径，未单独替换验证。",
+      "evidence": [
+        "cold01-aPool7",
+        "cold01-fPool3",
+        "cold01-lowCareerReturn",
+        "uiLive1-setB4",
+        "uiLive1-setD4",
+        "uiLive1-setD6"
+      ],
+      "verifiedVariants": [
+        "std"
+      ]
+    },
+    "v1272494": {
+      "level": "game",
+      "scope": "display",
+      "summary": "主菜单轮换时实拍，唯一占用的对应文件在4K目录。已核对画面与调用路径，未单独替换验证。",
+      "evidence": [
+        "cold01-main02",
+        "cold01-aPool1",
+        "cold01-fPool5",
+        "cold01-hdMenuReturn",
+        "uiLive1-setA6",
+        "uiLive1-setB6",
+        "uiLive1-setC6",
+        "uiLive1-setC8",
+        "uiLive1-setD8",
+        "uiLive1-setE6"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254883": {
+      "level": "game",
+      "scope": "display",
+      "summary": "线上多人轮换时实拍，唯一占用的对应文件在4K目录。已核对画面与调用路径，未单独替换验证。",
+      "evidence": [
+        "cold01-aPool0",
+        "cold01-fPool2",
+        "uiLive1-setC1",
+        "uiLive1-setE3",
+        "uiLive1-setH5"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254885": {
+      "level": "game",
+      "scope": "display",
+      "summary": "线上多人轮换时实拍，唯一占用的对应文件在4K目录。已核对画面与调用路径，未单独替换验证。",
+      "evidence": [
+        "cold01-onlineFirst",
+        "uiLive1-setA7",
+        "uiLive1-setB5",
+        "uiLive1-setD1"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254886": {
+      "level": "game",
+      "scope": "display",
+      "summary": "线上多人菜单曾读取同号 4K 目录文件。仅验证了显示，未做替换实验。",
+      "evidence": [
+        "cold01-hdOnline",
+        "cold01-hdOnlineObserve3",
+        "cold01-hdOnlineLong6",
+        "uiLive1-setB3",
+        "uiLive1-setD3"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254887": {
+      "level": "game",
+      "scope": "display",
+      "summary": "线上多人轮换时实拍，唯一占用的对应文件在4K目录。已核对画面与调用路径，未单独替换验证。",
+      "evidence": [
+        "cold01-aPool2",
+        "cold01-aPool6",
+        "cold01-fPool4",
+        "uiLive1-setA5",
+        "uiLive1-setC7",
+        "uiLive1-setE1"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1283063": {
+      "level": "game",
+      "scope": "display",
+      "summary": "线上多人轮换时实拍，唯一占用的对应文件在4K目录。已核对画面与调用路径，未单独替换验证。",
+      "evidence": [
+        "cold01-lowOnline",
+        "uiLive1-setB1",
+        "uiLive1-setB7",
+        "uiLive1-setC5"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254888": {
+      "level": "game",
+      "scope": "display",
+      "summary": "线上多人轮换时实拍。显示银灰跑车车尾，4K 目录单独占用，画面与源视频相符。",
+      "evidence": [
+        "uiLive1-setA3",
+        "uiLive1-setH1",
+        "uiLive1-setH7"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1254884": {
+      "level": "game",
+      "scope": "display",
+      "summary": "轮换时显示橙色跑车正面。标记实验未命中，恢复后在后续进程中实拍并比对。没有该编号新素材在游戏内生效的证据。",
+      "evidence": [
+        "uiLive1-setD7"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    },
+    "v1283062": {
+      "level": "game",
+      "scope": "display",
+      "summary": "线上多人轮换时实拍。显示蓝色跑车前脸，4K 目录单独占用，画面与源视频相符。",
+      "evidence": [
+        "uiLive1-setH3"
+      ],
+      "verifiedVariants": [
+        "4k"
+      ]
+    }
+  },
+  "families": {
+    "loading": {
+      "hot": "loading",
+      "scope": "实测生涯加载图 1259204。同结构的其他编号仍需在具体赛事内核对。"
+    },
+    "decal": {
+      "hot": "decal",
+      "scope": "有车门实拍和选择页分类索引实验。已保存的涂装与其他图案仍需单独核对。"
+    }
+  }
+}

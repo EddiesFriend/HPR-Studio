@@ -1,0 +1,16 @@
+{
+  "msvc": "14.50.35717",
+  "sdk": "10.0.26100.0",
+  "setup": [
+    "-Dallow-noblas=true",
+    "-Dblas-order=blas",
+    "-Dlapack-order=lapack",
+    "-Ddisable-svml=true",
+    "-Ddisable-intel-sort=true",
+    "-Ddisable-highway=true",
+    "-Dcpu-dispatch=AVX2"
+  ],
+  "filename": "numpy-2.3.5-cp312-cp312-win_amd64.whl",
+  "sha256": "b0c81090f6e13d1856718ef18b178943f89f820f2df1ada555e63aef80c20d37",
+  "size": 6244195
+}

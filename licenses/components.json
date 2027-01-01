@@ -1,0 +1,381 @@
+{
+  "platform": "Windows x64",
+  "components": [
+    {
+      "name": "CPython",
+      "version": "3.12.16",
+      "scope": "python-runtime",
+      "url": "https://docs.python.org/3.12/license.html",
+      "notices": [
+        {
+          "file": "CPython/LICENSE.txt",
+          "size": 25066,
+          "sha256": "886a0ead2d89030ee62dbff52b04e47ab91998341295bb9c56fb952b4e081c7a"
+        },
+        {
+          "file": "CPython/INCORPORATED-3.12.16.txt",
+          "url": "https://github.com/python/cpython/blob/v3.12.16/Doc/license.rst#L298",
+          "size": 38036,
+          "sha256": "d4f3b2147ce2d4b6a4671b208523669923778b9a3f609aab753c41d34540698a"
+        },
+        {
+          "file": "CPython/UNICODE-LICENSE-V3.txt",
+          "url": "https://www.unicode.org/license.txt",
+          "size": 1995,
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+        }
+      ]
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "scope": "python-runtime",
+      "url": "https://pypi.org/project/pillow/13.0.0/",
+      "notices": [
+        {
+          "file": "Python/pillow/LICENSE",
+          "size": 78481,
+          "sha256": "988ffe8ab3480b0f4e9a0ab2702bffd73d9fb6b47198043fb3ba101a62fac236"
+        },
+        {
+          "file": "Python/pillow/RAQM-13.0.0.txt",
+          "url": "https://github.com/python-pillow/Pillow/blob/13.0.0/src/thirdparty/raqm/COPYING",
+          "size": 1180,
+          "sha256": "f6baa5c872ed0c35cde377735f930d97a23e08065d87cf34d766b3aad5beed1e"
+        },
+        {
+          "file": "CPython/UNICODE-LICENSE-V3.txt",
+          "url": "https://www.unicode.org/license.txt",
+          "size": 1995,
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+        }
+      ]
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "scope": "python-runtime",
+      "url": "https://pypi.org/project/psutil/7.2.2/",
+      "notices": [
+        {
+          "file": "Python/psutil/LICENSE",
+          "size": 1577,
+          "sha256": "c7adc4d5d1337a548b967421f1fbe258b93033a0417708fd6f4e38f8ecbceb80"
+        }
+      ]
+    },
+    {
+      "name": "pyinstaller",
+      "version": "6.22.3",
+      "scope": "packager-bootloader",
+      "url": "https://pypi.org/project/pyinstaller/6.22.3/",
+      "notices": [
+        {
+          "file": "Python/pyinstaller/COPYING.txt",
+          "size": 32604,
+          "sha256": "0598064c7d2718e38d7914a7d08343b2fa008e3bea9ebba2aa7a6ffa5900dd64"
+        }
+      ]
+    },
+    {
+      "name": "@vue/reactivity",
+      "version": "3.5.48",
+      "scope": "web-runtime",
+      "url": "https://www.npmjs.com/package/@vue/reactivity/v/3.5.48",
+      "notices": [
+        {
+          "file": "Web/@vue/reactivity/LICENSE",
+          "size": 1091,
+          "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+        }
+      ],
+      "declared_license": "MIT"
+    },
+    {
+      "name": "@vue/runtime-core",
+      "version": "3.5.48",
+      "scope": "web-runtime",
+      "url": "https://www.npmjs.com/package/@vue/runtime-core/v/3.5.48",
+      "notices": [
+        {
+          "file": "Web/@vue/runtime-core/LICENSE",
+          "size": 1091,
+          "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+        }
+      ],
+      "declared_license": "MIT"
+    },
+    {
+      "name": "@vue/runtime-dom",
+      "version": "3.5.48",
+      "scope": "web-runtime",
+      "url": "https://www.npmjs.com/package/@vue/runtime-dom/v/3.5.48",
+      "notices": [
+        {
+          "file": "Web/@vue/runtime-dom/LICENSE",
+          "size": 1091,
+          "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+        }
+      ],
+      "declared_license": "MIT"
+    },
+    {
+      "name": "@vue/shared",
+      "version": "3.5.48",
+      "scope": "web-runtime",
+      "url": "https://www.npmjs.com/package/@vue/shared/v/3.5.48",
+      "notices": [
+        {
+          "file": "Web/@vue/shared/LICENSE",
+          "size": 1091,
+          "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+        }
+      ],
+      "declared_license": "MIT"
+    },
+    {
+      "name": "lucide-vue-next",
+      "version": "0.544.0",
+      "scope": "web-runtime",
+      "url": "https://www.npmjs.com/package/lucide-vue-next/v/0.544.0",
+      "notices": [
+        {
+          "file": "Web/lucide-vue-next/LICENSE",
+          "size": 2004,
+          "sha256": "3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e"
+        }
+      ],
+      "declared_license": "ISC"
+    },
+    {
+      "name": "vite",
+      "version": "7.3.8",
+      "scope": "web-transform",
+      "url": "https://www.npmjs.com/package/vite/v/7.3.8",
+      "notices": [
+        {
+          "file": "Web/vite/LICENSE.md",
+          "size": 101176,
+          "sha256": "a77a1c089806b39ad339535bdf3677f636c91d96693e8ad7b11fe733f650ea64"
+        }
+      ],
+      "declared_license": "MIT"
+    },
+    {
+      "name": "vue",
+      "version": "3.5.48",
+      "scope": "web-runtime",
+      "url": "https://www.npmjs.com/package/vue/v/3.5.48",
+      "notices": [
+        {
+          "file": "Web/vue/LICENSE",
+          "size": 1091,
+          "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
+        }
+      ],
+      "declared_license": "MIT"
+    },
+    {
+      "name": "Microsoft.Web.WebView2",
+      "version": "1.0.4258.31",
+      "scope": "webview2-sdk",
+      "url": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4258.31",
+      "notices": [
+        {
+          "file": "WebView2/LICENSE.txt",
+          "size": 1487,
+          "sha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55"
+        },
+        {
+          "file": "WebView2/NOTICE.txt",
+          "size": 3894,
+          "sha256": "106423785c5b7eba0a8e61d1837f2132e9c828e20ad530f565d981c1df60dd90"
+        }
+      ],
+      "sdk_binary_sha256": {
+        "Microsoft.Web.WebView2.Core.dll": "d60e6e94245078cb56e44ebd5f360dc04bf18e460136be93bfc4cfca43b98505",
+        "WebView2Loader.dll": "3426dcc55fdfb8b5e7ac623cf33b4ccf283fbf68a0c5a65bddfdb4d749a8abee"
+      }
+    },
+    {
+      "name": "OpenSSL",
+      "version": "3.5.10",
+      "scope": "python-native",
+      "notices": [
+        {
+          "file": "Native/OpenSSL-3.5.10/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.10/LICENSE.txt",
+          "size": 10175,
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        }
+      ]
+    },
+    {
+      "name": "libffi",
+      "version": "3.8.3",
+      "scope": "python-native-notice-reference",
+      "notices": [
+        {
+          "file": "Native/libffi-3.8.3/LICENSE",
+          "url": "https://raw.githubusercontent.com/libffi/libffi/v3.8.3/LICENSE",
+          "size": 1132,
+          "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c"
+        }
+      ],
+      "version_basis": "Reference notice source, no byte-for-byte release archive identification."
+    },
+    {
+      "name": "zlib",
+      "version": "1.4",
+      "scope": "python-native",
+      "notices": [
+        {
+          "file": "Native/zlib-1.4/LICENSE",
+          "url": "https://raw.githubusercontent.com/madler/zlib/v1.4/LICENSE",
+          "size": 1002,
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+        }
+      ]
+    },
+    {
+      "name": "Expat",
+      "version": "2.9.0",
+      "scope": "python-native",
+      "notices": [
+        {
+          "file": "Native/Expat-2.9.0/COPYING",
+          "url": "https://raw.githubusercontent.com/libexpat/libexpat/R_2_9_0/expat/COPYING",
+          "size": 1144,
+          "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87"
+        }
+      ]
+    },
+    {
+      "name": "CPython-support",
+      "version": "20261208",
+      "scope": "python-native-notice-reference",
+      "notices": [
+        {
+          "file": "Native/CPython-support-20261208/LICENSE.bzip2.txt",
+          "url": "https://raw.githubusercontent.com/astral-sh/python-build-standalone/20261208/LICENSE.bzip2.txt",
+          "size": 1743,
+          "sha256": "1f38bbc7caacafd65169276d759c0d88c991b753b643ce35d0e45ea1971dd441"
+        },
+        {
+          "file": "Native/CPython-support-20261208/LICENSE.liblzma.txt",
+          "url": "https://raw.githubusercontent.com/astral-sh/python-build-standalone/20261208/LICENSE.liblzma.txt",
+          "size": 660,
+          "sha256": "9a4062de0a2c388a98cf35a35d348b62fa97c838a71c3c28ee1a2d7d0a565b02"
+        },
+        {
+          "file": "Native/CPython-support-20261208/LICENSE.mpdecimal.txt",
+          "url": "https://raw.githubusercontent.com/astral-sh/python-build-standalone/20261208/LICENSE.mpdecimal.txt",
+          "size": 1284,
+          "sha256": "669512af7219f58be03a398766d7c9da11a3b3df9d3f05cb74c5ceca25c8da3b"
+        },
+        {
+          "file": "Native/CPython-support-20261208/LICENSE.sqlite.txt",
+          "url": "https://raw.githubusercontent.com/astral-sh/python-build-standalone/20261208/LICENSE.sqlite.txt",
+          "size": 1481,
+          "sha256": "38bef3d28b24f145ea293bd3b6eb4b20396982abc8303128fb493986ea5bc719"
+        }
+      ],
+      "version_basis": "Reference notice source, no byte-for-byte release archive identification."
+    },
+    {
+      "name": "ffmpeg",
+      "version": "9.1",
+      "scope": "media",
+      "notice": "media-runtime/licenses/NOTICE.md",
+      "origin": {
+        "name": "ffmpeg",
+        "url": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+        "sha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+        "size": 12557532
+      },
+      "source": {
+        "name": "ffmpeg",
+        "url": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+        "sha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+        "size": 12557532
+      },
+      "notices": [
+        {
+          "file": "media-runtime/licenses/FFmpeg/ADDITIONAL-NOTICES-9.1.txt",
+          "url": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+          "size": 26086,
+          "sha256": "161c58de667abf74f4672b61210c8c5f7a665955c94f86c0c61b67519d20716f"
+        }
+      ]
+    },
+    {
+      "name": "av",
+      "version": "19.1.0",
+      "scope": "media",
+      "notice": "media-runtime/licenses/NOTICE.md",
+      "origin": {
+        "name": "av",
+        "url": "https://conda.anaconda.org/conda-forge/win-64/av-19.1.0-np2py312he4a3fa3_0.conda",
+        "sha256": "eb5fdc5e2df1992210280aec8a0d721e786fbeaa905c7d283b4e624ae450203f",
+        "size": 848603
+      },
+      "source": {
+        "name": "av_source",
+        "url": "https://files.pythonhosted.org/packages/63/8f/2fde0455ca6da60fbb9a6f0e0d6b90f969ebd017207ffe83f4b5991513aa/av-19.1.0.tar.gz",
+        "sha256": "ad3b5d28670c1fe1ea8d4754f723ed9a05748fc882ff1af41455c9c76e6262b8",
+        "size": 4253410
+      }
+    },
+    {
+      "name": "dav1d",
+      "version": "1.5.5",
+      "scope": "media",
+      "notice": "media-runtime/licenses/NOTICE.md",
+      "origin": {
+        "name": "dav1d",
+        "url": "https://conda.anaconda.org/conda-forge/win-64/libdav1d7-1.5.5-h7a3f0e1_0.conda",
+        "sha256": "51e0bb208b7a2209b74e3169eb28fd3c2ccc7748f9c8e636769f0e509180f23f",
+        "size": 713337
+      },
+      "source": {
+        "name": "dav1d_source",
+        "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.gz",
+        "sha256": "76ad07ab121d68407b64a6f50f540c90ca0b066d178bdc9adbea14acf4ce25a9",
+        "size": 1770880
+      }
+    },
+    {
+      "name": "zlib",
+      "version": "1.4",
+      "scope": "media",
+      "notice": "media-runtime/licenses/NOTICE.md",
+      "origin": {
+        "name": "zlib",
+        "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+        "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+        "size": 1507140
+      },
+      "source": {
+        "name": "zlib",
+        "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+        "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+        "size": 1507140
+      }
+    },
+    {
+      "name": "numpy",
+      "version": "2.3.5",
+      "scope": "numerical",
+      "notice": "media-runtime/licenses/NOTICE.md",
+      "source": {
+        "name": "numpy",
+        "version": "2.3.5",
+        "filename": "numpy-2.3.5.tar.gz",
+        "sha256": "784db1dcdab56bf0517743e746dfb0f885fc68d948aba86eeec2cba234bdf1c0",
+        "url": "https://files.pythonhosted.org/packages/76/65/21b3bc86aac7b8f2862db1e808f1ea22b028e30a225a34a5ede9bf8678f2/numpy-2.3.5.tar.gz",
+        "size": 20584950
+      }
+    }
+  ],
+  "scope": "Only for the indicated Windows x64 editions. Third-party use is subject to respective terms."
+}

@@ -1,0 +1,850 @@
+key	internal_id	caption	caption_en
+Primitives/D/Basic_shapes_BasicShapes50	B9_0C_35_48	双曲方形 · 小圆角	Concave square · soft corners
+Primitives/D/Basic_shapes_BasicShapes49	FF_03_5D_C1	双曲方形 · 实心	Concave square · solid
+Primitives/D/Basic_shapes_BasicShapes48	BE_15_82_43	弧边矩形 · 粗框	Bowed rectangle · heavy outline
+Primitives/D/Basic_shapes_BasicShapes47	6A_7B_87_7E	弧边矩形 · 中框	Bowed rectangle · medium outline
+Primitives/D/Basic_shapes_BasicShapes46	00_21_EE_F5	弧边矩形 · 细框	Bowed rectangle · fine outline
+Primitives/D/Basic_shapes_BasicShapes45	FF_C9_24_B3	弧边矩形 · 大圆角	Bowed rectangle · rounded
+Primitives/D/Basic_shapes_BasicShapes44	95_93_4D_38	弧边矩形 · 小圆角	Bowed rectangle · soft corners
+Primitives/D/Basic_shapes_BasicShapes43	01_18_B1_3E	弧边矩形 · 实心	Bowed rectangle · solid
+Primitives/D/Basic_shapes_BasicShapes42	34_9A_16_4C	扁圆 · 粗框	Oval · heavy outline
+Primitives/D/Basic_shapes_BasicShapes41	D2_B6_B1_0D	扁圆 · 中框	Oval · medium outline
+Primitives/D/Basic_shapes_BasicShapes40	A1_28_B5_81	扁圆 · 细框	Oval · fine outline
+Primitives/D/Basic_shapes_BasicShapes39	21_22_E0_FE	扁圆 · 大圆角	Oval · rounded
+Primitives/D/Basic_shapes_BasicShapes38	60_34_3F_7C	扁圆 · 小圆角	Oval · soft corners
+Primitives/D/Basic_shapes_BasicShapes37	B0_9F_56_25	扁圆 · 实心	Oval · solid
+Primitives/D/Basic_shapes_BasicShapes36	DA_C5_3F_AE	拱形 · 粗框	Arch · heavy outline
+Primitives/D/Basic_shapes_BasicShapes35	25_2D_F5_E8	拱形 · 中框	Arch · medium outline
+Primitives/D/Basic_shapes_BasicShapes34	4F_77_9C_63	拱形 · 细框	Arch · fine outline
+Primitives/D/Basic_shapes_BasicShapes33	DB_FC_60_65	拱形 · 大圆角	Arch · rounded
+Primitives/D/Basic_shapes_BasicShapes32	EE_7E_C7_17	拱形 · 小圆角	Arch · soft corners
+Primitives/D/Basic_shapes_BasicShapes31	08_52_60_56	拱形 · 实心	Arch · solid
+Primitives/D/Basic_shapes_BasicShapes30	7B_CC_64_DA	十字 · 粗框	Cross · heavy outline
+Primitives/D/Basic_shapes_BasicShapes29	3D_C3_0C_53	十字 · 中框	Cross · medium outline
+Primitives/D/Basic_shapes_BasicShapes28	7C_D5_D3_D1	十字 · 细框	Cross · fine outline
+Primitives/D/Basic_shapes_BasicShapes27	A0_31_0F_24	十字 · 大圆角	Cross · rounded
+Primitives/D/Basic_shapes_BasicShapes26	CA_6B_66_AF	十字 · 小圆角	Cross · soft corners
+Primitives/D/Basic_shapes_BasicShapes25	35_83_AC_E9	十字 · 实心	Cross · solid
+Primitives/D/Basic_shapes_BasicShapes24	5F_D9_C5_62	五角星 · 粗框	Star · heavy outline
+Primitives/D/Basic_shapes_BasicShapes23	CB_52_39_64	五角星 · 中框	Star · medium outline
+Primitives/D/Basic_shapes_BasicShapes22	FE_D0_9E_16	五角星 · 细框	Star · fine outline
+Primitives/D/Basic_shapes_BasicShapes21	18_FC_39_57	五角星 · 大圆角	Star · rounded
+Primitives/B/Curving_shapes_CurvingShapes27	1E_A8_68_AE	四分之一弧 · 宽边	Wide quarter arc
+Primitives/B/Curving_shapes_CurvingShapes25	67_C0_3C_25	半圆弧 · 宽边	Wide half arc
+Primitives/B/Curving_shapes_CurvingShapes20	54_71_B8_E0	斜切扇形	Cut sector
+Primitives/B/Curving_shapes_CurvingShapes19	76_BB_79_8A	四分之一环 · 加粗	Heavy quarter ring
+Primitives/B/Curving_shapes_CurvingShapes17	3D_91_8F_7D	半圆环 · 加粗	Heavy half ring
+Primitives/B/Curving_shapes_CurvingShapes16	7C_87_50_FF	渐尖弧 · 短	Short tapered arc
+Primitives/B/Curving_shapes_CurvingShapes15	C5_73_39_47	渐尖弧 · 细	Thin tapered arc
+Primitives/B/Curving_shapes_CurvingShapes11	B0_F9_DA_E7	渐尖半弧 · 细	Thin tapered half arc
+Primitives/B/Curving_shapes_CurvingShapes10	C3_67_DE_6B	渐尖半弧 · 中	Medium tapered half arc
+Primitives/B/Curving_shapes_CurvingShapes07	E2_23_4E_FB	渐尖弧 · 宽	Wide tapered arc
+Primitives/D/Basic_shapes_BasicShapes20	6B_62_3D_DB	五角星 · 小圆角	Star · soft corners
+Primitives/D/Basic_shapes_BasicShapes19	50_6C_91_B6	五角星 · 实心	Star · solid
+Primitives/D/Basic_shapes_BasicShapes18	11_7A_4E_34	菱形 · 粗框	Diamond · heavy outline
+Primitives/D/Basic_shapes_BasicShapes17	12_87_8E_95	菱形 · 中框	Diamond · medium outline
+Primitives/D/Basic_shapes_BasicShapes16	78_DD_E7_1E	菱形 · 细框	Diamond · fine outline
+Primitives/D/Basic_shapes_BasicShapes15	87_35_2D_58	菱形 · 大圆角	Diamond · rounded
+Primitives/D/Basic_shapes_BasicShapes14	ED_6F_44_D3	菱形 · 小圆角	Diamond · soft corners
+Primitives/D/Basic_shapes_BasicShapes13	79_E4_B8_D5	菱形 · 实心	Diamond · solid
+Primitives/D/Basic_shapes_BasicShapes12	4C_66_1F_A7	三角形 · 粗框	Triangle · heavy outline
+Primitives/D/Basic_shapes_BasicShapes11	AA_4A_B8_E6	三角形 · 中框	Triangle · medium outline
+Primitives/D/Basic_shapes_BasicShapes10	D9_D4_BC_6A	三角形 · 细框	Triangle · fine outline
+Primitives/D/Basic_shapes_BasicShapes09	9F_DB_D4_E3	三角形 · 大圆角	Triangle · rounded
+Primitives/D/Basic_shapes_BasicShapes08	DE_CD_0B_61	三角形 · 小圆角	Triangle · soft corners
+Primitives/D/Basic_shapes_BasicShapes07	0E_66_62_38	三角形 · 实心	Triangle · solid
+Primitives/D/Basic_shapes_BasicShapes06	64_3C_0B_B3	正方形 · 粗框	Square · heavy outline
+Primitives/D/Basic_shapes_BasicShapes05	9B_D4_C1_F5	正方形 · 中框	Square · medium outline
+Primitives/D/Basic_shapes_BasicShapes04	F1_8E_A8_7E	正方形 · 细框	Square · fine outline
+Primitives/D/Basic_shapes_BasicShapes03	65_05_54_78	正方形 · 大圆角	Square · rounded
+Primitives/D/Basic_shapes_BasicShapes02	50_87_F3_0A	正方形 · 小圆角	Square · soft corners
+Primitives/D/Basic_shapes_BasicShapes01	B6_AB_54_4B	正方形 · 实心	Square · solid
+Primitives/B/Curving_shapes_CurvingShapes06	A3_35_91_79	渐尖半弧 · 宽	Wide tapered half arc
+Primitives/B/Curving_shapes_CurvingShapes03	4D_3E_ED_77	四分之一圆	Quarter circle
+Primitives/E/Basic_shapes_BasicShapes88	C9_0A_EC_49	圆环 · 粗框	Ring · heavy outline
+Primitives/E/Basic_shapes_BasicShapes87	19_A1_85_10	圆环 · 中框	Ring · medium outline
+Primitives/E/Basic_shapes_BasicShapes86	73_FB_EC_9B	圆环 · 细框	Ring · fine outline
+Primitives/E/Basic_shapes_BasicShapes85	8C_13_26_DD	圆形 · 实心	Circle · solid
+Primitives/E/Basic_shapes_BasicShapes84	E6_49_4F_56	平行四边形 · 粗框	Parallelogram · heavy outline
+Primitives/E/Basic_shapes_BasicShapes83	72_C2_B3_50	平行四边形 · 中框	Parallelogram · medium outline
+Primitives/E/Basic_shapes_BasicShapes82	47_40_14_22	平行四边形 · 细框	Parallelogram · fine outline
+Primitives/E/Basic_shapes_BasicShapes81	A1_6C_B3_63	平行四边形 · 大圆角	Parallelogram · rounded
+Primitives/E/Basic_shapes_BasicShapes80	D2_F2_B7_EF	平行四边形 · 小圆角	Parallelogram · soft corners
+Primitives/E/Basic_shapes_BasicShapes79	24_F1_10_B5	平行四边形 · 实心	Parallelogram · solid
+Primitives/E/Basic_shapes_BasicShapes78	65_E7_CF_37	八边形 · 粗框	Octagon · heavy outline
+Primitives/E/Basic_shapes_BasicShapes77	B9_03_13_C2	八边形 · 中框	Octagon · medium outline
+Primitives/E/Basic_shapes_BasicShapes76	D3_59_7A_49	八边形 · 细框	Octagon · fine outline
+Primitives/E/Basic_shapes_BasicShapes75	2C_B1_B0_0F	八边形 · 大圆角	Octagon · rounded
+Primitives/E/Basic_shapes_BasicShapes74	46_EB_D9_84	八边形 · 小圆角	Octagon · soft corners
+Primitives/E/Basic_shapes_BasicShapes73	D2_60_25_82	八边形 · 实心	Octagon · solid
+Primitives/E/Basic_shapes_BasicShapes72	E7_E2_82_F0	五边形 · 粗框	Pentagon · heavy outline
+Primitives/E/Basic_shapes_BasicShapes71	01_CE_25_B1	五边形 · 中框	Pentagon · medium outline
+Primitives/E/Basic_shapes_BasicShapes70	72_50_21_3D	五边形 · 细框	Pentagon · fine outline
+Primitives/E/Basic_shapes_BasicShapes69	34_5F_49_B4	五边形 · 大圆角	Pentagon · rounded
+Primitives/E/Basic_shapes_BasicShapes68	75_49_96_36	五边形 · 小圆角	Pentagon · soft corners
+Primitives/E/Basic_shapes_BasicShapes67	18_60_D2_94	五边形 · 实心	Pentagon · solid
+Primitives/E/Basic_shapes_BasicShapes66	72_3A_BB_1F	直角三角形 · 粗框	Right triangle · heavy outline
+Primitives/E/Basic_shapes_BasicShapes65	8D_D2_71_59	直角三角形 · 中框	Right triangle · medium outline
+Primitives/E/Basic_shapes_BasicShapes64	E7_88_18_D2	直角三角形 · 细框	Right triangle · fine outline
+Primitives/E/Basic_shapes_BasicShapes63	73_03_E4_D4	直角三角形 · 大圆角	Right triangle · rounded
+Primitives/E/Basic_shapes_BasicShapes62	46_81_43_A6	直角三角形 · 小圆角	Right triangle · soft corners
+Primitives/E/Basic_shapes_BasicShapes61	A0_AD_E4_E7	直角三角形 · 实心	Right triangle · solid
+Primitives/C/VisceralAdditions_1024x1024_Primitive_Triangle	F6_B4_77_55	大三角形	Large triangle
+Primitives/C/VisceralAdditions_1024x1024_Primitive_Square	12_0B_D2_93	大正方形	Large square
+Primitives/C/VisceralAdditions_1024x1024_Primitive_Circle	A1_41_6F_48	大圆形	Large circle
+Primitives/C/Shapes_4096x4096_primitive29	1B_AB_3B_F4	螺旋线	Spiral
+Primitives/C/Shapes_4096x4096_primitive26	16_BA_AA_66	同心圆靶	Bullseye
+Primitives/C/Shapes_4096x4096_primitive25	DB_DA_BB_2E	倒 T 形 · 粗	Inverted T · bold
+Primitives/C/Shapes_4096x4096_primitive24	EE_58_1C_5C	大五角星	Large star
+Primitives/C/Shapes_4096x4096_primitive21	DD_E9_98_99	S 形曲线	S curve
+Primitives/C/Shapes_4096x4096_primitive19	B9_18_3E_96	斜十字	Diagonal cross
+Primitives/C/Shapes_4096x4096_primitive17	F2_32_C8_61	屋顶五边形	Roof pentagon
+Primitives/C/Shapes_4096x4096_primitive16	B3_24_17_E3	新月	Crescent
+Primitives/C/Shapes_4096x4096_primitive15	88_B2_48_69	直角圆弯	Rounded elbow
+Primitives/C/Shapes_4096x4096_primitive14	E2_E8_21_E2	水滴	Water drop
+Primitives/C/Shapes_4096x4096_primitive13	44_EB_06_EA	纵向菱形	Tall diamond
+Primitives/C/Shapes_4096x4096_primitive09	C8_A9_C7_CC	四分之一弧 · 细边	Thin quarter arc
+Primitives/C/Shapes_4096x4096_2_stripe40	4C_C4_5F_5C	倒 T 形 · 细	Inverted T · thin
+Primitives/C/Shapes_4096x2048_stripe37	02_67_6A_F9	弯折条纹	Bent stripe
+Primitives/C/Shapes_4096x2048_primitive30	79_38_42_B6	波浪线	Wave
+Primitives/C/Shapes_4096x2048_primitive22	5E_68_35_0A	折返曲线	Hairpin curve
+Primitives/C/Shapes_4096x2048_primitive20	FE_7F_F5_2E	圆角短条	Rounded bar
+Primitives/E/Basic_shapes_BasicShapes60	D3_33_E0_6B	梯形 · 粗框	Trapezoid · heavy outline
+Primitives/E/Basic_shapes_BasicShapes59	E8_3D_4C_06	梯形 · 中框	Trapezoid · medium outline
+Primitives/E/Basic_shapes_BasicShapes58	A9_2B_93_84	梯形 · 细框	Trapezoid · fine outline
+Primitives/E/Basic_shapes_BasicShapes57	79_80_FA_DD	梯形 · 大圆角	Trapezoid · rounded
+Primitives/E/Basic_shapes_BasicShapes56	13_DA_93_56	梯形 · 小圆角	Trapezoid · soft corners
+Primitives/E/Basic_shapes_BasicShapes55	EC_32_59_10	梯形 · 实心	Trapezoid · solid
+Primitives/E/Basic_shapes_BasicShapes54	86_68_30_9B	双曲方形 · 粗框	Concave square · heavy outline
+Primitives/E/Basic_shapes_BasicShapes53	12_E3_CC_9D	双曲方形 · 中框	Concave square · medium outline
+Primitives/E/Basic_shapes_BasicShapes52	27_61_6B_EF	双曲方形 · 细框	Concave square · fine outline
+Primitives/E/Basic_shapes_BasicShapes51	C1_4D_CC_AE	双曲方形 · 大圆角	Concave square · rounded
+Primitives/C/Shapes_4096x2048_primitive11	5C_EB_34_D7	弯月条纹	Crescent stripe
+Primitives/C/Shapes_4096x2048_primitive10	E7_44_10_3B	折线弧角	Bent arc
+Primitives/C/Shapes_4096x1024_primitive28	D7_03_B9_9C	楔形	Wedge
+Primitives/C/Shapes_4096x1024_primitive18	01_24_C4_0E	水平线	Horizontal line
+Primitives/C/Gradients_shape10	76_40_65_C0	柔边斜线	Soft diagonal
+Primitives/C/Gradients_shape9	9C_F2_16_89	纵向渐变圆	Vertical fade circle
+Primitives/C/Gradients_shape8	A9_70_B1_FB	内透渐变圆	Hollow fade circle
+Primitives/C/Gradients_shape7	A4_61_20_69	渐变三角 · 左	Gradient triangle · left
+Primitives/C/Gradients_shape6	D7_FF_24_E5	渐变三角 · 右	Gradient triangle · right
+Primitives/C/Gradients_shape5	31_D3_83_A4	柔边弧带	Soft curved band
+Primitives/C/Gradients_shape4	70_C5_5C_26	柔边三角	Soft triangle
+Primitives/C/Gradients_shape3	AF_3A_C3_19	柔边圆弧	Soft arc
+Primitives/C/Gradients_shape2	C5_60_AA_92	柔边方形	Soft square
+Primitives/C/Gradients_shape1	3A_88_60_D4	柔边直角	Soft right angle
+Primitives/C/Gradients_Radialgradient2	45_BD_73_50	柔边圆形	Soft circle
+Primitives/C/Gradients_Radialgradient	9C_D9_42_17	径向渐变	Radial gradient
+Primitives/C/Curving_shapes_CurvingShapes40	DA_6E_4F_4B	斜切转角	Beveled corner
+Primitives/C/Curving_shapes_CurvingShapes39	5A_64_1A_34	圆弧转角	Rounded corner
+Primitives/C/Curving_shapes_CurvingShapes38	29_FA_1E_B8	斜切钩形	Angled hook
+Primitives/C/Curving_shapes_CurvingShapes37	24_EB_8F_2A	半圆钩	Semicircle hook
+Primitives/C/Curving_shapes_CurvingShapes36	65_FD_50_A8	厚半圆环	Thick half ring
+Primitives/C/Curving_shapes_CurvingShapes35	5E_6B_0F_22	厚斜切环	Thick beveled ring
+Primitives/C/Curving_shapes_CurvingShapes34	34_31_66_A9	粗圆弧转角	Heavy curved corner
+Primitives/C/Curving_shapes_CurvingShapes33	92_32_41_A1	粗斜切转角	Heavy beveled corner
+Primitives/C/Curving_shapes_CurvingShapes32	F8_68_28_2A	粗斜切弧	Heavy beveled arc
+Primitives/C/Curving_shapes_CurvingShapes31	35_08_39_62	标准圆弧	Classic arc
+Primitives/C/Curving_shapes_CurvingShapes29	6A_E4_F8_77	厚半圆弧	Thick half arc
+Primitives/C/Curving_shapes_CurvingShapes28	00_BE_91_FC	加粗扇形	Heavy sector
+Primitives/E/Paint_Spats_paintspats4	0A_A9_6D_A4	绕线喷漆	Swirled spray paint
+Primitives/E/Paint_Spats_paintspats3	B5_6E_27_AB	放射喷漆	Radial spray paint
+Primitives/E/Paint_Spats_paintspats2	F4_78_F8_29	点状喷漆	Spray dots
+Primitives/E/Paint_Spats_Paintspats1	CB_2B_CB_C7	大片喷漆	Wide spray paint
+Primitives/E/Paint_Spats_paintshpats11	AF_B8_D8_E3	长滴挂漆	Long hanging paint
+Primitives/E/Paint_Spats_paintshpats10	DC_26_DC_6F	短滴挂漆	Short hanging paint
+Primitives/E/Paint_Spats_paintshpats9	FB_8C_62_49	长竖滴漆	Long vertical drips
+Primitives/E/Paint_Spats_paintshpats8	BA_9A_BD_CB	短竖滴漆	Short vertical drips
+Primitives/E/Paint_Spats_paintshpats7	E8_53_E2_A0	多股流漆	Multiple drips
+Primitives/E/Paint_Spats_paintshpats6	82_09_8B_2B	单股流漆	Single drip
+Primitives/E/Paint_Spats_paintshpats5	7D_E1_41_6D	螺旋喷漆	Spiral spray paint
+Primitives/E/Basic_shapes_BasicShapes89	88_1C_33_CB	切边斜方块	Cut diamond
+Shapes/A/Underground_Wraps_red_flames	7E_BE_32_11	描边火球	Outlined fireball
+Shapes/A/Undercover_wraps_part2_flames_12	DA_99_EB_13	火焰 12	Flame 12
+Shapes/A/Undercover_wraps_part2_flames_11	17_F9_FA_5B	火焰 11	Flame 11
+Shapes/A/Undercover_wraps_part2_flames_10	A4_DC_07_7F	火焰 10	Flame 10
+Shapes/A/Undercover_wraps_part2_flames_9	0A_31_56_57	火焰 9	Flame 9
+Shapes/A/Undercover_wraps_part2_flames_8	79_AF_52_DB	火焰 8	Flame 8
+Shapes/A/Undercover_wraps_part2_flames_7	74_BE_C3_49	火焰 7	Flame 7
+Shapes/A/Undercover_wraps_flames_4	73_ED_B7_47	火焰 4	Flame 4
+Shapes/A/Undercover_wraps_flames_3	93_F2_33_B1	火焰 3	Flame 3
+Shapes/A/Undercover_wraps_flames_2	F9_A8_5A_3A	火焰 2	Flame 2
+Shapes/A/Undercover_wraps_flames_1	06_40_90_7C	火焰 1	Flame 1
+Shapes/A/Stickers_4096x4096(task2)_fixed_drag_CHARGER69	C3_0A_8B_87	Charger 69 火焰	Charger 69 flames
+Shapes/A/Shapes_4096x4096_2_swoosh	6E_E0_52_FA	卷叶花纹	Leaf scroll
+Shapes/A/Shapes_4096x2048_curls	4D_44_5C_E7	对称花纹	Mirror ornament
+Shapes/A/Shapes_4096x2048_arabesque10	84_D6_43_A6	蔓藤花纹 10	Arabesque 10
+Shapes/A/Shapes_4096x2048_arabesque09	DB_1D_46_28	蔓藤花纹 9	Arabesque 9
+Shapes/A/Shapes_4096x2048_arabesque08	B1_47_2F_A3	蔓藤花纹 8	Arabesque 8
+Shapes/A/Shapes_4096x2048_arabesque07	97_1A_08_38	蔓藤花纹 7	Arabesque 7
+Shapes/A/Shapes_4096x2048_arabesque06	A2_98_AF_4A	蔓藤花纹 6	Arabesque 6
+Shapes/A/Shapes_4096x2048_arabesque05	44_B4_08_0B	蔓藤花纹 5	Arabesque 5
+Shapes/A/Shapes_4096x2048_arabesque04	37_2A_0C_87	蔓藤花纹 4	Arabesque 4
+Shapes/A/Shapes_4096x2048_arabesque03	88_ED_46_88	蔓藤花纹 3	Arabesque 3
+Shapes/A/Shapes_4096x2048_arabesque02	C9_FB_99_0A	蔓藤花纹 2	Arabesque 2
+Shapes/A/Shapes_4096x2048_arabesque01	FE_22_73_2C	蔓藤花纹 1	Arabesque 1
+Shapes/A/rust2_FadedPaint	93_8B_A8_AB	斑驳旧漆	Weathered paint
+Shapes/A/rust2_Edge2	C2_68_58_AA	锈蚀边缘 2	Rusty edge 2
+Shapes/A/rust2_Edge	62_AA_59_B5	锈蚀边缘 1	Rusty edge 1
+Shapes/A/rust_RustStreaks4	8A_97_FD_FB	锈痕 4	Rust streak 4
+Shapes/A/rust_RustStreaks3	C2_FC_DD_F4	锈痕 3	Rust streak 3
+Shapes/A/rust_RustStreaks2	16_EF_EC_F2	锈痕 2	Rust streak 2
+Shapes/A/rust_RustStreaks	8D_43_36_E0	锈痕 1	Rust streak 1
+Shapes/A/rust_RustSolid3	1E_E6_0F_6F	锈斑 3	Rust patch 3
+Shapes/A/rust_RustSolid2	B9_24_18_54	锈斑 2	Rust patch 2
+Shapes/A/rust_RustSolid	2A_17_1D_8B	锈斑 1	Rust patch 1
+Shapes/A/rust_RustPart2	65_C8_CC_CF	局部锈迹 2	Rust detail 2
+Shapes/A/rust_RustPart	F7_BF_5E_3C	局部锈迹 1	Rust detail 1
+Shapes/A/rust_RustFlake4	C2_08_67_42	剥落锈迹 4	Rust flakes 4
+Shapes/A/rust_RustFlake3	D5_BB_89_B4	剥落锈迹 3	Rust flakes 3
+Shapes/A/rust_RustFlake2	18_6C_D5_B5	剥落锈迹 2	Rust flakes 2
+Shapes/A/rust_RustFlake	81_0A_B2_CF	剥落锈迹 1	Rust flakes 1
+Shapes/B/Vector_Shapes_shape_9	38_93_61_6D	矢量切面 9	Vector facets 9
+Shapes/B/Vector_Shapes_shape_8	52_C9_08_E6	矢量切面 8	Vector facets 8
+Shapes/B/Vector_Shapes_shape_7	74_94_2F_7D	矢量切面 7	Vector facets 7
+Shapes/B/Vector_Shapes_shape_6	C3_74_BE_3D	矢量切面 6	Vector facets 6
+Shapes/B/Vector_Shapes_shape_5	25_58_19_7C	矢量切面 5	Vector facets 5
+Shapes/B/Vector_Shapes_shape_4	56_C6_1D_F0	矢量切面 4	Vector facets 4
+Shapes/B/Vector_Shapes_shape_3	E9_01_57_FF	矢量切面 3	Vector facets 3
+Shapes/B/Vector_Shapes_shape_2	A8_17_88_7D	矢量切面 2	Vector facets 2
+Shapes/B/Vector_Shapes_shape_1	11_E3_E1_C5	矢量切面 1	Vector facets 1
+Shapes/B/Vector_Shapes_round_shape3	D6_10_C5_01	分段圆环 3	Segmented ring 3
+Shapes/B/Vector_Shapes_round_shape	BD_53_E9_AE	分段圆环 1	Segmented ring 1
+Shapes/B/Vector_Shapes_round_shape_2	78_B9_78_BB	分段圆环 2	Segmented ring 2
+Shapes/B/Vector_Shapes_Polygons	CF_E6_23_1A	不规则多边形 1	Irregular polygon 1
+Shapes/B/Vector_Shapes_polygons_8	6D_3B_57_E5	不规则多边形 8	Irregular polygon 8
+Shapes/B/Vector_Shapes_polygons_7	60_2A_C6_77	不规则多边形 7	Irregular polygon 7
+Shapes/B/Vector_Shapes_polygons_5	D9_F9_6B_54	不规则多边形 5	Irregular polygon 5
+Shapes/B/Vector_Shapes_polygons_4	B3_A3_02_DF	不规则多边形 4	Irregular polygon 4
+Shapes/B/Vector_Shapes_polygons_3	27_28_FE_D9	不规则多边形 3	Irregular polygon 3
+Shapes/B/Vector_Shapes_polygons_2	12_AA_59_AB	不规则多边形 2	Irregular polygon 2
+Shapes/B/Vector_Shapes_polygon_6	F3_DA_DC_CE	不规则多边形 6	Irregular polygon 6
+Shapes/B/Tears_and_rips_TEARS_AND_RIPS_8	02_61_0D_05	撕裂 · 破洞 2	Torn hole 2
+Shapes/B/Tears_and_rips_TEARS_AND_RIPS_7	0F_70_9C_97	撕裂 · 破洞 1	Torn hole 1
+Shapes/B/Tears_and_rips_TEARS_AND_RIPS_6	4E_66_43_15	撕裂 · 边缘	Torn edge
+Shapes/B/Tears_and_rips_TEARS_AND_RIPS_4	33_CB_7B_FA	抓痕 · 四道	Four scratches
+Shapes/B/Tears_and_rips_TEARS_AND_RIPS_3	8C_0C_31_F5	抓痕 · 单道	Single scratch
+Shapes/B/Tears_and_rips_TEARS_AND_RIPS_2	FF_92_35_79	抓痕 · 三道	Three scratches
+Shapes/B/Tears_and_rips_TEARS_AND_RIPS_1	19_BE_92_38	抓痕 · 平行	Parallel scratches
+Shapes/B/Combination_Shapes_CombinationShapes12	09_6F_4E_96	锯齿组合纹 12	Sawtooth 12
+Shapes/B/Combination_Shapes_CombinationShapes11	B0_9B_27_2E	锯齿组合纹 11	Sawtooth 11
+Shapes/B/Combination_Shapes_CombinationShapes10	DA_C1_4E_A5	锯齿组合纹 10	Sawtooth 10
+Shapes/B/Combination_Shapes_CombinationShapes09	85_0A_4B_2B	锯齿组合纹 9	Sawtooth 9
+Shapes/B/Combination_Shapes_CombinationShapes08	EF_50_22_A0	断线组合纹 8	Broken lines 8
+Shapes/B/Combination_Shapes_CombinationShapes07	C9_0D_05_3B	断线组合纹 7	Broken lines 7
+Shapes/B/Combination_Shapes_CombinationShapes06	72_A2_21_D7	断线组合纹 6	Broken lines 6
+Shapes/B/Combination_Shapes_CombinationShapes05	94_8E_86_96	断线组合纹 5	Broken lines 5
+Shapes/B/Combination_Shapes_CombinationShapes04	E7_10_82_1A	横线组合纹 4	Horizontal lines 4
+Shapes/B/Combination_Shapes_CombinationShapes03	58_D7_C8_15	横线组合纹 3	Horizontal lines 3
+Shapes/B/Combination_Shapes_CombinationShapes02	19_C1_17_97	横线组合纹 2	Horizontal lines 2
+Shapes/B/Combination_Shapes_CombinationShapes01	A0_35_7E_2F	横线组合纹 1	Horizontal lines 1
+Shapes/B/Broken_glass_Broken_Glass_2	78_32_26_5E	碎玻璃 · 密	Shattered glass · dense
+Shapes/B/Broken_glass_Broken_Glass_	48_74_9B_85	碎玻璃 · 疏	Shattered glass · sparse
+Shapes/C/cy_stickers_4096X4096_3_marker_x	FE_80_BC_8E	涂鸦叉号	Graffiti X
+Shapes/C/cy_stickers_4096X4096_3_marker_star	17_21_DF_0B	涂鸦五角星	Graffiti star
+Shapes/D/Brush_Strokes_Burshstroke13	61_5C_9B_C4	笔触 13	Brush stroke 13
+Shapes/D/Brush_Strokes_Brush_stroke_16	AF_0E_7A_B0	笔触 16	Brush stroke 16
+Shapes/D/Brush_Strokes_Brush_stroke_15	16_FA_13_08	笔触 15	Brush stroke 15
+Shapes/D/Brush_Strokes_Brush_stroke_14	7C_A0_7A_83	笔触 14	Brush stroke 14
+Shapes/D/Brush_Strokes_Brush_stroke_12	9C_98_3A_EE	笔触 12	Brush stroke 12
+Shapes/D/Brush_Strokes_Brush_stroke_11	7A_B4_9D_AF	笔触 11	Brush stroke 11
+Shapes/D/Brush_Strokes_Brush_stroke_10	3B_A2_42_2D	笔触 10	Brush stroke 10
+Shapes/C/Arrows_arrow3	E1_95_89_DC	箭头 3	Arrow 3
+Shapes/C/Arrows_arrow2	8B_CF_E0_57	箭头 2	Arrow 2
+Shapes/C/Arrows_arrow1	46_AF_F1_1F	箭头 1	Arrow 1
+Shapes/D/Shapes_4096x4096_radialsun	34_C6_23_8A	放射光纹 1	Sunburst 1
+Shapes/D/Shapes_4096x4096_raceflag07	B0_71_76_E3	方格旗 · 旗杆	Chequered flag · pole
+Shapes/D/Shapes_4096x4096_2_stripe34	E2_D4_03_61	三角斜纹	Triangle stripes
+Shapes/D/Shapes_4096x4096_2_radialsun	D9_BB_6E_A7	放射光纹 2	Sunburst 2
+Shapes/D/Shapes_4096x2048_stripe06	72_7F_90_15	三色弧带	Tricolour arc
+Shapes/D/Shapes_4096x2048_raceflag15	C1_2D_51_A8	方格旗 · 双翼	Chequered wings
+Shapes/D/Shapes_4096x2048_raceflag13	38_D1_7C_C2	方格旗 · 弧带	Curved chequered ribbon
+Shapes/D/Shapes_4096x2048_raceflag12	4B_4F_78_4E	黑白波纹	Black and white ripples
+Shapes/D/Shapes_4096x2048_raceflag10	EB_58_B8_6A	棋盘方块	Chequered square
+Shapes/D/Shapes_4096x2048_raceflag09	86_1B_66_EA	棋盘长条	Chequered bar
+Shapes/D/Shapes_4096x2048_raceflag08	4C_B7_7B_3A	交叉方格旗	Crossed racing flags
+Shapes/D/Shapes_4096x2048_raceflag06	07_9D_8D_CD	方格旗 · 留白	Open chequered flag
+Shapes/D/Shapes_4096x2048_raceflag03	2D_E8_64_0F	方格旗 · 飘动	Flying chequered flag
+Shapes/D/Shapes_4096x2048_raceflag02	47_B2_0D_84	方格旗 · 波浪	Waving chequered flag
+Shapes/D/Shapes_4096x2048_raceflag01	8A_D2_1C_CC	双波浪条	Double wave
+Shapes/D/Shapes_4096x2048_lightning02	B9_AD_9B_6B	单色闪电	Lightning bolt
+Shapes/D/Shapes_4096x2048_lightning01	5F_81_3C_2A	双色闪电	Two-tone lightning
+Shapes/D/Shapes_4096x2048_eagle	50_7A_2F_0F	鹰头	Eagle head
+Shapes/D/Shapes_4096x2048_crest	7C_32_8B_8A	对称纹章	Mirror crest
+Shapes/D/Shapes_4096x2048_body2	79_A5_37_11	方格旗 · 透视	Chequered flag · perspective
+Shapes/D/Shapes_4096x1024_tribal19	0D_8F_EE_C3	散点飞溅	Paint splatter
+Shapes/D/Shapes_4096x1024_primitive12	2C_AD_C8_54	虚线	Dashed line
+Shapes/D/Shapes_4096x1024_lightning03	68_73_DE_8D	闪电条纹	Lightning stripe
+Shapes/E/Stripes_4096x4096_GI_gallardo	C7_BC_2C_79	Gallardo 双线	Gallardo double stripe
+Shapes/E/Stripes_4096x4096_custom_europa	00_D0_9B_A2	Europa 双线	Europa double stripe
+Shapes/E/Shapes_4096x2048_stripe16	18_07_B6_E1	折角条纹	Angled stripe
+Shapes/E/Shapes_4096x2048_slash	8F_FE_EC_90	斜向笔触	Diagonal brush stroke
+Shapes/E/Shapes_4096x1024_stripe39	A1_57_6F_C7	水平条纹	Horizontal stripes
+Shapes/E/Shapes_4096x1024_stripe38	E0_41_B0_45	黑白虚线	Black and white dashes
+Shapes/E/Shapes_4096x1024_stripe31	67_15_CC_AA	双线斜纹	Diagonal double line
+Shapes/E/Shapes_4096x1024_stripe30	0D_4F_A5_21	扇形线束	Fan of lines
+Shapes/E/Shapes_4096x1024_stripe29	52_84_A0_AF	尖角线束	Spiked lines
+Shapes/E/Shapes_4096x1024_stripe28	38_DE_C9_24	波浪链条	Wavy chain
+Shapes/E/Shapes_4096x1024_stripe27	1E_83_EE_BF	弧形链条	Curved chain
+Shapes/E/Shapes_4096x1024_stripe26	A5_2C_CA_53	双线脉冲	Double pulse
+Shapes/E/Shapes_4096x1024_stripe25	43_00_6D_12	折线微标	Angular emblem
+Shapes/E/Shapes_4096x1024_stripe24	30_9E_69_9E	条形码	Barcode
+Shapes/E/Shapes_4096x1024_stripe23	8F_59_23_91	直链条	Straight chain
+Shapes/E/Shapes_4096x1024_stripe22	CE_4F_FC_13	细黑双线	Thin black double line
+Shapes/E/Shapes_4096x1024_stripe20	31_80_F2_CE	单线脉冲	Single pulse
+Shapes/E/Shapes_4096x1024_stripe18	4C_B5_39_C6	细白线	Thin white line
+Shapes/E/Shapes_4096x1024_stripe17	58_60_C5_53	黑白双线	Black and white parallel lines
+Shapes/E/Shapes_4096x1024_stripe12	6B_D1_41_96	箭头双线	Arrow stripes
+Shapes/E/Shapes_4096x1024_stripe11	A6_B1_50_DE	细尖线	Tapered line
+Shapes/E/Shapes_4096x1024_stripe10	AC_D3_EC_65	黑白格尖线	Chequered tapered line
+Shapes/E/Shapes_4096x1024_stripe08	AC_E7_E3_89	水平箭头	Horizontal arrow
+Shapes/E/Shapes_4096x1024_stripe07	B8_32_1F_1C	渐变星列	Fading stars
+Shapes/E/Shapes_4096x1024_stitch	36_64_AF_EF	交叉缝线	Cross stitches
+Shapes/E/Shapes_4096x1024_splat05	43_08_93_FC	墨点飞溅	Ink splatter
+Shapes/E/Shapes_4096x1024_splat04	76_8A_34_8E	闪电飞溅	Lightning splatter
+Shapes/E/Shapes_4096x1024_splat03	C9_4D_7E_81	波浪飞溅	Wavy splatter
+Shapes/E/Shapes_4096x1024_splat02	BA_D3_7A_0D	刮擦飞溅	Scraped splatter
+Shapes/E/Shapes_4096x1024_splat01	5C_FF_DD_4C	平行飞溅	Parallel splatter
+Shapes/E/Shapes_4096x1024_skulls	4F_BB_F0_02	骷髅群	Skulls
+Shapes/E/Shapes_4096x1024_raceflag14	F9_EC_BB_10	弧形方格旗	Curved chequered flag
+Shapes/E/ComplexShape_TaxiRight	3D_AC_86_9A	出租车条纹 · 右	Taxi stripe · right
+Shapes/E/ComplexShape_TaxiLeft	9E_0E_13_35	出租车条纹 · 左	Taxi stripe · left
+Shapes/F/Shapes_4096x4096_2_tribal29	7C_ED_28_5E	部落纹 29 · 羽翼	Tribal 29 · wings
+Shapes/F/Shapes_4096x4096_2_tribal28	3D_FB_F7_DC	部落纹 28 · 八瓣花	Tribal 28 · eight petals
+Shapes/F/Shapes_4096x2048_tribal26	63_F4_CA_9A	部落纹 26	Tribal 26
+Shapes/F/Shapes_4096x2048_tribal18	CB_5C_22_16	部落纹 18	Tribal 18
+Shapes/F/Shapes_4096x2048_tribal16	99_B2_B9_E6	部落纹 16 · 龙首	Tribal 16 · dragon
+Shapes/F/Shapes_4096x2048_tribal15	7F_9E_1E_A7	部落纹 15	Tribal 15
+Shapes/F/Shapes_4096x2048_tribal13	AD_2E_85_C4	部落纹 13	Tribal 13
+Shapes/F/Shapes_4096x2048_tribal12	1E_0B_78_E0	部落纹 12	Tribal 12
+Shapes/F/Shapes_4096x2048_tribal11	F8_27_DF_A1	部落纹 11 · 荆棘	Tribal 11 · thorns
+Shapes/F/Shapes_4096x2048_tribal10	8B_B9_DB_2D	部落纹 10	Tribal 10
+Shapes/F/Shapes_4096x2048_tribal09	CD_B6_B3_A4	部落纹 9	Tribal 9
+Shapes/F/Shapes_4096x2048_tribal08	8C_A0_6C_26	部落纹 8	Tribal 8
+Shapes/F/Shapes_4096x2048_tribal07	DE_69_33_4D	部落纹 7	Tribal 7
+Shapes/F/Shapes_4096x2048_tribal06	B4_33_5A_C6	部落纹 6	Tribal 6
+Shapes/F/Shapes_4096x2048_tribal05	4B_DB_90_80	部落纹 5	Tribal 5
+Shapes/F/Shapes_4096x2048_tribal04	21_81_F9_0B	部落纹 4	Tribal 4
+Shapes/F/Shapes_4096x2048_tribal03	B5_0A_05_0D	部落纹 3	Tribal 3
+Shapes/F/Shapes_4096x2048_tribal02	02_EA_94_4D	部落纹 2	Tribal 2
+Shapes/F/Shapes_4096x2048_tribal01	E4_C6_33_0C	部落纹 1	Tribal 1
+Shapes/F/Shapes_4096x2048_stripe32	8B_8E_64_23	三道曲线	Triple curves
+Shapes/F/Shapes_4096x1024_tribal25	25_0D_98_18	部落纹 25	Tribal 25
+Shapes/F/Shapes_4096x1024_tribal24	64_1B_47_9A	部落纹 24	Tribal 24
+Shapes/F/Shapes_4096x1024_tribal23	84_04_C3_6C	部落纹 23	Tribal 23
+Shapes/F/Shapes_4096x1024_tribal22	EE_5E_AA_E7	部落纹 22	Tribal 22
+Shapes/F/Shapes_4096x1024_tribal21	11_B6_60_A1	部落纹 21	Tribal 21
+Shapes/F/Shapes_4096x1024_tribal20	7B_EC_09_2A	部落纹 20	Tribal 20
+Shapes/F/Shapes_4096x1024_tribal17	0C_E5_EB_57	部落纹 17	Tribal 17
+Shapes/F/Shapes_4096x1024_tribal14	3B_3C_01_71	部落纹 14	Tribal 14
+Shapes/F/Shapes_4096x1024_stripe36	95_08_86_A3	方角拖影	Square trail
+Shapes/F/Shapes_4096x1024_stripe33	BF_7D_6F_61	双色折线	Two-tone zigzag
+Shapes/F/Shapes_4096x1024_stripe21	81_E9_75_DA	黑白曲线	Monochrome curve
+Shapes/F/Shapes_4096x1024_stripe19	D7_90_08_DB	黑白回钩	Monochrome hook
+Shapes/F/Shapes_4096x1024_stripe14	09_2F_99_7A	卷曲双线	Double curl
+Shapes/F/Shapes_4096x1024_stripe13	B6_E8_D3_75	卷曲三线	Triple curl
+Shapes/F/Shapes_4096x1024_stripe05	C8_53_49_87	弧形尖角	Curved spike
+Shapes/F/Shapes_4096x1024_stripe04	A2_09_20_0C	双色曲折纹	Two-tone twist
+Shapes/F/Shapes_4096x1024_stripe03	36_82_DC_0A	方格渐细条纹	Tapered chequers
+Shapes/F/Shapes_4096x1024_stripe02	52_34_E4_B2	黑白折角	Monochrome angle
+Shapes/F/Shapes_4096x1024_stripe01	B4_18_43_F3	R 形条纹	R stripe
+Colourable_Logos/A/PKT5_4096x4096_SH_logo	56_2D_88_0B	SH 徽标	SH emblem
+Colourable_Logos/A/cy_stickers_4096X4096_3_moshi	64_C7_F8_62	Moshi 圆标	Moshi roundel
+Colourable_Logos/A/cy_stickers_4096X4096_3_liberty	AC_BA_A1_CF	Liberty Machines	Liberty Machines
+Colourable_Logos/A/cy_stickers_4096X4096_3_jdmpose_copy	FA_8B_0A_43	JDM 人形	JDM figure
+Colourable_Logos/A/cy_stickers_4096X4096_3_graffiti	54_42_98_49	涂鸦人脸	Graffiti face
+Colourable_Logos/A/cy_stickers_4096X4096_3_gas	79_33_B5_3F	防毒面具	Gas mask
+Colourable_Logos/A/cy_stickers_4096X4096_3_gas_pump	52_10_AB_CC	加油机	Fuel pump
+Colourable_Logos/A/cy_stickers_4096X4096_3_extinguisher	8E_68_1B_19	灭火器	Fire extinguisher
+Colourable_Logos/A/cy_stickers_4096X4096_3_camgear	7C_8D_4D_AF	凸轮齿轮	Cam gear
+Colourable_Logos/A/cy_stickers_4096X4096_3_boy	05_E0_3D_FE	人形标识	Figure
+Colourable_Logos/A/cy_stickers_4096X4096_3_advancestorm	F1_7F_99_D7	Advance Storm	Advance Storm
+Colourable_Logos/A/cy_stickers_4096x1024_number21	F7_49_E0_3E	短横线	Dash
+Colourable_Logos/A/cy_stickers_4096x1024_bandage	EA_F1_D0_94	创可贴	Bandage
+Colourable_Logos/A/ChoppedHand_LogoTintable_4096x4096	D7_5A_32_F8	胜利手势	Victory hand
+Colourable_Logos/A/4096-4096_color_checked_team_maxattack_05	D0_6E_DF_3B	火焰爱心	Flaming heart
+Colourable_Logos/A/4096-4096_color_checked_team_maxattack_04	E5_EC_78_49	火焰车轮	Flaming wheel
+Colourable_Logos/A/4096-4096_color_checked_team_apexglide15	FD_04_CE_62	双圆徽标	Double-ring emblem
+Colourable_Logos/A/4096-4096_color_checked_team_apexglide12	5B_07_E9_6A	电视图标	Television
+Colourable_Logos/A/4096-4096_color_checked_team_apexglide11	BD_2B_4E_2B	无限环	Infinity
+Colourable_Logos/A/4096-4096_color_checked_team_apexglide09	96_53_F7_CE	滴漆轮毂	Paint drip wheel
+Colourable_Logos/A/4096-4096_color_checked_team_apexglide08	25_76_0A_EA	SP 对话框	SP speech bubble
+Colourable_Logos/A/4096-4096_color_checked_team_apexglide07	28_67_9B_78	空白对话框	Speech bubble
+Colourable_Logos/A/4096-4096_color_checked_team_apexglide06	5B_F9_9F_F4	Super Promotion	Super Promotion
+Colourable_Logos/A/4096-4096_color_checked_team_apexglide	1D_68_70_27	Apex Glide	Apex Glide
+Colourable_Logos/A/4096-4096_color_checked_se_shape	E2_85_1E_14	竖向火焰	Vertical flames
+Colourable_Logos/A/4096-4096_color_checked_rotor2	CE_7B_0C_C9	转子 · 黑	Rotor · black
+Colourable_Logos/A/4096-4096_color_checked_rotor	48_13_7A_46	转子 · 银	Rotor · silver
+Colourable_Logos/A/4096-4096_color_checked_rodpiston	90_0E_78_5C	活塞与连杆	Piston and connecting rod
+Colourable_Logos/A/4096-4096_color_checked_rod	CF_BA_2A_FB	连杆	Connecting rod
+Colourable_Logos/A/4096-4096_color_checked_piston	39_74_C4_5D	活塞	Piston
+Colourable_Logos/A/4096-4096_black_icon_checked_team_racequeen	80_DF_CA_FB	Race Queen	Race Queen
+Colourable_Logos/A/4096-4096_black_icon_checked_team_outlaws_07	5D_74_92_0A	王冠骷髅	Crowned skull
+Colourable_Logos/A/4096-4096_black_icon_checked_team_outlaws_05	E4_A7_3F_29	冒烟车轮	Smoking wheel
+Colourable_Logos/A/4096-4096_black_icon_checked_team_noisebomb	32_35_8B_0F	NoiseBomb 字标	NoiseBomb wordmark
+Colourable_Logos/A/4096-4096_black_icon_checked_team_noisebomb_06	79_D4_5E_75	劲爆弹 · 单色	Bomb · monochrome
+Colourable_Logos/A/4096-4096_black_icon_checked_team_noisebomb_04	86_1B_50_A8	环形扳手	Ring spanner
+Colourable_Logos/A/4096-4096_black_icon_checked_team_maxattack_02	26_FB_C4_86	火焰轮廓	Flame outline
+Colourable_Logos/A/4096-4096_black_icon_checked_team_generic08	5E_5D_23_48	放射碎片	Radial shards
+Colourable_Logos/A/4096-4096_black_icon_checked_team_apexglide19	35_AD_CA_4E	星形徽标	Star emblem
+Colourable_Logos/A/4096-4096_black_icon_checked_team_apexglide18	74_BB_15_CC	雷达徽标	Radar emblem
+Colourable_Logos/A/4096-4096_black_icon_checked_team_apexglide17	A8_5F_C9_39	六角闪电	Hexagon lightning
+Colourable_Logos/A/4096-4096_black_icon_checked_team_apexglide16	C2_05_A0_B2	菱形线框	Diamond outline
+Colourable_Logos/A/4096-4096_black_icon_checked_tach	7B_23_95_86	转速表	Tachometer
+Colourable_Logos/A/4096-4096_black_icon_checked_steering_wheel	9C_5F_66_35	方向盘	Steering wheel
+Colourable_Logos/A/4096-4096_black_icon_checked_shuriken	06_F9_D9_CD	手里剑	Shuriken
+Colourable_Logos/A/4096-4096_black_icon_2_checked_wrench2	26_A0_17_D9	像素扳手	Pixel wrench
+Colourable_Logos/A/4096-4096_black_icon_2_checked_wmd	D6_ED_03_65	火箭	Rocket
+Colourable_Logos/A/4096-4096_black_icon_2_checked_wheel	FC_90_84_3D	轮毂	Wheel
+Coloured_Logos/A/PKT5_4096x2048_SH_need	A1_81_68_83	Need for Speed	Need for Speed
+Coloured_Logos/A/PKT5_4096x2048_SH_Maximum	B4_6F_38_25	Maximum Attack	Maximum Attack
+Coloured_Logos/A/PKT5_4096x2048_SH_jp	EC_0A_50_51	Speedhunters 日文	Speedhunters · Japanese
+Coloured_Logos/A/PKT5_4096x2048_SH_Joy	5D_EA_1E_81	Joy of Machine	Joy of Machine
+Coloured_Logos/A/PKT5_4096x2048_SH_Iam	33_5B_CF_71	I Am the Speed Hunter	I Am the Speed Hunter
+Coloured_Logos/A/PKT5_4096x2048_SH_hold	F0_45_9D_26	Hold Stumt	Hold Stumt
+Coloured_Logos/A/PKT5_4096x2048_SH_boost	AB_16_41_B3	We Have Boost	We Have Boost
+Logotype_Colourable/A/SPEEDH_4096-4096_sh-sheld	4A_B0_A7_03	速度盾标	Speed shield
+Logotype_Colourable/A/SPEEDH_4096-4096_SH_square	76_3D_F7_FB	速度方标	Speed square
+Logotype_Colourable/A/SPEEDH_4096-4096_SH_speed	AA_BF_4E_8B	Speed 旗标	Speed flag
+Logotype_Colourable/A/SPEEDH_4096-4096_SH_round	B1_27_0C_64	速度圆标	Speed roundel
+Logotype_Colourable/A/SPEEDH_4096-4096_SH_heart	82_F0_62_7D	速度心形	Speed heart
+Logotype_Colourable/A/slw_Silver6Simple_TINT_4096x1024	7E_E4_86_A1	Silver 6 字标	Silver 6 wordmark
+Logotype_Colourable/A/slw_League73Simple_TINT_4096x2048	F6_1B_81_A2	League 73 字标	League 73 wordmark
+Logotype_Colourable/A/slw_HazardCompanySimple_TINT_4096x2048	D6_B9_9F_EA	Hazard Company 字标	Hazard Company wordmark
+Logotype_Colourable/A/slw_HazardCompanySign_TINT_4096x4096	A3_16_2F_B9	Hazard Company 方标	Hazard Company square
+Logotype_Colourable/A/slw_GraveyardShift_skull_text_TINT_4096x4096	7E_70_74_72	Grave Yard 骷髅	Grave Yard skull
+Logotype_Colourable/A/slw_GraveyardShift_SHIFT_TINT_4096x2048	89_1F_FC_77	SHIFT 字标	SHIFT wordmark
+Logotype_Colourable/A/slw_GraveyardShift_GRAVEYARD_TINT_4096x1024	68_1C_85_C2	GRAVEYARD 字标	GRAVEYARD wordmark
+Logotype_Colourable/A/slw_GraveyardShift_decal_rose_TINT_4096x2048	D2_8A_56_6B	雕花玫瑰	Ornamental rose
+Logotype_Colourable/A/slw_DiamondBlock_lined_insig_TINT_4096x4096	56_79_E1_8E	条纹钻石	Striped diamond
+Logotype_Colourable/A/PKT5_4096x2048_SH_EDTN	86_90_90_C4	Speedhunters EDTN	Speedhunters EDTN
+Logotype_Colourable/A/PKT5_4096x1024_SH	5E_66_BB_68	Speedhunters	Speedhunters
+Logotype_Colourable/A/PKT5_4096x1024_SH_LONG_EDTN	26_20_82_33	EDTN 横标	EDTN horizontal
+Logotype_Colourable/A/PKT5_4096x1024_SH_IM	96_ED_1F_8F	I Am the Speed Hunter	I Am the Speed Hunter
+Logotype_Colourable/A/cy_stickers_4096X4096_3_kanji_wild	3E_F6_41_EB	汉字「荒」	Wild · Chinese character
+Logotype_Colourable/A/cy_stickers_4096X4096_3_driftinfantry	F4_71_08_9E	Drift Infantry	Drift Infantry
+Logotype_Colourable/A/cy_stickers_4096X2048_lostpuppet	4C_89_F2_86	Lost Puppet	Lost Puppet
+Logotype_Colourable/A/cy_stickers_4096X2048_gripenemy	B7_A7_67_E6	Grip Enemy	Grip Enemy
+Logotype_Colourable/A/cy_stickers_4096X2048_graffiti07	85_04_A3_08	涂鸦 7	Graffiti 7
+Logotype_Colourable/A/cy_stickers_4096X2048_graffiti02	B6_B5_27_CD	涂鸦 2	Graffiti 2
+Logotype_Colourable/A/cy_stickers_4096X2048_graffiti01	49_5D_ED_8B	涂鸦 1	Graffiti 1
+Logotype_Colourable/A/cy_stickers_4096X2048_fireeffect	F8_40_EA_08	Fire Effect	Fire Effect
+Logotype_Colourable/A/cy_stickers_4096X2048_driftclub	65_A1_7F_B9	Drift Club	Drift Club
+Logotype_Colourable/A/cy_stickers_4096X2048_bod	F6_F9_D1_1E	BOD 字标	BOD wordmark
+Logotype_Colourable/A/cy_stickers_4096x1024_laterfire	D6_1A_5D_C9	Later Fire	Later Fire
+Logotype_Colourable/A/cy_stickers_4096x1024_honeybadger2	97_DD_44_97	Honeybadger	Honeybadger
+Logotype_Colourable/A/cy_stickers_4096x1024_honeybadger	5A_B3_77_E5	手写斜体字	Italic lettering
+Logotype_Colourable/A/cy_stickers_4096x1024_graffiti03	84_35_D1_0B	涂鸦 3	Graffiti 3
+Logotype_Colourable/A/cy_stickers_4096x1024_flowone	26_50_D2_76	FlowOne	FlowOne
+Logotype_Colourable/A/cy_stickers_4096x1024_clipzone	8D_B8_69_DB	ClipZone	ClipZone
+Logotype_Colourable/A/4096-4096_black_icon_checked_stuffed_shark2	BD_C1_C7_EF	Stuffed Shark	Stuffed Shark
+Logotype_Colourable/A/2048-4096_mao_checked_zip_style	D5_AC_42_BD	Zip Style	Zip Style
+Logotype_Colourable/A/2048-4096_mao_checked_wakabaiashi	AF_A5_1C_E7	Wakabayashi	Wakabayashi
+Logotype_Coloured/A/Stickers_4096x2048_checked_japanese	68_FF_B5_74	日文「バトル」	Battle · Japanese
+Logotype_Coloured/A/Stickers_4096x2048_checked_graffiti08	AF_82_D5_C8	彩色涂鸦 8	Graffiti 8
+Logotype_Coloured/A/Stickers_4096x2048_checked_graffiti06	13_35_9B_38	GRIP 涂鸦	GRIP graffiti
+Logotype_Coloured/A/Stickers_4096x2048_checked_graffiti05	5D_89_13_3C	SPEED 涂鸦	SPEED graffiti
+Logotype_Coloured/A/Stickers_4096x2048_checked_graffiti04	BB_12_F9_34	彩色涂鸦 4	Graffiti 4
+Logotype_Coloured/A/Stickers_4096x2048_checked_bounddynamic	BC_88_74_BC	Bound Dynamic	Bound Dynamic
+Logotype_Coloured/A/Stickers_4096x1024_checked_tuff_blast	D4_FF_A5_8A	Tuff Blast	Tuff Blast
+Logotype_Coloured/A/slw_NoiseBomb_pixel_fade_4096x4096	67_61_17_53	像素渐变	Pixel fade
+Logotype_Coloured/A/slw_League73Wing_4096x4096	C8_C6_21_5F	羽翼	Wing
+Logotype_Coloured/A/slw_League73Bomb_4096x1024	F5_72_B7_6A	炸弹	Bomb
+Logotype_Coloured/A/slw_FEMSimpleColour_4096x2048	99_CC_DD_F2	FEM 红色斜体	FEM red italic
+Logotype_Coloured/A/slw_FEMSimple_4096x2048	26_58_C9_EF	FEM 白色斜体	FEM white italic
+Logotype_Coloured/A/slw_FEMElement2_4096x4096	B4_F3_A3_13	白色漆环	White brush ring
+Logotype_Coloured/A/slw_FEMElement1_4096x4096	BF_95_73_FF	红色漆环	Red brush ring
+Logotype_Coloured/A/slw_FEMColour_4096x4096	2F_F2_B9_E0	FEM 红色字标	FEM red wordmark
+Logotype_Coloured/A/slw_FEM_4096x4096	88_57_8D_30	FEM 白色字标	FEM white wordmark
+Logotype_Coloured/A/slw_DiamondBlock_simplehalf_4096x2048	3C_05_D7_CE	Diamond Block 字标	Diamond Block wordmark
+Logotype_Coloured/A/slw_DiamondBlock_simple_DIAMOND_4096x1024	60_B2_61_52	Diamond 字标	Diamond wordmark
+Logotype_Coloured/A/slw_DiamondBlock_lined_insig_4096x4096	47_9F_89_0F	条纹钻石	Striped diamond
+Logotype_Coloured/A/slw_1PrecentClub_Club_4096x2048	6B_01_57_E8	CLUB 橙色字块	CLUB orange blocks
+Logotype_Coloured/A/slw_1_Club_dollar_wrap_4096x4096	D2_C0_19_24	美元符号纹样	Dollar pattern
+Logotype_Coloured/A/HT_logo_partbrand_velocita_4096x1024	2D_96_93_CA	Velocità	Velocità
+Logotype_Coloured/A/HT_logo_partbrand_tusk_v2_4096x2048	B9_2B_9F_7B	Tusk 字标	Tusk wordmark
+Logotype_Coloured/A/HT_logo_partbrand_tusk_v1_4096x4096	C2_CA_74_4F	Tusk 野猪	Tusk boar
+Logotype_Coloured/A/HT_logo_partbrand_toolbox_4096x1024	7B_1F_A0_BB	Toolbox	Toolbox
+Logotype_Coloured/A/HT_logo_partbrand_splashwave_4096x2048	3E_9D_96_4C	Splashwave	Splashwave
+Logotype_Coloured/A/HT_logo_partbrand_skillmast3rs_4096x2048	3F_AF_D6_B2	Skillmast3rs	Skillmast3rs
+Logotype_Coloured/A/HT_logo_partbrand_schnell_4096x2048	BB_C3_6E_B1	Schnell	Schnell
+Logotype_Coloured/A/HT_logo_partbrand_rockport_4096x4096	99_F5_E2_AC	Rockport	Rockport
+Logotype_Coloured/A/HT_logo_partbrand_madmotion_4096x4096	C0_E6_D2_15	Mad Motion	Mad Motion
+Logotype_Coloured/A/HT_logo_partbrand_impact_4096x1024	C7_81_E4_5B	Impact	Impact
+Logotype_Coloured/A/HT_logo_partbrand_dedhed_4096x2048	AE_60_BC_71	Dedhed	Dedhed
+Stickers_Colourable/A/slw_Silver6Element7_TINT_4096x1024	BD_28_D0_4D	Silver 6 花饰 7	Silver 6 ornament 7
+Stickers_Colourable/A/slw_Silver6Element6_TINT_4096x1024	49_95_9A_9C	Silver 6 花饰 6	Silver 6 ornament 6
+Stickers_Colourable/A/slw_Silver6Element5_TINT_4096x1024	2F_9D_4D_D0	Silver 6 花饰 5	Silver 6 ornament 5
+Stickers_Colourable/A/slw_Silver6Element4_TINT_4096x1024	F0_6C_B1_08	Silver 6 花饰 4	Silver 6 ornament 4
+Stickers_Colourable/A/slw_Silver6Element3_TINT_4096x1024	1C_3B_0F_61	Silver 6 花饰 3	Silver 6 ornament 3
+Stickers_Colourable/A/slw_Silver6Element2_TINT_4096x1024	C3_CA_F3_B9	Silver 6 花饰 2	Silver 6 ornament 2
+Stickers_Colourable/A/slw_Silver6Element1_TINT_4096x4096	5B_21_5C_27	Silver 6 花饰 1	Silver 6 ornament 1
+Stickers_Colourable/A/slw_ShiftLock_sign4_TINT_4096x4096	9E_0D_5F_76	菱形警示牌	Diamond warning sign
+Stickers_Colourable/A/slw_ShiftLock_sign3_TINT_4096x4096	6B_9E_8C_18	圆形警示牌	Round warning sign
+Stickers_Colourable/A/slw_ShiftLock_sign2_TINT_4096x4096	AD_AB_1D_C7	倒三角警示牌	Yield sign
+Stickers_Colourable/A/slw_ShiftLock_sign1_TINT_4096x4096	94_7B_04_72	八角停车牌	Stop sign
+Stickers_Colourable/A/slw_ShiftLock_at_spray_TINT_4096x4096	7D_72_E0_72	Shift Lock 喷绘	Shift Lock graffiti
+Stickers_Colourable/A/slw_RiotClub_tag_wakeme_TINT_4096x2048	95_3D_2C_C5	终点线标语	Finish line slogan
+Stickers_Colourable/A/slw_RiotClub_tag_ride_TINT_4096x1024	96_2E_C0_5B	Ride or Don’t	Ride or Don’t
+Stickers_Colourable/A/slw_RiotClub_squiggle3_TINT_4096x2048	A8_E9_7F_60	手绘曲线 3	Hand-drawn curve 3
+Stickers_Colourable/A/slw_RiotClub_squiggle2_TINT_4096x2048	77_18_83_B8	手绘曲线 2	Hand-drawn curve 2
+Stickers_Colourable/A/slw_RiotClub_squiggle1_TINT_4096x4096	15_03_17_DC	手绘曲线 1	Hand-drawn curve 1
+Stickers_Colourable/A/slw_RiotClub_RC_square_TINT_4096x4096	CB_A0_0A_67	RC 菱形标	RC diamond
+Stickers_Colourable/A/slw_RiotClub_Key_mono_TINT_4096x4096	97_98_9F_8C	Riot Club 单色	Riot Club monochrome
+Stickers_Colourable/A/slw_RiotClub_kanji_TINT_4096x4096	34_92_18_BE	Riot Club 韩文	Riot Club Korean
+Stickers_Colourable/A/slw_GraveyardShift_teardrop_solid_TINT_4096x2048	81_82_2F_51	水滴 · 实心	Water drop · solid
+Stickers_Colourable/A/slw_GraveyardShift_teardrop_outline_TINT_4096x2048	CD_A3_1D_4B	水滴 · 线框	Water drop · outline
+Stickers_Colourable/A/slw_GraveyardShift_sunframe_TINT_4096x4096	F0_83_9B_93	太阳外框	Sun outline
+Stickers_Colourable/A/slw_GraveyardShift_singlecurl_TINT_4096x2048	3E_AE_EF_B8	双螺旋花纹	Double spiral
+Stickers_Colourable/A/slw_GraveyardShift_petalframe_TINT_4096x4096	C1_E4_1E_6B	花瓣外框	Petal outline
+Stickers_Colourable/A/slw_GraveyardShift_milagros_TINT_4096x4096	0E_D6_D7_30	心形挂饰	Hanging heart
+Stickers_Colourable/A/slw_GraveyardShift_GRAVEYARD_TINT_4096x1024	AC_EE_39_6B	Graveyard 字标	Graveyard wordmark
+Stickers_Colourable/A/slw_GraveyardShift_flower_simple_TINT_4096x4096	31_A7_54_5A	花朵 · 单层	Flower · single
+Stickers_Colourable/A/slw_GraveyardShift_flower_full_TINT_4096x4096	70_D9_8F_9F	花朵 · 双层	Flower · double
+Stickers_Colourable/A/slw_GraveyardShift_flower_basic_TINT_4096x4096	FE_61_5A_C6	花朵 · 八瓣	Flower · eight petals
+Stickers_Colourable/A/slw_GraveyardShift_fleur_solid_TINT_4096x2048	C4_C3_20_30	卷叶 · 实心	Leaf scroll · solid
+Stickers_Colourable/A/slw_GraveyardShift_fleur_outline_TINT_4096x2048	8D_A2_F7_5F	卷叶 · 线框	Leaf scroll · outline
+Stickers_Colourable/A/slw_GraveyardShift_fleur_base_TINT_4096x1024	96_14_A3_D0	花瓣点缀	Petals
+Stickers_Colourable/A/slw_GraveyardShift_curlyframe_TINT_4096x4096	60_1F_43_41	卷曲花环	Curled wreath
+Stickers_Colourable/A/slw_GraveyardShift_crucufix_TINT_4096x4096	E9_01_97_54	雕花十字架	Ornate cross
+Stickers_Colourable/A/slw_GraveyardShift_cobweb_TINT_4096x4096	80_BC_CB_EB	蜘蛛网	Cobweb
+Stickers_Colourable/A/slw_1PrecentClub_Star_TINT_4096x4096	04_81_FE_E8	实心五角星	Solid star
+Stickers_Colourable/A/slw_1PrecentClub_roulette_TINT_4096x4096	B5_AF_13_5D	轮盘	Roulette wheel
+Stickers_Colourable/A/slw_1PrecentClub_martini_TINT_4096x4096	28_93_7C_AD	鸡尾酒杯	Cocktail glass
+Stickers_Colourable/A/slw_1PrecentClub_horizon_TINT_4096x4096	C4_69_C5_9B	条纹落日	Striped sunset
+Stickers_Colourable/A/slw_1PrecentClub_dice_TINT_4096x4096	DA_03_86_E7	百分号骰子	Percent dice
+Stickers_Colourable/A/slw_1PrecentClub_bullion_TINT_4096x4096	1B_E8_58_B7	金条塔	Gold bars
+Stickers_Colourable/B/Underground_Wraps_rear	72_DA_73_4A	鹰翼车标	Eagle wing emblem
+Stickers_Colourable/B/Underground_Wraps_paws	DB_D7_F4_CD	爪印	Paw print
+Stickers_Colourable/B/Underground_Wraps_Eastsiders_Rear_logo_right	2A_8B_D0_5B	Eastsiders 右标	Eastsiders · right
+Stickers_Colourable/B/Underground_Wraps_Eastsiders_Rear_logo_left	A2_E8_EA_78	Eastsiders 左标	Eastsiders · left
+Stickers_Colourable/B/Undercover_wraps_part2_race_queen	80_56_E1_FC	Race Queen	Race Queen
+Stickers_Colourable/B/Undercover_wraps_part2_GR	73_DE_56_DD	Grip Runners	Grip Runners
+Stickers_Colourable/B/Undercover_wraps_part2_BOXCUT	17_71_40_E0	Boxcut	Boxcut
+Stickers_Colourable/B/Undercover_wraps_part2_APEXGLIDE	53_3E_97_FD	Apex Glide	Apex Glide
+Stickers_Colourable/B/pbw_stock_strap_simple_TINT_4096x1024	52_42_B5_7A	Stock 字标	Stock wordmark
+Stickers_Colourable/B/pbw_stock_HUD_reworked_TINT_4096x4096	46_58_38_EB	Stock 外框	Stock frame
+Stickers_Colourable/B/pbw_stock_HUD_no_border_TINT_4096x4096	BC_A1_47_50	Stock 斜纹块	Stock hatching
+Stickers_Colourable/B/pbw_outlaw_strap_simple_TINT_4096x1024	2D_15_5C_10	Outlaw 字标	Outlaw wordmark
+Stickers_Colourable/B/pbw_outlaw_HUD_TINT_4096x4096	C8_E6_FA_99	Outlaw 仙人掌	Outlaw cactus
+Stickers_Colourable/B/pbw_nextech_strap_simple_TINT_4096x1024	9C_BD_33_96	Nextech 字标	Nextech wordmark
+Stickers_Colourable/B/pbw_nextech_HUD_TINT_4096x4096	4C_45_41_B3	Nextech 徽标	Nextech emblem
+Stickers_Colourable/B/pbw_chidori_strap_simple_TINT_4096x1024	53_E8_B9_42	Chidori 字标	Chidori wordmark
+Stickers_Colourable/B/pbw_chidori_HUD_bird_TINT_4096x4096	85_54_60_F2	Chidori 纸鹤	Chidori crane
+Stickers_Colourable/B/pbw_carbon_strap_simple_TINT_4096x1024	1B_18_2D_21	Carbon 字标	Carbon wordmark
+Stickers_Colourable/B/pbw_carbon_HUD2_TINT_4096x4096	0E_52_79_6A	Carbon 蜂巢	Carbon honeycomb
+Stickers_Colourable/B/pbw_americana_strap_simple_TINT_4096x1024	0F_F0_0D_B1	Americana 字标	Americana wordmark
+Stickers_Colourable/B/pbw_americana_HUD_TINT_4096x4096	DF_09_53_C5	Americana 五角星	Americana star
+Stickers_Colourable/B/pbw_alchemist_text_TINT_4096x1024	42_77_28_A9	Alchemist 字标	Alchemist wordmark
+Stickers_Colourable/B/pbw_alchemist_nos_icon_TINT_4096x2048	5A_2F_09_C9	Alchemist 氮气	Alchemist nitrous
+Stickers_Colourable/B/pbw_alchemist_key_TINT_4096x4096	58_F1_BC_6F	Alchemist 组合标	Alchemist combination
+Stickers_Colourable/B/pbw_alchemist_HUD_TINT_4096x4096	B1_AA_77_7E	Alchemist 三角	Alchemist triangle
+Stickers_Colourable/B/blacklist_ribcage	37_A7_80_E6	黑名单肋骨	Blacklist ribs
+Stickers_Colourable/B/blacklist_chineseletters	76_72_DF_0F	汉字「极速」	Top speed · Chinese
+Stickers_Colourable/B/4096-4096_black_icon_checked_rs_number	56_98_0B_1C	Rogue Speed 号牌	Rogue Speed plate
+Stickers_Colourable/B/4096-4096_black_icon_checked_roguespeed	B6_16_54_19	Rogue Speed 骷髅	Rogue Speed skull
+Stickers_Colourable/B/2048-4096_mao_checked_wings	50_F6_F6_1A	双翼	Wings
+Stickers_Colourable/B/2048-4096_mao_checked_rayless	F5_7F_76_B6	Rayless	Rayless
+Stickers_Coloured/A/Undercover_wraps_part2_DRAGON	E5_EF_01_1E	红白飞龙	Red and white dragon
+Stickers_Coloured/A/Stickers_4096x4096_checked_turbo	7B_00_BB_43	涡轮增压器	Turbocharger
+Stickers_Coloured/A/Stickers_4096x4096(task2)_fixed_speed_350Z	61_49_8A_D4	350Z 花纹	350Z ornament
+Stickers_Coloured/A/Stickers_4096x4096(task2)_fixed_grip_CAYMANS	B1_DF_B1_7F	Cayman S 金色线束	Cayman S gold lines
+Stickers_Coloured/A/Stickers_4096x4096(task2)_fixed_drag_350Z	EF_D3_9D_06	350Z 星带	350Z star stripe
+Stickers_Coloured/A/slw_1PrecentClub_Key_4096x4096	72_8F_F4_90	1% Club 橙色	1% Club orange
+Stickers_Coloured/A/pbw_stock_HUD_reworked_4096x4096	A7_24_D8_43	Stock 外框	Stock frame
+Stickers_Coloured/A/pbw_stock_HUD_no_border_4096x4096	8C_DD_58_44	Stock 斜纹块	Stock hatching
+Stickers_Coloured/A/pbw_nextech_key_colour_4096x4096	40_14_04_72	Nextech 黄蓝标	Nextech yellow and blue
+Stickers_Coloured/A/pbw_chidori_key_colour_bird_4096x4096	67_34_A3_28	Chidori 粉色标	Chidori pink
+Stickers_Coloured/A/pbw_chidori_HUD_bird_4096x4096	20_78_3B_2F	Chidori 黑色纸鹤	Chidori black crane
+Stickers_Coloured/A/pbw_alchemist_text_4096x1024	BD_53_84_40	Alchemist 字标	Alchemist wordmark
+Stickers_Coloured/A/pbw_alchemist_nos_icon_4096x2048	A3_5D_57_D5	Alchemist 氮气	Alchemist nitrous
+Stickers_Coloured/A/pbw_alchemist_key_4096x4096	72_D2_B8_05	Alchemist 组合标	Alchemist combination
+Stickers_Coloured/A/pbw_alchemist_HUD_4096x4096	39_67_FB_31	Alchemist 三角	Alchemist triangle
+Stickers_Coloured/A/HT_logo_event_xrc_4096x2048	98_E4_F3_5D	XRC 赛事	XRC event
+Stickers_Coloured/C/pbw_stock_strap_simple_4096x1024	B7_F1_5C_EE	Stock 字标	Stock wordmark
+Stickers_Coloured/C/pbw_outlaw_strap_simple_4096x1024	FC_5C_1E_D2	Outlaw 字标	Outlaw wordmark
+Stickers_Coloured/C/pbw_outlaw_key_colour_4096x4096	C9_05_B1_B1	Outlaw 红标	Outlaw red emblem
+Stickers_Coloured/C/pbw_outlaw_HUD_4096x4096	1E_3D_6D_4F	Outlaw 仙人掌	Outlaw cactus
+Stickers_Coloured/C/pbw_nextech_strap_simple_4096x1024	32_B1_5E_66	Nextech 字标	Nextech wordmark
+Stickers_Coloured/C/pbw_nextech_HUD_4096x4096	97_81_B5_02	Nextech 徽标	Nextech emblem
+Stickers_Coloured/C/pbw_chidori_strap_simple_4096x1024	32_CD_E8_F4	Chidori 字标	Chidori wordmark
+Stickers_Coloured/C/pbw_carbon_strap_simple_4096x1024	14_20_23_DA	Carbon 字标	Carbon wordmark
+Stickers_Coloured/C/pbw_carbon_key_colour_4096x4096	3E_FC_E7_44	Carbon 橙色标	Carbon orange
+Stickers_Coloured/C/pbw_carbon_HUD2_4096x4096	C5_46_92_57	Carbon 蜂巢	Carbon honeycomb
+Stickers_Coloured/C/pbw_americana_strap_simple_4096x1024	43_1D_0C_7C	Americana 字标	Americana wordmark
+Stickers_Coloured/C/pbw_americana_key_colour_4096x4096	2B_29_C6_BE	Americana 彩色标	Americana colour
+Stickers_Coloured/C/pbw_americana_HUD_4096x4096	92_82_92_D2	Americana 五角星	Americana star
+Stickers_Coloured/D/slw_DiamondBlock_Key_4096x4096	F1_7B_03_32	Diamond Block 彩色标	Diamond Block colour
+Stickers_Coloured/A/HT_logo_event_returnofrazor_4096x1024	D0_05_3F_3B	Return of Razor	Return of Razor
+Stickers_Coloured/A/HT_logo_event_rebelsgambit_4096x2048	FF_BE_F8_13	Rebel’s Gambit	Rebel’s Gambit
+Stickers_Coloured/A/HT_logo_event_proving_grounds_4096x2048	18_C0_46_C2	Proving Grounds	Proving Grounds
+Stickers_Coloured/A/HT_logo_event_fastlane_4096x1024	26_3B_63_07	Fastlane	Fastlane
+Stickers_Coloured/A/HT_logo_event_devilsrun_4096x1024	89_BF_2B_FE	Devil’s Run	Devil’s Run
+Stickers_Coloured/A/HT_logo_event_blackridgespirit_4096x2048	C3_D8_F3_18	Blackridge Spirit	Blackridge Spirit
+Stickers_Coloured/A/HT_logo_brand_yearofthemonkey_4096x4096	D8_14_4E_74	猴年图腾	Year of the Monkey
+Stickers_Coloured/A/HT_logo_brand_titansofturbo_4096x4096	FC_55_42_2C	Titans of Turbo	Titans of Turbo
+Stickers_Coloured/A/HT_logo_brand_chopshop_4096x2048	27_BA_39_39	Kelly’s Chop Shop	Kelly’s Chop Shop
+Stickers_Coloured/A/Carbon_Stickers_STICKERS_9	1A_4B_A9_98	TFK 圆标	TFK roundel
+Stickers_Coloured/A/Carbon_Stickers_STICKERS_8	D7_9C_F5_99	紫色图腾	Purple totem
+Stickers_Coloured/A/Carbon_Stickers_STICKERS_7	8A_9D_E9_86	绿色瞄准镜	Green crosshair
+Stickers_Coloured/A/Carbon_Stickers_STICKERS_5	25_97_33_6D	黄色头盔	Yellow helmet
+Stickers_Coloured/A/Carbon_Stickers_STICKERS_4	C3_0C_D9_65	烈焰心电图	Flaming heartbeat
+Stickers_Coloured/B/Stickers_4096x4096_checked_zip_style2	BB_81_0D_F8	Zip Style 红标	Zip Style red
+Stickers_Coloured/B/Stickers_4096x4096_checked_team8610	15_96_50_BE	Team 86.10	Team 86.10
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_throttlebody_03	82_C4_48_1E	Throttle Body 蓝标	Throttle Body blue
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_superpromotion_02	C9_D5_9C_4F	排气歧管	Exhaust manifold
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_noisebomb_11	DE_16_9E_FD	NB 像素字	NB pixels
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_noisebomb_10	4C_19_0C_05	像素人脸	Pixel face
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_noisebomb_09	D5_E0_E3_C4	像素方格旗	Pixel chequered flag
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_noisebomb_08	01_F3_D2_C2	NB 像素炸弹	NB pixel bomb
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_noisebomb_07	45_36_A3_DA	绿色像素炸弹	Green pixel bomb
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_maxattack_06	53_DD_91_5E	火焰爱心	Flaming heart
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_generic15	94_D7_3F_73	红色灭火器	Red extinguisher
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_generic14	59_00_63_72	蓝色五角星	Blue star
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_generic04	34_25_E2_4C	特级胶	Super glue
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_generic01	FF_25_16_46	劲爆弹 · 红黄	Red and yellow bomb
+Stickers_Coloured/B/Stickers_4096x4096_checked_team_apexglide05	BB_8B_12_8E	交通信号灯	Traffic light
+Stickers_Coloured/B/Stickers_4096x4096_checked_nitro_number	82_BD_FC_E1	Nitrocide 圆号牌	Nitrocide roundel
+Stickers_Coloured/B/Stickers_4096x4096_checked_nb_number	1E_D4_76_F4	NoiseBomb 号牌	NoiseBomb plate
+Stickers_Coloured/B/Stickers_4096x4096_checked_ge_number	A8_06_71_61	G Effect 号牌	G Effect plate
+Stickers_Coloured/B/Stickers_4096x4096_checked_fist	3D_A7_BD_4E	黄色拳头	Yellow fist
+Stickers_Coloured/B/Stickers_4096x4096_checked_bm_number	7D_E9_45_89	Battle Machine 号牌	Battle Machine plate
+Stickers_Coloured/B/Stickers_4096x2048_checked_team_gripenemy	64_B7_1E_64	Grip Enemy 斜标	Grip Enemy italic
+Stickers_Coloured/B/Stickers_4096x2048_checked_team_generic12	35_5C_21_6F	Grip Enemy 双行	Grip Enemy stacked
+Stickers_Coloured/B/Stickers_4096x2048_checked_team_generic05	3C_73_8E_B0	布偶	Rag doll
+Stickers_Coloured/B/Stickers_4096x2048_checked_team_generic03	95_AE_FC_50	对战	Battle
+Stickers_Coloured/B/Stickers_4096x2048_checked_team_generic02	73_35_16_58	飘移	Drift
+Stickers_Coloured/B/Stickers_4096x2048_checked_se_road_var	4F_23_36_0D	NFS 白色字标	NFS white wordmark
+Stickers_Coloured/B/Stickers_4096x2048_checked_se_road	78_BA_24_47	NFS 公路标	NFS road sign
+Stickers_Coloured/B/Stickers_4096x1024_checked_team_noisebomb_02	C4_06_73_1C	NoiseBomb 绿字	NoiseBomb green
+Stickers_Coloured/B/Stickers_4096x1024_checked_team_generic10	A4_4E_48_41	飘移火焰	Drift flame
+Stickers_Coloured/B/Stickers_4096x1024_checked_team_boxcut06	C0_5A_FD_B7	Lateral Fire	Lateral Fire
+Stickers_Coloured/C/pbw_stock_key_mono_4096x4096	C4_80_73_E2	Stock 黑标	Stock black
+Stickers_Coloured/C/pbw_stock_key_colour_4096x4096	09_3E_FC_EC	Stock 灰蓝标	Stock grey and blue
+Stickers_Coloured/C/pbw_stock_HUD_4096x4096	8A_4A_47_0E	Stock 白色徽标	Stock white emblem
+Stickers_Coloured/C/pbw_outlaw_strap_tagline_colour_4096x1024	D1_8B_8D_99	Outlaw 红字	Outlaw red wordmark
+Stickers_Coloured/C/pbw_outlaw_strap_tagline_4096x1024	37_C1_90_88	Outlaw 白字	Outlaw white wordmark
+Stickers_Coloured/C/pbw_outlaw_key_mono_4096x4096	03_42_1B_5D	Outlaw 黑标	Outlaw black
+Stickers_Coloured/C/pbw_outlaw_key_icon_4096x4096	73_36_CD_23	Outlaw 红色圆标	Outlaw red roundel
+Stickers_Coloured/C/pbw_outlaw_bandit_strap_mono_4096x1024	16_7E_57_95	Outlaw 蒙面 · 黑	Outlaw mask · black
+Stickers_Coloured/C/pbw_outlaw_bandit_strap_colour_4096x1024	76_5A_C5_B0	Outlaw 蒙面 · 红	Outlaw mask · red
+Stickers_Coloured/C/pbw_nextech_Xstrap_yellow2_4096x2048	5B_7B_35_B1	Nextech 黄翼	Nextech yellow wings
+Stickers_Coloured/C/pbw_nextech_Xstrap_yellow_4096x2048	E2_9D_2A_4D	Nextech 黄心	Nextech yellow heart
+Stickers_Coloured/C/pbw_nextech_Xstrap_blue_4096x2048	51_A9_AB_DF	Nextech 蓝翼	Nextech blue wings
+Stickers_Coloured/C/pbw_nextech_strap_tagline_colour_4096x1024	57_86_28_EC	Nextech 蓝字	Nextech blue wordmark
+Stickers_Coloured/C/pbw_nextech_strap_tagline_4096x1024	9C_D9_4B_A6	Nextech 白字	Nextech white wordmark
+Stickers_Coloured/C/pbw_nextech_key_yellow2_4096x4096	17_1C_E0_49	Nextech 黄翼组合	Nextech yellow wing combo
+Stickers_Coloured/C/pbw_nextech_key_yellow_4096x4096	CB_8A_F2_3B	Nextech 黄心组合	Nextech yellow heart combo
+Stickers_Coloured/C/pbw_nextech_key_blue_4096x4096	E0_DA_A0_84	Nextech 蓝翼组合	Nextech blue wing combo
+Stickers_Coloured/C/pbw_chidori_strap_tagline_green_4096x1024	0D_AC_7F_76	Chidori 绿字	Chidori green wordmark
+Stickers_Coloured/C/pbw_chidori_strap_tagline_4096x1024	38_6E_F9_B2	Chidori 白字	Chidori white wordmark
+Stickers_Coloured/C/pbw_chidori_key_mono2_4096x4096	5D_51_40_77	Chidori 黑色圆标	Chidori black circle
+Stickers_Coloured/C/pbw_chidori_key_mono1_4096x4096	4F_F3_FD_9C	Chidori 黑色鹤标	Chidori black crane badge
+Stickers_Coloured/C/pbw_chidori_key_colour2_4096x4096	FD_5A_58_F0	Chidori 绿色圆标	Chidori green circle
+Stickers_Coloured/C/pbw_chidori_key_colour1_4096x4096	DD_70_3E_15	Chidori 绿色鹤标	Chidori green crane
+Stickers_Coloured/C/pbw_chidori_HUD2_4096x4096	04_08_D9_51	纸鹤	Origami crane
+Stickers_Coloured/C/pbw_chidori_HUD1_4096x4096	0F_6E_09_BD	圆形飞翼	Winged circle
+Stickers_Coloured/C/pbw_chidori_birdsword_4096x4096	D9_70_F8_7B	纸鹤与剑	Crane and sword
+Stickers_Coloured/C/pbw_carbon_strap_tagline_colour_4096x1024	A8_82_EE_F8	Carbon 黑字	Carbon black wordmark
+Stickers_Coloured/C/pbw_carbon_strap_tagline_4096x1024	C4_96_68_51	Carbon 白字	Carbon white wordmark
+Stickers_Coloured/C/pbw_carbon_key_mono_4096x4096	CA_0E_BF_6C	Carbon 黑色组合	Carbon black combo
+Stickers_Coloured/C/pbw_carbon_key_icon_4096x4096	A3_BE_04_15	Carbon 橙色徽标	Carbon orange emblem
+Stickers_Coloured/C/pbw_americana_strap_tagline_colour_4096x1024	0A_E3_23_BC	Americana 蓝字	Americana blue wordmark
+Stickers_Coloured/C/pbw_americana_strap_tagline_4096x1024	07_3B_A7_B5	Americana 白字	Americana white wordmark
+Stickers_Coloured/C/pbw_americana_starstrap_mono_4096x1024	75_6B_C5_8F	Americana 星列	Americana stars
+Stickers_Coloured/C/pbw_americana_key_mono_4096x4096	68_60_89_57	Americana 黑标	Americana black
+Stickers_Coloured/C/pbw_americana_key_icon_4096x4096	47_CC_91_D0	Americana 星盾	Americana star shield
+Stickers_Coloured/C/pbw_americana_flags_mono_4096x2048	BF_E8_0A_CE	交叉方格旗 · 白	Crossed flags · white
+Stickers_Coloured/C/pbw_americana_flags_colour_4096x2048	2D_7B_F3_45	交叉方格旗 · 彩	Crossed flags · colour
+Stickers_Coloured/D/slw_RiotClub_simple_4096x4096	D1_1E_6C_94	Riot Club 白字	Riot Club white wordmark
+Stickers_Coloured/D/slw_RiotClub_Key_mono_4096x4096	92_21_C3_FD	Riot Club 青色	Riot Club teal
+Stickers_Coloured/D/slw_RiotClub_Key_Kanji_4096x4096	16_E1_DE_09	Riot Club 双色韩文	Riot Club bicolour Korean
+Stickers_Coloured/D/slw_RiotClub_Key_HUD_4096x4096	F7_C5_B8_32	RC 字标	RC wordmark
+Stickers_Coloured/D/slw_RiotClub_Key_4096x4096	C5_F9_2A_AA	Riot Club 双色	Riot Club bicolour
+Stickers_Coloured/D/slw_NoiseBomb_strap_speakers_4096x1024	78_F5_E1_6A	NoiseBomb 双音箱	NoiseBomb twin speakers
+Stickers_Coloured/D/slw_NoiseBomb_strap_plain_4096x2048	F9_F1_92_2B	NoiseBomb 横标	NoiseBomb horizontal
+Stickers_Coloured/D/slw_NoiseBomb_speaker_4096x4096	F4_6A_37_B4	像素音箱	Pixel speaker
+Stickers_Coloured/D/slw_NoiseBomb_simple_4096x1024	AC_DD_ED_9B	NoiseBomb 白字	NoiseBomb white wordmark
+Stickers_Coloured/D/slw_NoiseBomb_Key_4096x4096	5C_38_55_44	NoiseBomb 彩色	NoiseBomb colour
+Stickers_Coloured/D/slw_NoiseBomb_HUD_4096x4096	E1_7B_58_B2	白色像素炸弹	White pixel bomb
+Stickers_Coloured/D/slw_NoiseBomb_bassinvader_turq_4096x4096	F7_38_9B_4D	青色入侵者	Cyan invader
+Stickers_Coloured/D/slw_NoiseBomb_bassinvader_green_4096x4096	4C_77_DD_C5	绿色入侵者	Green invader
+Stickers_Coloured/D/slw_League73SimpleColour_4096x2048	F0_04_5C_CD	League 73 红字	League 73 red wordmark
+Stickers_Coloured/D/slw_League73Roundel_4096x4096	A8_B1_26_52	73 圆标	73 roundel
+Stickers_Coloured/D/slw_League73HUDColour_4096x4096	CD_9B_4F_4B	红色 73	Red 73
+Stickers_Coloured/D/slw_HazardCompanySimple_4096x2048	5B_C8_BA_D9	Hazard 绿字	Hazard green
+Stickers_Coloured/D/slw_HazardCompanySign_4096x4096	10_21_5F_9F	Hazard 方框	Hazard frame
+Stickers_Coloured/D/slw_HazardCompanyKeyMono_4096x4096	53_99_6A_B7	Hazard 单色徽章	Hazard monochrome
+Stickers_Coloured/D/slw_HazardCompanyKey_4096x4096	81_99_ED_C7	Hazard 彩色徽章	Hazard colour
+Stickers_Coloured/D/slw_HazardCompanyHUDcolour_4096x4096	A2_A1_88_C2	HC 绿色立方	HC green cube
+Stickers_Coloured/D/slw_HazardCompanyHUD_4096x4096	14_7E_82_BB	HC 黑白立方	HC monochrome cube
+Stickers_Coloured/D/slw_GraveyardShift_skull_text_4096x4096	3B_46_21_50	Grave Yard 骷髅	Grave Yard skull
+Stickers_Coloured/D/slw_GraveyardShift_skull_rose_4096x4096	E3_0F_F6_C9	玫瑰骷髅	Rose skull
+Stickers_Coloured/D/slw_GraveyardShift_simple_alt_4096x4096	AB_18_E0_DA	Graveyard 三行	Graveyard three lines
+Stickers_Coloured/D/slw_GraveyardShift_simple_4096x2048	73_C0_C5_42	Graveyard 双行	Graveyard stacked
+Stickers_Coloured/D/slw_GraveyardShift_SHIFT_colour_4096x2048	E4_60_4F_8A	SHIFT 红字	SHIFT red
+Stickers_Coloured/D/slw_GraveyardShift_Key_outline_4096x4096	DE_7F_D8_0B	骷髅组合 · 描边	Skulls · outline
+Stickers_Coloured/D/slw_GraveyardShift_Key_4096x4096	B0_CC_05_2A	骷髅组合 · 彩色	Skulls · colour
+Stickers_Coloured/D/slw_GraveyardShift_HUD_4096x4096	FB_79_46_1E	白色骷髅	White skull
+Stickers_Coloured/D/slw_GraveyardShift_GRAVEYARD_colour_4096x1024	BC_FD_6A_24	GRAVEYARD 红字	GRAVEYARD red
+Stickers_Coloured/D/slw_GraveyardShift_decal_rose_4096x2048	9F_F9_3D_01	红玫瑰	Red rose
+Stickers_Coloured/D/slw_DiamondBlock_simplehalf_4096x2048	F5_69_A7_73	Diamond Block 字标	Diamond Block wordmark
+Stickers_Coloured/D/slw_DiamondBlock_simplefull_4096x4096	37_19_56_9B	Diamond Block 组合	Diamond Block combo
+Stickers_Coloured/D/slw_DiamondBlock_simple_DIAMOND_4096x1024	82_5D_74_09	Diamond 字标	Diamond wordmark
+Stickers_Coloured/D/slw_DiamondBlock_simple_BLOCK_4096x1024	5E_29_A9_9A	Block 字标	Block wordmark
+Stickers_Coloured/D/slw_DiamondBlock_lined_insig_4096x4096	BA_91_7E_62	条纹钻石	Striped diamond
+Stickers_Coloured/D/slw_DiamondBlock_HUD_4096x4096	91_82_F6_0F	DB 钻石	DB diamond
+Stickers_Coloured/D/slw_1_Club_simple_The_4096x4096	90_40_82_7D	The 手写体	The script
+Stickers_Coloured/D/slw_1_Club_simple_CLUB_4096x1024	A6_67_FE_67	CLUB 字标	CLUB wordmark
+Stickers_Coloured/D/slw_1_Club_simple_4096x2048	73_F3_B7_96	The 1% Club	The 1% Club
+Stickers_Coloured/D/slw_1_Club_Key_redgreen_4096x4096	18_0E_94_85	1% Club 红绿	1% Club red and green
+Stickers_Coloured/D/slw_1_Club_Key_orangeturq_4096x4096	4D_E3_B8_F7	1% Club 橙青	1% Club orange and teal
+Stickers_Coloured/D/slw_1_Club_Key_mono_4096x4096	3E_4B_96_0D	1% Club 白色	1% Club white
+Stickers_Coloured/D/slw_1_Club_HUD_4096x4096	8C_F4_36_7E	1% 单标	1% emblem
+Stickers_Coloured/D/slw_1_Club_Club_redgreen_4096x2048	5D_F5_A8_66	CLUB 红绿字块	CLUB red and green blocks
+Stickers_Coloured/D/slw_1_Club_Club_orangeturq_4096x2048	21_EB_25_9F	CLUB 橙青字块	CLUB orange and teal blocks
+Stickers_Coloured/D/pbw_stock_strap_tagline_colour_4096x2048	E7_9D_E1_27	Stock 深色字标	Stock dark wordmark
+Stickers_Coloured/D/pbw_stock_strap_tagline_4096x2048	CC_AD_3E_A2	Stock 白色字标	Stock white wordmark
+Stickers_Coloured/E/slw_Silver6Simple_4096x1024	2D_85_96_91	Silver 6 字标	Silver 6 wordmark
+Stickers_Coloured/E/slw_Silver6Key_4096x4096	DB_3E_B0_83	Silver 6 交叉标	Silver 6 cross
+Stickers_Coloured/E/slw_Silver6HUD_4096x4096	A2_03_28_B9	S6 徽标	S6 emblem
+Stickers_Coloured/E/slw_Silver6Element7_4096x1024	70_DD_A7_46	Silver 6 花饰 7	Silver 6 ornament 7
+Stickers_Coloured/E/slw_Silver6Element6_4096x1024	6A_0D_AA_A0	Silver 6 花饰 6	Silver 6 ornament 6
+Stickers_Coloured/E/slw_Silver6Element5_4096x1024	3E_B3_B4_B5	Silver 6 花饰 5	Silver 6 ornament 5
+Stickers_Coloured/E/slw_Silver6Element4_4096x1024	0F_2F_0F_5A	Silver 6 花饰 4	Silver 6 ornament 4
+Stickers_Coloured/E/slw_Silver6Element3_4096x1024	69_79_65_B7	Silver 6 花饰 3	Silver 6 ornament 3
+Stickers_Coloured/E/slw_Silver6Element2_4096x1024	58_E5_DE_58	Silver 6 花饰 2	Silver 6 ornament 2
+Stickers_Coloured/E/slw_Silver6Element1_4096x4096	F2_B8_B8_9F	Silver 6 花饰 1	Silver 6 ornament 1
+Stickers_Coloured/E/slw_RiotClub_simple_nokanji_4096x4096	7B_DC_63_7B	Riot Club 简标	Riot Club compact
+Patterns_Colourable/A/Patterns_PolygonPatterns02	B0_23_B7_BF	三角形网格	Triangle mesh
+Patterns_Colourable/A/Patterns_PolygonPatterns01	56_0F_10_FE	低多边形	Low poly
+Patterns_Colourable/A/Patterns_ExistingPatterns14	02_19_3E_A6	轮胎花纹	Tyre tread
+Patterns_Colourable/A/Patterns_ExistingPatterns13	E2_06_BA_50	交错短线	Crosshatch
+Patterns_Colourable/A/Patterns_ExistingPatterns12	88_5C_D3_DB	抽象折线	Abstract zigzags
+Patterns_Colourable/A/Patterns_ExistingPatterns11	77_B4_19_9D	流动迷彩	Fluid camouflage
+Patterns_Colourable/A/Patterns_ExistingPatterns10	1D_EE_70_16	纵向迷彩	Vertical camouflage
+Patterns_Colourable/A/Patterns_ExistingPatterns09	70_AD_AE_96	喷涂带	Sprayed band
+Patterns_Colourable/A/Patterns_ExistingPatterns08	C7_4D_3F_D6	曲线分区	Curved panels
+Patterns_Colourable/A/Patterns_ExistingPatterns07	CA_5C_AE_44	碎片迷彩	Shard camouflage
+Patterns_Colourable/A/Patterns_ExistingPatterns06	B9_C2_AA_C8	分叉纹	Branched pattern
+Patterns_Colourable/A/Patterns_ExistingPatterns05	5F_EE_0D_89	编织网格	Woven mesh
+Patterns_Colourable/A/Patterns_ExistingPatterns04	1E_F8_D2_0B	纵向流动纹	Vertical flow
+Patterns_Colourable/A/Patterns_ExistingPatterns03	FE_E7_56_FD	浅色迷彩	Light camouflage
+Patterns_Colourable/A/Patterns_ExistingPatterns02	94_BD_3F_76	斑点迷彩	Spotted camouflage
+Patterns_Colourable/A/Patterns_ExistingPatterns01	6B_55_F5_30	不规则迷彩	Irregular camouflage
+Patterns_Colourable/A/Patterns_ComputerPatterns04	4A_82_A9_88	电路 · 细线	Circuit · fine
+Patterns_Colourable/A/Patterns_ComputerPatterns03	DE_09_55_8E	电路 · 垂落	Circuit · hanging
+Patterns_Colourable/A/Patterns_ComputerPatterns02	6D_2C_A8_AA	电路 · 疏	Circuit · sparse
+Patterns_Colourable/A/Patterns_ComputerPatterns01	8B_00_0F_EB	电路 · 密	Circuit · dense
+Patterns_Colourable/A/Patterns_AbstractPatterns18	04_BE_BC_0B	斑马纹	Zebra
+Patterns_Colourable/A/Patterns_AbstractPatterns17	09_AF_2D_99	流线纹	Streamlines
+Patterns_Colourable/A/Patterns_AbstractPatterns16	48_B9_F2_1B	交错线网 · 细	Crosshatch · thin
+Patterns_Colourable/A/Patterns_AbstractPatterns15	F1_4D_9B_A3	交错线网 · 粗	Crosshatch · thick
+Patterns_Colourable/A/Patterns_AbstractPatterns14	9B_17_F2_28	斜向线条 · 密	Diagonal lines · dense
+Patterns_Colourable/A/Patterns_AbstractPatterns13	3D_14_D5_20	斜向线条 · 疏	Diagonal lines · sparse
+Patterns_Colourable/A/Patterns_AbstractPatterns12	57_4E_BC_AB	方格拼贴	Square collage
+Patterns_Colourable/A/Patterns_AbstractPatterns11	9A_2E_AD_E3	同心圆点	Concentric dots
+Patterns_Colourable/A/Patterns_AbstractPatterns10	2D_CE_3C_A3	多边形线网	Polygon mesh
+Patterns_Colourable/A/Patterns_AbstractPatterns09	6B_C1_54_2A	圆点迷宫	Dot maze
+Patterns_Colourable/A/Patterns_AbstractPatterns08	18_5F_50_A6	涂鸦线团 · 疏	Scribble · loose
+Patterns_Colourable/A/Patterns_AbstractPatterns07	15_4E_C1_34	涂鸦线团 · 密	Scribble · dense
+Patterns_Colourable/A/Patterns_AbstractPatterns06	54_58_1E_B6	斑马线	Crosswalk
+Patterns_Colourable/A/Patterns_AbstractPatterns05	ED_AC_77_0E	圆头竖条	Round-ended bars
+Patterns_Colourable/A/Patterns_AbstractPatterns04	87_F6_1E_85	圆角三叉	Rounded fork
+Patterns_Colourable/A/Patterns_AbstractPatterns03	21_F5_39_8D	渐变网点	Dot fade
+Patterns_Colourable/A/Patterns_AbstractPatterns02	4B_AF_50_06	波纹网点	Ripple dots
+Patterns_Colourable/A/Patterns_AbstractPatterns01	86_CF_41_4E	密集流线	Dense streamlines
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_12	AC_E9_47_66	半色调 · 星芒	Halftone · starburst
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_11	4A_C5_E0_27	半色调 · 五角星	Halftone · star
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_10	39_5B_E4_AB	半色调 · 正三角	Halftone · triangle
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_9	11_09_81_E7	半色调 · 斜三角	Halftone · tilted triangle
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_8	50_1F_5E_65	半色调 · 斜方块	Halftone · tilted square
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_7	02_D6_01_0E	半色调 · 正方块	Halftone · square
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_6	68_8C_68_85	半色调 · 圆点 2	Halftone · dot 2
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_5	97_64_A2_C3	半色调 · 圆点 1	Halftone · dot 1
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_4	FD_3E_CB_48	半色调 · 曲面	Halftone · curve
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_3	69_B5_37_4E	半色调 · 菱形	Halftone · diamond
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_2	63_D7_8B_F5	半色调 · 小圆点 2	Halftone · small dot 2
+Patterns_Colourable/A/Halftone_decals_Halftone_Decals_1	85_FB_2C_B4	半色调 · 小圆点 1	Halftone · small dot 1
+Patterns_Colourable/B/slw_NoiseBomb_pixel_fade_TINT_4096x4096	BA_09_53_34	像素渐变	Pixel fade
+Patterns_Colourable/B/Shapes_4096x2048_body4	F2_B6_29_A5	蜂巢横带	Honeycomb band
+Patterns_Colourable/B/Patterns_SharpiePatterns04	C3_0C_93_6E	手绘纹样 4	Marker pattern 4
+Patterns_Colourable/B/Patterns_SharpiePatterns03	23_13_17_98	手绘纹样 3	Marker pattern 3
+Patterns_Colourable/B/Patterns_SharpiePatterns02	49_49_7E_13	手绘纹样 2	Marker pattern 2
+Patterns_Colourable/B/Patterns_SharpiePatterns01	B6_A1_B4_55	手绘纹样 1	Marker pattern 1
+Patterns_Colourable/B/Patterns_ShardsPatterns08	21_EC_B7_7E	圆形碎片	Circle shards
+Patterns_Colourable/B/Patterns_ShardsPatterns07	07_B1_90_E5	方形碎片 · 中心	Square shards · centre
+Patterns_Colourable/B/Patterns_ShardsPatterns06	B0_51_01_A5	方形碎片 · 散点	Square shards · scatter
+Patterns_Colourable/B/Patterns_ShardsPatterns05	56_7D_A6_E4	交叠碎片	Overlapping shards
+Patterns_Colourable/B/Patterns_ShardsPatterns04	25_E3_A2_68	纵向光束	Vertical beams
+Patterns_Colourable/B/Patterns_ShardsPatterns03	9A_24_E8_67	棱角碎片	Angular shards
+Patterns_Colourable/B/Patterns_ShardsPatterns02	DB_32_37_E5	玻璃碎片	Glass shards
+Patterns_Colourable/B/Patterns_ShardsPatterns01	62_C6_5E_5D	斜切光束	Slanted beams
+Patterns_Colourable/B/Patterns_PolygonPatterns07	C1_72_3A_EC	不规则三角网	Irregular triangle mesh
+Patterns_Colourable/B/Patterns_PolygonPatterns06	B2_EC_3E_60	规则三角网	Regular triangle mesh
+Patterns_Colourable/B/Patterns_PolygonPatterns05	54_C0_99_21	锐角切面	Sharp facets
+Patterns_Colourable/B/Patterns_PolygonPatterns04	15_D6_46_A3	三角轮廓网	Triangle outlines
+Patterns_Colourable/B/Patterns_PolygonPatterns03	73_6E_98_03	浅色几何面	Pale facets
+Patterns_Colourable/B/Patterns_4096x4096_Se_ball	0F_AA_86_18	六边形格	Hexagon grid
+Patterns_Colourable/B/Patterns_4096x2048_Raceflag04	E0_41_F0_C2	棋盘方格	Chequerboard
+Patterns_Colourable/B/HT_wrap_greyscale_urbancamo_4096x4096	6A_EE_D6_3D	城市迷彩	Urban camouflage
+Patterns_Colourable/B/Gradients_xxx	17_4E_11_85	弧形渐变	Curved fade
+Patterns_Colourable/B/Gradients_Lineargradient	68_EC_E5_D0	线性渐变	Linear fade
+Patterns_Colourable/B/Gradients_4096x4096_bubble	0B_B8_C7_A9	气泡渐变	Bubble fade
+Patterns_Colourable/B/Gradients_4096x4096_body1	B0_5D_E9_81	方点渐变	Square dot fade
+Patterns_Coloured/A/slw_FEMPaintColourt_4096x4096	46_AB_46_36	红色喷漆	Red spray paint
+Patterns_Coloured/A/slw_FEMPaint_4096x4096	EE_51_7A_32	白色喷漆	White spray paint
+Patterns_Coloured/A/slw_FEMCamoColour_4096x4096	C8_87_C8_2F	蓝色切面迷彩	Blue facet camouflage
+Patterns_Coloured/A/slw_FEMCamo_4096x4096	98_1E_43_E4	灰色切面迷彩	Grey facet camouflage
+Patterns_Coloured/A/Patterns_AbstractPatterns19	4C_37_67_D1	彩色花纹	Multicolour pattern
+Patterns_Coloured/A/Patterns_4096x4096_Tread2	18_80_50_42	深色轮胎纹 2	Dark tyre tread 2
+Patterns_Coloured/A/Patterns_4096x4096_Tread	E5_21_49_39	深色轮胎纹 1	Dark tyre tread 1
+Patterns_Coloured/A/Patterns_4096x4096_Se_tartan	EB_35_0B_B4	红色格纹	Red plaid
+Patterns_Coloured/A/Patterns_4096x4096_Se_striped	92_0D_8A_7A	灰色竖线	Grey vertical lines
+Patterns_Coloured/A/Patterns_4096x4096_Se_honey	38_A4_C9_CB	橙色蜂巢	Orange honeycomb
+Patterns_Coloured/A/Patterns_4096x4096_Se_crosses	2E_D6_56_50	绿色十字	Green crosses
+Patterns_Coloured/A/Patterns_4096x4096_Se_circles	ED_EC_BB_22	蓝色曲环	Blue loops
+Patterns_Coloured/A/Patterns_4096x4096_Reward_jaguar	6F_33_C7_84	豹纹	Leopard print
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage10	E2_6F_E4_51	红色迷彩	Red camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage9	C7_27_10_AB	青色几何迷彩	Teal geometric camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage8	21_BC_FA_A3	灰色曲线迷彩	Grey curved camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage7	3A_A1_45_42	橄榄绿迷彩	Olive camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage6	F7_76_19_43	沙漠迷彩	Desert camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage5	A0_0E_FC_40	数码迷彩	Digital camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage4	6D_D9_A0_41	丛林迷彩	Jungle camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage3	0E_FE_36_47	红灰迷彩	Red and grey camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camouflage2	CD_C5_3B_75	纵向沙漠迷彩	Vertical desert camouflage
+Patterns_Coloured/A/Patterns_4096x4096_camouflage	42_BB_70_EB	岩灰迷彩	Stone camouflage
+Patterns_Coloured/A/Patterns_4096x4096_Camo	E0_98_6D_3C	林地迷彩	Woodland camouflage
+Patterns_Coloured/A/CarbonFibreAlpha_4096x4096	A4_2E_77_E2	碳纤维 · 透明	Carbon fibre · transparent
+Patterns_Coloured/A/CarbonFibre_4096x4096	75_C2_CE_F2	碳纤维 · 实色	Carbon fibre · solid
+Patterns_Coloured/A/blacklist_metalgratedecal	88_03_05_23	金属网格	Metal grille
+Premade_Wraps/A/Stripes_2048x512_01	AD_61_62_3B	双线横条	Double stripe
+Premade_Wraps/A/Stripes_1024x512_03	94_E0_7C_FD	宽横条	Wide stripe
+Premade_Wraps/A/Stripes_1024x512_02	E7_7E_78_71	折角条纹	Angled stripes
+Premade_Wraps/A/Shape_2048x1024_01	C9_07_4C_CB	弧形色块	Curved panel
+Premade_Wraps/A/Numbers_1024x1024_03	F4_18_1C_F9	号码 87 · 粗体	87 · bold
+Premade_Wraps/A/Numbers_1024x1024_02	43_F8_8D_B9	号码 95 · 直体	95 · upright
+Premade_Wraps/A/Numbers_1024x1024_01	A5_D4_2A_F8	号码 95 · 右斜	95 · right slant
+Premade_Wraps/A/NFSlogo_2048x2048_02	D4_EB_ED_4D	NFS 盾标	NFS shield
+Premade_Wraps/A/NFSlogo_2048x256_01	F1_F9_6C_27	NFS 字标	NFS wordmark
+Premade_Wraps/A/Line_4096x512_02	D1_95_3B_1C	右端斜纹线	Right-end stripe
+Premade_Wraps/A/Line_2048x256_01	F0_82_0C_FE	斜切短条	Beveled dash
+Premade_Wraps/A/Gradient_2048x512_02	D9_CB_74_7C	纵向渐变	Vertical gradient
+Premade_Wraps/A/Gradient_2048x512_01	26_23_BE_3A	横向渐变	Horizontal gradient
+Premade_Wraps/A/EAlogo_2048x2048_01	AF_61_0D_B6	EA 圆标	EA roundel
+Premade_Wraps/A/Numbers_1024x1024_04	76_81_17_49	号码 95 · 左斜	95 · left slant
+Premade_Wraps/A/Number_2048_09	FD_1E_EF_E8	数字 9	Number 9
+Premade_Wraps/A/Number_2048_08	97_44_86_63	数字 8	Number 8
+Premade_Wraps/A/Number_2048_07	83_91_7A_F6	数字 7	Number 7
+Premade_Wraps/A/Number_2048_06	E9_CB_13_7D	数字 6	Number 6
+Premade_Wraps/A/Number_2048_05	24_AB_02_35	数字 5	Number 5
+Premade_Wraps/A/Number_2048_04	11_29_A5_47	数字 4	Number 4
+Premade_Wraps/A/Number_2048_03	AE_EE_EF_48	数字 3	Number 3
+Premade_Wraps/A/Number_2048_02	DD_70_EB_C4	数字 2	Number 2
+Premade_Wraps/A/Number_2048_01	3B_5C_4C_85	数字 1	Number 1
+Premade_Wraps/A/Number_2048_00	7A_4A_93_07	数字 0	Number 0
+Premade_Wraps/A/Line_4096x512_04	A1_18_D6_91	单线横条	Single stripe
+Premade_Wraps/A/Line_4096x512_03	1E_DF_9C_9E	左端斜纹线	Left-end stripe
+Premade_Wraps/A/Stripes_2048x2048_01	93_9B_F4_99	三线横条	Triple stripe
+Premade_Wraps/A/Stripes_1024x512_04	4A_49_6D_37	短线横条	Short stripe

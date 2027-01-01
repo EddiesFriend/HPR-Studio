@@ -1,0 +1,62 @@
+[
+  {
+    "name": "dav1d_source",
+    "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.gz",
+    "sha256": "76ad07ab121d68407b64a6f50f540c90ca0b066d178bdc9adbea14acf4ce25a9",
+    "size": 1770880
+  },
+  {
+    "name": "dav1d_headers",
+    "url": "https://conda.anaconda.org/conda-forge/win-64/dav1d-devel-1.5.5-h7a3f0e1_0.conda",
+    "sha256": "cd18b4e598b2ea2144a40d33ec82ee0675f0cfc88bae70e5eee76e11d5d815dc",
+    "size": 34128
+  },
+  {
+    "name": "dav1d",
+    "url": "https://conda.anaconda.org/conda-forge/win-64/libdav1d7-1.5.5-h7a3f0e1_0.conda",
+    "sha256": "51e0bb208b7a2209b74e3169eb28fd3c2ccc7748f9c8e636769f0e509180f23f",
+    "size": 713337
+  },
+  {
+    "name": "pkgconf",
+    "url": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-pkgconf-1~3.0.12-1-any.pkg.tar.zst",
+    "sha256": "944dbd88c54d9371426b7108db7accb41f0c1c06d3942314fb09513eee06c428",
+    "size": 173878
+  },
+  {
+    "name": "ffmpeg",
+    "url": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+    "sha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+    "size": 12557532
+  },
+  {
+    "name": "zlib",
+    "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+    "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+    "size": 1507140
+  },
+  {
+    "name": "av_source",
+    "url": "https://files.pythonhosted.org/packages/63/8f/2fde0455ca6da60fbb9a6f0e0d6b90f969ebd017207ffe83f4b5991513aa/av-19.1.0.tar.gz",
+    "sha256": "ad3b5d28670c1fe1ea8d4754f723ed9a05748fc882ff1af41455c9c76e6262b8",
+    "size": 4253410
+  },
+  {
+    "name": "av",
+    "url": "https://conda.anaconda.org/conda-forge/win-64/av-19.1.0-np2py312he4a3fa3_0.conda",
+    "sha256": "eb5fdc5e2df1992210280aec8a0d721e786fbeaa905c7d283b4e624ae450203f",
+    "size": 848603
+  },
+  {
+    "name": "make",
+    "url": "https://repo.msys2.org/msys/x86_64/make-4.4.1-3-x86_64.pkg.tar.zst",
+    "sha256": "af0bdba17f06fe037f0194069adaa31a8fe45f1a11381501896aea1fae37bd5d",
+    "size": 514683
+  },
+  {
+    "name": "nasm",
+    "url": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-nasm-3.02-1-any.pkg.tar.zst",
+    "sha256": "63493c3f1ee2ea71727acfc338c53a6f5a18d1c2c21cdb5d39dea227756e2fe4",
+    "size": 453241
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "videos": {
+    "1254886": {
+      "name": "线上多人背景 · 1254886",
+      "name_en": "Online multiplayer · 1254886",
+      "variants": {
+        "std": {
+          "name": "橙色跑车前灯",
+          "name_en": "Orange supercar headlights",
+          "aliases": ["橙色车灯", "橙色车头", "Orange headlights"],
+          "sha256": "9e587bf246bf86bbef0a97b00257d245e336041ff6858e050f8dafbeb3db430d"
+        }
+      }
+    },
+    "1254887": {
+      "name": "线上多人背景 · 1254887",
+      "name_en": "Online multiplayer · 1254887",
+      "variants": {
+        "std": {
+          "name": "暗室跑车",
+          "name_en": "Sports car in shadow",
+          "aliases": ["暗色车身", "暗色跑车", "Studio reflections"],
+          "sha256": "62cb1cdcaa4b5772491f16b47f2aec66ffda067587821975bdb2804de1b1c5e7"
+        },
+        "4k": {
+          "name": "橙色跑车前灯",
+          "name_en": "Orange supercar headlights",
+          "aliases": ["橙色车灯", "橙色车头", "Orange headlights"],
+          "sha256": "0443a7ca1950691bc00b60e6384c411e8f5162c0b754dac4353696d99676ab1f"
+        }
+      }
+    }
+  }
+}

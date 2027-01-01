@@ -1,0 +1,497 @@
+{
+  "schema": 1,
+  "build": "10351285",
+  "unit": "s",
+  "zero": "process_start",
+  "runs": [
+    {
+      "id": "normal3",
+      "group": "control",
+      "label": "常规启动 1",
+      "launcher": 11.038,
+      "space": 50.003,
+      "confirm": 51.658,
+      "left": 79.573,
+      "earlySpace": null,
+      "firstFrame": 6.145,
+      "black": 6.145,
+      "legal": 22.405,
+      "brands": 22.405,
+      "logo": 28.313,
+      "criterion": 34.064,
+      "stellar": 38.155,
+      "title": 41.427,
+      "marker": null,
+      "press": 49.709,
+      "save": 51.324,
+      "network": 53.802,
+      "signed": 74.384,
+      "menu": 79.236,
+      "moved": 80.086,
+      "markerEnd": null,
+      "pressLag": 0.293,
+      "legalToPress": 27.304,
+      "networkToMenu": 25.434,
+      "captureStep": 0.821
+    },
+    {
+      "id": "normal4",
+      "group": "control",
+      "label": "常规启动 2",
+      "launcher": 8.513,
+      "space": 49.456,
+      "confirm": 51.569,
+      "left": 81.748,
+      "earlySpace": null,
+      "firstFrame": 9.826,
+      "black": 9.826,
+      "legal": 20.968,
+      "brands": 21.499,
+      "logo": 26.808,
+      "criterion": 32.646,
+      "stellar": 36.892,
+      "title": 40.076,
+      "marker": null,
+      "press": 48.565,
+      "save": 51.223,
+      "network": 53.877,
+      "signed": 76.693,
+      "menu": 81.468,
+      "moved": 82.006,
+      "markerEnd": null,
+      "pressLag": 0.891,
+      "legalToPress": 27.597,
+      "networkToMenu": 27.591,
+      "captureStep": 0.531
+    },
+    {
+      "id": "short1",
+      "group": "short",
+      "label": "替换为 1254908 1",
+      "launcher": 9.175,
+      "space": 55.701,
+      "confirm": 57.31,
+      "left": 84.908,
+      "earlySpace": null,
+      "firstFrame": 9.787,
+      "black": 9.787,
+      "legal": 20.931,
+      "brands": 21.462,
+      "logo": null,
+      "criterion": null,
+      "stellar": null,
+      "title": 26.236,
+      "marker": null,
+      "press": 48.521,
+      "save": 57.01,
+      "network": 59.137,
+      "signed": 80.887,
+      "menu": 84.603,
+      "moved": 85.14,
+      "markerEnd": null,
+      "pressLag": 7.18,
+      "legalToPress": 27.59,
+      "networkToMenu": 25.466,
+      "captureStep": 0.531
+    },
+    {
+      "id": "short2",
+      "group": "short",
+      "label": "替换为 1254908 2",
+      "launcher": 7.369,
+      "space": 49.342,
+      "confirm": 50.935,
+      "left": 78.012,
+      "earlySpace": null,
+      "firstFrame": 9.807,
+      "black": 9.807,
+      "legal": 21.479,
+      "brands": 22.011,
+      "logo": null,
+      "criterion": null,
+      "stellar": null,
+      "title": 26.786,
+      "marker": null,
+      "press": 49.072,
+      "save": 50.664,
+      "network": 52.79,
+      "signed": 74.016,
+      "menu": 77.73,
+      "moved": 78.266,
+      "markerEnd": null,
+      "pressLag": 0.27,
+      "legalToPress": 27.593,
+      "networkToMenu": 24.94,
+      "captureStep": 0.531
+    },
+    {
+      "id": "marker1",
+      "group": "marker",
+      "label": "4 秒标记",
+      "launcher": 8.239,
+      "space": 48.23,
+      "confirm": 49.903,
+      "left": 81.691,
+      "earlySpace": null,
+      "firstFrame": 9.78,
+      "black": 9.78,
+      "legal": 20.392,
+      "brands": 20.922,
+      "logo": null,
+      "criterion": null,
+      "stellar": null,
+      "title": null,
+      "marker": 25.167,
+      "press": 47.982,
+      "save": 49.573,
+      "network": 51.696,
+      "signed": 77.167,
+      "menu": 81.412,
+      "moved": 81.949,
+      "markerEnd": 28.882,
+      "pressLag": 0.248,
+      "legalToPress": 27.59,
+      "networkToMenu": 29.715,
+      "captureStep": 0.531
+    },
+    {
+      "id": "early1",
+      "group": "early",
+      "label": "厂商画面按空格",
+      "launcher": 8.798,
+      "space": 48.758,
+      "confirm": 50.359,
+      "left": 77.962,
+      "earlySpace": 27.055,
+      "firstFrame": 9.76,
+      "black": 9.76,
+      "legal": 20.901,
+      "brands": 21.431,
+      "logo": 26.739,
+      "criterion": 32.574,
+      "stellar": 36.819,
+      "title": 40.004,
+      "marker": null,
+      "press": 48.494,
+      "save": 50.085,
+      "network": 52.206,
+      "signed": 73.428,
+      "menu": 77.672,
+      "moved": 78.21,
+      "markerEnd": null,
+      "pressLag": 0.265,
+      "legalToPress": 27.593,
+      "networkToMenu": 25.466,
+      "captureStep": 0.531
+    },
+    {
+      "id": "restored1",
+      "group": "restored",
+      "label": "恢复后 1",
+      "launcher": 8.863,
+      "space": 52.169,
+      "confirm": 54.383,
+      "left": 84.083,
+      "earlySpace": null,
+      "firstFrame": 9.984,
+      "black": 9.984,
+      "legal": 24.307,
+      "brands": 24.837,
+      "logo": 30.146,
+      "criterion": 35.982,
+      "stellar": 40.228,
+      "title": 43.416,
+      "marker": null,
+      "press": 51.903,
+      "save": 54.026,
+      "network": 56.689,
+      "signed": 79.505,
+      "menu": 83.75,
+      "moved": 84.287,
+      "markerEnd": null,
+      "pressLag": 0.267,
+      "legalToPress": 27.596,
+      "networkToMenu": 27.061,
+      "captureStep": 0.531
+    },
+    {
+      "id": "restored2",
+      "group": "restored",
+      "label": "恢复后 2",
+      "launcher": 7.969,
+      "space": 54.623,
+      "confirm": 57.215,
+      "left": 97.177,
+      "earlySpace": null,
+      "firstFrame": 10.045,
+      "black": 10.045,
+      "legal": 25.964,
+      "brands": 26.495,
+      "logo": 31.8,
+      "criterion": 38.165,
+      "stellar": 42.411,
+      "title": 45.599,
+      "marker": null,
+      "press": 54.087,
+      "save": 56.751,
+      "network": 59.936,
+      "signed": 90.744,
+      "menu": 96.58,
+      "moved": 97.65,
+      "markerEnd": null,
+      "pressLag": 0.536,
+      "legalToPress": 28.123,
+      "networkToMenu": 36.644,
+      "captureStep": 0.531
+    }
+  ],
+  "groups": {
+    "control": {
+      "label": "常规启动",
+      "n": 2,
+      "legal": {
+        "min": 20.968,
+        "median": 21.687,
+        "max": 22.405
+      },
+      "title": {
+        "min": 40.076,
+        "median": 40.752,
+        "max": 41.427
+      },
+      "press": {
+        "min": 48.565,
+        "median": 49.137,
+        "max": 49.709
+      },
+      "space": {
+        "min": 49.456,
+        "median": 49.73,
+        "max": 50.003
+      },
+      "menu": {
+        "min": 79.236,
+        "median": 80.352,
+        "max": 81.468
+      },
+      "moved": {
+        "min": 80.086,
+        "median": 81.046,
+        "max": 82.006
+      },
+      "pressLag": {
+        "min": 0.293,
+        "median": 0.592,
+        "max": 0.891
+      },
+      "legalToPress": {
+        "min": 27.304,
+        "median": 27.45,
+        "max": 27.597
+      },
+      "networkToMenu": {
+        "min": 25.434,
+        "median": 26.513,
+        "max": 27.591
+      }
+    },
+    "short": {
+      "label": "替换为 1254908",
+      "n": 2,
+      "legal": {
+        "min": 20.931,
+        "median": 21.205,
+        "max": 21.479
+      },
+      "title": {
+        "min": 26.236,
+        "median": 26.511,
+        "max": 26.786
+      },
+      "press": {
+        "min": 48.521,
+        "median": 48.797,
+        "max": 49.072
+      },
+      "space": {
+        "min": 49.342,
+        "median": 52.522,
+        "max": 55.701
+      },
+      "menu": {
+        "min": 77.73,
+        "median": 81.167,
+        "max": 84.603
+      },
+      "moved": {
+        "min": 78.266,
+        "median": 81.703,
+        "max": 85.14
+      },
+      "pressLag": {
+        "min": 0.27,
+        "median": 3.725,
+        "max": 7.18
+      },
+      "legalToPress": {
+        "min": 27.59,
+        "median": 27.592,
+        "max": 27.593
+      },
+      "networkToMenu": {
+        "min": 24.94,
+        "median": 25.203,
+        "max": 25.466
+      }
+    },
+    "marker": {
+      "label": "4 秒标记",
+      "n": 1,
+      "legal": {
+        "min": 20.392,
+        "median": 20.392,
+        "max": 20.392
+      },
+      "title": null,
+      "press": {
+        "min": 47.982,
+        "median": 47.982,
+        "max": 47.982
+      },
+      "space": {
+        "min": 48.23,
+        "median": 48.23,
+        "max": 48.23
+      },
+      "menu": {
+        "min": 81.412,
+        "median": 81.412,
+        "max": 81.412
+      },
+      "moved": {
+        "min": 81.949,
+        "median": 81.949,
+        "max": 81.949
+      },
+      "pressLag": {
+        "min": 0.248,
+        "median": 0.248,
+        "max": 0.248
+      },
+      "legalToPress": {
+        "min": 27.59,
+        "median": 27.59,
+        "max": 27.59
+      },
+      "networkToMenu": {
+        "min": 29.715,
+        "median": 29.715,
+        "max": 29.715
+      }
+    },
+    "early": {
+      "label": "厂商画面按空格",
+      "n": 1,
+      "legal": {
+        "min": 20.901,
+        "median": 20.901,
+        "max": 20.901
+      },
+      "title": {
+        "min": 40.004,
+        "median": 40.004,
+        "max": 40.004
+      },
+      "press": {
+        "min": 48.494,
+        "median": 48.494,
+        "max": 48.494
+      },
+      "space": {
+        "min": 48.758,
+        "median": 48.758,
+        "max": 48.758
+      },
+      "menu": {
+        "min": 77.672,
+        "median": 77.672,
+        "max": 77.672
+      },
+      "moved": {
+        "min": 78.21,
+        "median": 78.21,
+        "max": 78.21
+      },
+      "pressLag": {
+        "min": 0.265,
+        "median": 0.265,
+        "max": 0.265
+      },
+      "legalToPress": {
+        "min": 27.593,
+        "median": 27.593,
+        "max": 27.593
+      },
+      "networkToMenu": {
+        "min": 25.466,
+        "median": 25.466,
+        "max": 25.466
+      }
+    },
+    "restored": {
+      "label": "恢复后",
+      "n": 2,
+      "legal": {
+        "min": 24.307,
+        "median": 25.136,
+        "max": 25.964
+      },
+      "title": {
+        "min": 43.416,
+        "median": 44.507,
+        "max": 45.599
+      },
+      "press": {
+        "min": 51.903,
+        "median": 52.995,
+        "max": 54.087
+      },
+      "space": {
+        "min": 52.169,
+        "median": 53.396,
+        "max": 54.623
+      },
+      "menu": {
+        "min": 83.75,
+        "median": 90.165,
+        "max": 96.58
+      },
+      "moved": {
+        "min": 84.287,
+        "median": 90.969,
+        "max": 97.65
+      },
+      "pressLag": {
+        "min": 0.267,
+        "median": 0.402,
+        "max": 0.536
+      },
+      "legalToPress": {
+        "min": 27.596,
+        "median": 27.86,
+        "max": 28.123
+      },
+      "networkToMenu": {
+        "min": 27.061,
+        "median": 31.853,
+        "max": 36.644
+      }
+    }
+  },
+  "notes": [
+    "替换为 1254908 后标题提前出现，两次按键提示均在常规启动的相近时段出现。",
+    "4 秒标记结束后，黑色背景持续约 19.1 秒才出现按键提示。期间有叠加文字。",
+    "换片第 1 轮实际按空格比提示首见晚 7.18 秒。进入菜单的时间还受联网影响。",
+    "在 EA 标志出现时按一次空格，后续工作室画面仍然播放。数据仅涵盖本机八轮测试。"
+  ]
+}
