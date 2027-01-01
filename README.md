@@ -1,8 +1,8 @@
 # HPR Studio
 
-[![Download HPR Studio 1.2.1 for Windows x64](https://img.shields.io/badge/Download_for_Windows-x64%20%20%7C%20%20v1.2.1-ff943f?style=for-the-badge&labelColor=24272d)](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.2.1/HPR-Studio-v1.2.1-Windows-x64.zip)
+[![Download HPR Studio 1.3.0 for Windows x64](https://img.shields.io/badge/Download_for_Windows-x64%20%20%7C%20%20v1.3.0-ff943f?style=for-the-badge&labelColor=24272d)](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.3.0/HPR-Studio-v1.3.0-Windows-x64.zip)
 
-**[下载 Windows x64 运行包 · ZIP · 44.1 MiB](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.2.1/HPR-Studio-v1.2.1-Windows-x64.zip)** · [Release notes / 版本说明](https://github.com/EddiesFriend/HPR-Studio/releases/tag/v1.2.1)
+**[下载 Windows x64 运行包 · ZIP · 44.1 MiB](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.3.0/HPR-Studio-v1.3.0-Windows-x64.zip)** · [Release notes / 版本说明](https://github.com/EddiesFriend/HPR-Studio/releases/tag/v1.3.0)
 
 Extract the entire ZIP, then run **HPR Studio.exe**. 完整解压后双击 **HPR Studio.exe**。
 
@@ -51,7 +51,7 @@ HPR Studio 用于管理《极品飞车 14 热力追踪 重制版》PC 版的车�
 
 **仪表盘配色**　在已验证的 PC 版本 10351285 对应场景，指针选色自动关闭常态叠色。可调车速及里程的常态颜色和不透明度，极速提示和挡位可各自跟随阵营或选六种游戏色。三项读数均可选字形、调字号和位置。变色时机由游戏决定。新导入仪表图片单独保存原图。升级时请关闭旧版程序，保留整个 `workspace` 和 `backup`。
 
-普通玩家请用页面顶部的[下载按钮](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.2.1/HPR-Studio-v1.2.1-Windows-x64.zip)。GitHub 的 **Code → Download ZIP** 只提供源码。自行构建请阅读[构建与分发](docs/BUILD.md)。视频转换依赖单独获取的 RAD Video Tools。首次导入视频时可按提示获取、选择已有工具或跳过。
+普通玩家请用页面顶部的[下载按钮](https://github.com/EddiesFriend/HPR-Studio/releases/download/v1.3.0/HPR-Studio-v1.3.0-Windows-x64.zip)。GitHub 的 **Code → Download ZIP** 只提供源码。自行构建请阅读[构建与分发](docs/BUILD.md)。视频转换依赖单独获取的 RAD Video Tools。首次导入视频时可按提示获取、选择已有工具或跳过。
 
 ## Scope and licensing
 
