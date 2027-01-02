@@ -1,10 +1,16 @@
-// Versioned, data-only plate recipes. No game textures, fonts, or logos.
+import {cnDefaults} from './plateCN.ts'
+import {jpDefaults} from './plateJP.ts'
+import {usDefaults} from './plateUS.ts'
+
+// A saved v1 recipe without "mount" keeps its original artwork and defaults.
 export type PlateScope='racer'|'cop'|'eu'
 export type PlateSection='US'|'CN'|'JP'|'NFS'|'Studio'
 export type PlateLayout='regular'|'split'|'cn'|'jdm'
 export type PlateOptions={
  template:string; number:string; line2:string; header:string; footer:string; kana:string; series:string
- face:'road'|'block'|'mono'|'slab'|'race'; border:'single'|'double'|'cut'|'off'; layout:PlateLayout
+ mount?:'actual'|'fill'|'custom'; mountZoom?:number; mountX?:number; mountY?:number; backing?:string
+ jpType?:'private'|'business'|'kei'|'kei-business'
+ face:'regional'|'road'|'block'|'mono'|'slab'|'race'; border:'single'|'double'|'cut'|'off'; layout:PlateLayout
  paper:string; ink:string; accent:string; trim:string; strokeInk:string
  size:number; gap:number; tx:number; ty:number; stroke:number; shadow:number
  showNumber:boolean; imageOnly:boolean; fasteners:boolean; decoration:boolean
@@ -93,9 +99,19 @@ const studio:PlateTemplate[]=[
  recipe('Studio','studio-minimal','极简黑白','Monochrome','STUDIO','ROAD SERIES','MONO 1','minimal','EAEAEA 16161C 31323D 1C2229',{face:'mono',border:'single',fasteners:false}),
  recipe('Studio','studio-solid','自定义纯色','Solid colour','','','HPR 01','plain','242A3B F4F6FC FF973F 59637F',{face:'road',layout:'cn',border:'off',fasteners:false})
 ]
-export const templates=[...studio,...us,...cn,...jdm,...city]
+const legacy=[...us,...cn,...jdm]
+const serials:Record<string,string>={'us-ca':'7SUN452','us-fl':'R38 9NQ','us-az':'BZA8264','us-wa':'BGC5136'}
+const regional=[...us,...cn.filter(x=>x.id!=='cn-night'),
+ recipe('CN','cn-yellow','经典黄牌 · 单行','Yellow · single row','','','京A·F0236','plain','FFBE11 111111 FFFFFF 111111',{layout:'cn'}),
+ recipe('CN','cn-yellow-double','经典黄牌 · 双行','Yellow · two rows','','','京A·F0236','plain','FFBE11 111111 FFFFFF 111111',{layout:'cn'}),
+ ...jdm].map(t=>{
+ const style=(t.section==='US'?usDefaults:t.section==='JP'?jpDefaults:cnDefaults)[t.id]
+ return {...t,defaultText:serials[t.id]??t.defaultText,defaults:{...t.defaults,...style,
+  mount:'actual' as const,mountZoom:100,mountX:0,mountY:0,backing:'#1B1E23'}}
+})
+export const templates:PlateTemplate[]=[...studio,...regional,...city]
 export function getTemplate(id:string){
- const template=templates.find(p=>p.id===id)
+ const template=templates.find(p=>p.id===id)??legacy.find(p=>p.id===id)
  if(!template)throw new Error('Unknown plate template')
  return template
 }
@@ -103,8 +119,22 @@ export function plateDefault(id:string):PlateOptions{
  const template=getTemplate(id)
  return {...base,...template.defaults,number:template.defaultText,template:id}
 }
+export function jpFields(o:PlateOptions,kind:NonNullable<PlateOptions['jpType']>){
+ const office=getTemplate(o.template).defaults
+ const stock=office.jpType??'private'
+ const regular=stock==='kei'?'330':office.series??'330'
+ const codes={private:regular,business:regular,kei:'580','kei-business':'480'}
+ const kana={private:'さ',business:'あ',kei:'ゆ','kei-business':'り'}
+ kana[stock]=office.kana??kana[stock]
+ return {series:codes[kind],kana:kana[kind]}
+}
+export function plateOrigin(recipe:PlateRecipe):PlateOptions{
+ const old=!recipe.mount&&legacy.find(t=>t.id===recipe.template)
+ if(old)return {...base,...old.defaults,template:old.id,number:old.defaultText}
+ return plateDefault(recipe.template)
+}
 export function expandPlate(recipe:PlateRecipe):PlateOptions{
- return {...plateDefault(recipe.template),...recipe}
+ return {...plateOrigin(recipe),...recipe}
 }
 export const plateText=/^[a-zA-Z0-9 \-'.,&·•★ー・々〇〆\u3041-\u3096\u30a1-\u30fa\u3400-\u4dbf\u4e00-\u9fff]*$/u
 export const provinces=Array.from('京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼')
@@ -113,7 +143,7 @@ function random(s:string,n=1):string{
  return Array.from({length:n},()=>s[Math.floor(Math.random()*s.length)]).join('')
 }
 export function randomNumber(o:PlateOptions){
- if(o.layout==='jdm')return random(digits,2)+'-'+random(digits,2)
+ if(o.layout==='jdm')return random('123456789')+random(digits)+'-'+random(digits,2)
  if(getTemplate(o.template).section==='CN'){
   const first=provinces.includes(o.number[0])?o.number[0]:random(provinces.join(''))
   const prefix=first+random(letters)+'·'
@@ -121,7 +151,10 @@ export function randomNumber(o:PlateOptions){
   if(o.template==='cn-heavy')return prefix+random(digits,5)+random('DF')
   return prefix+random(digits,2)+random(letters)+random(digits,2)
  }
- if(o.template==='us-ca')return random('123456789')+random(letters,3)+' '+random(digits,3)
+ if(o.template==='us-ca')return random('123456789')+random(letters,3)+random(digits,3)
+ if(o.template==='us-fl')return random('PQRSTUVWX')+random(digits,2)+' '+random(digits)+random(letters,2)
+ if(o.template==='us-nv'||o.template==='us-or')return random(digits,3)+' '+random(letters,3)
+ if(o.template==='us-wa'||o.template==='us-az')return random(letters,3)+random(digits,4)
  return random(letters,3)+' '+random(digits,['us-wa','us-ny','us-tx'].includes(o.template)?4:3)
 }
 

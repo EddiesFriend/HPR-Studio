@@ -93,7 +93,7 @@ def handle(studio, d, task):
 
 def expand(items):
     """Expand a within-request reference. Never cache or fetch image data by path."""
-    out, first = [], None
+    out, first, faces = [], None, {}
     for item in items:
         if isinstance(item, dict) and item.get("key") in plate.WIDE_KEYS:
             params = item.get("params")
@@ -105,9 +105,16 @@ def expand(items):
                 if value == "same":
                     require(first is not None, _INVALID)
                     item = {**item, "params": {**params, "images": {**images, "eu": first}}}
-                elif first is None:
+                elif isinstance(value, str) and value.startswith("same:"):
+                    alias = value[5:]
+                    require(alias in faces, _INVALID)
+                    item = {**item, "params": {**params, "images": {**images, "eu": faces[alias]}}}
+                else:
                     require(isinstance(value, str) and value.startswith("data:image/png;base64,"), _INVALID)
-                    first = value
+                    require(item["key"] not in faces, _INVALID)
+                    faces[item["key"]] = value
+                    if first is None:
+                        first = value
         out.append(item)
     return out
 

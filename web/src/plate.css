@@ -20,7 +20,7 @@
 .plate-stage.light{background:radial-gradient(#bcc0c7 1px,transparent 1px) center/19px 19px,#eaecf0;color:#343940}
 .plate-stage.light .segment{background:#212225}
 .plate-stage canvas,.plate-stage img{display:block;max-height:100%;max-width:100%;aspect-ratio:2;width:min(100cqw,200cqh,780px);height:auto;object-fit:contain;filter:drop-shadow(0 14px 14px #0004);border-radius:8px}
-.plate-stage canvas.wide,.plate-stage img.wide{aspect-ratio:4;width:min(100cqw,400cqh,1030px)}
+.plate-stage canvas.wide,.plate-stage img.wide{aspect-ratio:var(--uv,4);width:min(100cqw,calc(var(--uv,4) * 100cqh),1030px);object-fit:fill}
 .plate-stage canvas{touch-action:none;cursor:grab}
 .plate-stage canvas:active{cursor:grabbing}
 .plate-caption{position:absolute;top:15px;inset-inline:20px;font-size:.86rem;font-variant-numeric:tabular-nums}

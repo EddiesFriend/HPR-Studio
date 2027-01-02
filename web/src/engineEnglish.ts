@@ -33,6 +33,7 @@ const messages: Readonly<Record<string,string>> = {
   "车牌待用版本已变化，请刷新后重试": "Staged plates have changed. Refresh and try again.",
   "车牌已在退出队列，请先取消排队": "Plates are queued. Cancel the queued change first.",
   "车牌待用版本空间不足，请先释放磁盘空间": "Not enough space to stage plates. Free up disk space first.",
+  "从车库退到选择阵营页，应用后重新选择 Porsche 959 查看前后长牌。": "Return to Select Faction in the Garage. Apply, then reselect the Porsche 959 to check both wide plates.",
   "车牌修改需要先退出游戏": "Exit the game before applying plates.",
   "读取共享车牌": "Reading shared plates",
   "核对车牌设计": "Checking plate design",

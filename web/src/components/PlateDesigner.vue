@@ -9,7 +9,8 @@ import {index,current as currentAsset,run,notify,fail,pick,choose,imageFilter,co
  dashboardDirty,rescan,backupBlock,navigate} from '../studio'
 import {clamp,decode} from '../dashboard'
 import {incomingPlate} from '../sharing'
-import {templates,plateScopes,plateDefault,expandPlate,plateImageSettings,plateText,getTemplate,plateItems,plateKeys,plateFiles,wideKeys,wideModels,
+import {platePlacement,modelRatio} from '../plateFit'
+import {templates,plateScopes,plateDefault,plateOrigin,jpFields,expandPlate,plateImageSettings,plateText,getTemplate,plateItems,plateKeys,plateFiles,wideKeys,wideModels,
  renderPlate,renderPlates,type PlateAssets,type PlateOptions,type PlateScope,type PlateSection,type PlateDesign,type SavedPlate} from '../plate'
 import {plateModels} from '../plateModels'
 import Choice from './Choice.vue'
@@ -28,6 +29,8 @@ const state=ref<Draft>({targets:{},wide:[...wideKeys],restore:[]}),active=ref<Pl
 const o=computed(()=>state.value.targets[active.value])
 const wide=computed(()=>active.value==='eu')
 const currentKey=computed(()=>wide.value?state.value.wide[0]:'p1')
+const ratio=computed(()=>wide.value?modelRatio(currentKey.value):2)
+const projected=computed(()=>({'--uv':String(ratio.value)}))
 const wideFile=shallowRef<PlateAssets>(),wideProblem=ref('')
 const modifiedWide=computed(()=>wideKeys.filter(k=>at(k)?.modified&&at(k)?.baseline&&!at(k)?.error))
 const current=computed(()=>wide.value?wideFile.value:data.value)
@@ -68,6 +71,7 @@ const canRestore=computed(()=>!stale.value&&!backupBlock.value&&
 const blocked=computed(()=>keys.value.some(k=>!at(k)?.sha256||at(k)?.error))
 const canSave=computed(()=>!blocked.value&&!stale.value&&!state.value.restore.length&&changed.value.length>0)
 const activePhoto=computed(()=>!!o.value?.source&&!o.value.off)
+const dragPhoto=computed(()=>activePhoto.value&&(movingArt.value||!o.value?.showNumber||o.value.imageOnly))
 const visible=computed(()=>o.value&&!compare.value&&!showModels.value)
 const caption=computed(()=>compare.value||(!o.value&&!resetting.value)?t('游戏当前','Current in game'):
  resetting.value?t('接管前','Before changes'):t('设计预览','Design preview'))
@@ -85,8 +89,8 @@ function groupInfo(k:PlateScope){
  t('40 份车型资源与 2 份交通车辆资源','40 vehicle packages and 2 traffic packages')
 }
 function icon(id:string){
- const k=id+(wide.value?'-w':'')
- if(!thumbnails.has(k))thumbnails.set(k,renderPlate(plateDefault(id),undefined,true,wide.value).toDataURL('image/png'))
+ const k=id+'-'+modelRatio(currentKey.value)
+ if(!thumbnails.has(k))thumbnails.set(k,renderPlate(plateDefault(id),undefined,true,wide.value,currentKey.value).toDataURL('image/png'))
  return thumbnails.get(k)
 }
 function openModels(){
@@ -139,7 +143,7 @@ watch([stamp,active,visible,stageCanvas],()=>{
  if(!dest||!option||!visible.value)return
  const image=option.source?plateArt[option.source]:undefined
  if(dest.width!==(wide.value?1024:512))dest.width=wide.value?1024:512
- dest.getContext('2d')!.drawImage(renderPlate(option,image,false,wide.value),0,0)
+ dest.getContext('2d')!.drawImage(renderPlate(option,image,false,wide.value,currentKey.value),0,0)
 },{flush:'post'})
 function step(forward=false){
  if(busy.value)return
@@ -160,7 +164,8 @@ function setTarget(k:PlateScope,option?:PlateOptions,restore=false){
 function select(id:string){
  const option=plateDefault(id),previous=o.value
  if(previous){
-  const before=plateDefault(previous.template)
+  const before=plateOrigin(previous)
+  if(previous.jpType)Object.assign(before,jpFields(previous,previous.jpType))
   const overrides=['number','line2','kana','series','header','footer','showNumber'] as const
   for(const key of overrides)if(previous[key]!==before[key])Object.assign(option,{[key]:previous[key]})
   if(previous.source){
@@ -239,6 +244,7 @@ function load(keep=false){
     if(incomingPlate.value===hand)incomingPlate.value=null
     handoff.value=true
    }else if(selected){
+    handoff.value=!!design
     start({targets:{},wide:[focus],restore:[]})
     active.value='eu'
    }else if(design&&!outdated.value)await compose(design.design,true)
@@ -367,13 +373,15 @@ let drag:{id:number,left:number,top:number,x:number,y:number,photo:boolean}|unde
 function down(e:PointerEvent){
  if(!o.value||compare.value||e.button!==0)return
  stageCanvas.value?.setPointerCapture(e.pointerId)
- const photo=(movingArt.value||o.value.imageOnly)&&activePhoto.value
+ const photo=dragPhoto.value
  drag={id:e.pointerId,left:e.clientX,top:e.clientY,x:photo?o.value.x:o.value.tx,y:photo?o.value.y:o.value.ty,photo}
 }
 function move(e:PointerEvent){
  if(!drag||drag.id!==e.pointerId||!o.value||!stageCanvas.value)return
  const rect=stageCanvas.value.getBoundingClientRect()
- const dx=(e.clientX-drag.left)/rect.width,dy=(e.clientY-drag.top)/rect.height
+ const fit=platePlacement(o.value,currentKey.value)
+ const dx=(e.clientX-drag.left)/rect.width*stageCanvas.value.width/fit.w
+ const dy=(e.clientY-drag.top)/rect.height*stageCanvas.value.height/fit.h
  if(drag.photo){
   o.value.x=clamp(Math.round(drag.x+dx*100),-250,250)
   o.value.y=clamp(Math.round(drag.y+dy*100),-250,250)
@@ -383,7 +391,7 @@ function move(e:PointerEvent){
  }
 }
 function wheel(e:WheelEvent){
- if(!o.value||!activePhoto.value||!movingArt.value||compare.value)return
+ if(!o.value||!dragPhoto.value||compare.value)return
  e.preventDefault()
  o.value.zoom=clamp(Math.round(o.value.zoom*(e.deltaY>0 ? .9 : 1.1)),10,500)
 }
@@ -433,7 +441,7 @@ onBeforeUnmount(()=>{alive=false;dashboardDirty.value=false;window.removeEventLi
      <Choice :options="sections" v-model="section" data-plate-section :label="t('模板分类','Category')"/>
      <div class="stack gap6 scroll grow" ref="list">
       <button v-for="p in available" :key="p.id" class="plate-tile" :class="{on:p.id===o?.template}" :data-plate-template="p.id" @click="select(p.id)">
-       <img :src="icon(p.id)" alt="" draggable="false"/>
+       <img :src="icon(p.id)" :style="wide?{aspectRatio:String(modelRatio(currentKey))}:{}" alt="" draggable="false"/>
        <small>{{english?p.en:p.zh}}</small>
       </button>
       <p v-if="!available.length" class="hint">{{t('选择过的模板会列在这里。','Templates you use will appear here.')}}</p>
@@ -489,10 +497,10 @@ onBeforeUnmount(()=>{alive=false;dashboardDirty.value=false;window.removeEventLi
       <button class="btn" @click="showModels=false">{{t('返回设计','Back to design')}}</button>
      </div>
      <div v-else class="plate-preview stack grow">
-      <div class="plate-stage grow" :class="{light}">
+      <div class="plate-stage grow" :class="{light}" :style="projected">
        <div class="plate-caption spread">
         <span>{{caption}}</span>
-        <span v-if="wide">{{wideModels.find(m=>m.key===currentKey)?.id}} · 1024 × 256</span>
+        <span v-if="wide">{{wideModels.find(m=>m.key===currentKey)?.name}} · 1024 × 256</span>
         <span v-else>512 × 256</span>
        </div>
        <canvas v-if="visible" width="512" height="256" data-plate-preview ref="stageCanvas" :class="{wide}" @pointerdown="down" @pointermove="move" @lostpointercapture="drag=undefined" @wheel="wheel"/>
@@ -501,8 +509,8 @@ onBeforeUnmount(()=>{alive=false;dashboardDirty.value=false;window.removeEventLi
        <span v-else>{{t('正在读取…','Loading…')}}</span>
        <div class="plate-caption plate-modes center" v-if="visible">
         <div class="segment" v-if="activePhoto">
-         <button :class="{active:movingArt}" @click="movingArt=true"><Move/>{{t('背景','Background')}}</button>
-         <button :class="{active:!movingArt}" :disabled="!o?.showNumber||o?.imageOnly" @click="movingArt=false"><Move/>{{t('号码','Number')}}</button>
+         <button :class="{active:dragPhoto}" @click="movingArt=true"><Move/>{{t('背景','Background')}}</button>
+         <button :class="{active:!dragPhoto}" :disabled="!o?.showNumber||o?.imageOnly" @click="movingArt=false"><Move/>{{t('号码','Number')}}</button>
         </div>
         <span v-else-if="o?.showNumber" class="inline gap6"><Move/>{{t('拖动号码调整位置','Drag to position the number')}}</span>
        </div>

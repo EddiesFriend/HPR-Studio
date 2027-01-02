@@ -1,5 +1,9 @@
 // 512 × 256 and 1024 × 256 plate art. The compositor is shared by editing, staging and pack
 // previews. Fonts are resolved on the local machine, never embedded in a pack.
+import {drawCN} from './plateCN'
+import {drawJP} from './plateJP'
+import {drawUS} from './plateUS'
+import {platePlacement,plateSize} from './plateFit'
 import {canvas,ctx} from './dashboard'
 import {expandPlate,getTemplate,type PlateRecipe,type PlateOptions} from './plateTemplates'
 
@@ -181,12 +185,12 @@ function scenery(p:Pen,o:PlateOptions){
  p.restore()
 }
 
-function photo(p:Pen,o:PlateOptions,art:HTMLImageElement,width:number){
- const scale=(o.fit==='contain'?Math.min:Math.max)(width/art.width,256/art.height)
+function photo(p:Pen,o:PlateOptions,art:HTMLImageElement,width:number,height=256){
+ const scale=(o.fit==='contain'?Math.min:Math.max)(width/art.width,height/art.height)
  const w=(o.fit==='stretch'?width:scale*art.width)*o.zoom/100
- const h=(o.fit==='stretch'?256:scale*art.height)*o.zoom/100
+ const h=(o.fit==='stretch'?height:scale*art.height)*o.zoom/100
  p.save()
- p.translate(width*(.5+o.x/100),128+2.56*o.y)
+ p.translate(width*(.5+o.x/100),height*(.5+o.y/100))
  p.rotate(o.angle*Math.PI/180)
  p.scale(o.flipX?-1:1,o.flipY?-1:1)
  p.globalAlpha=o.imageOpacity/100
@@ -220,6 +224,7 @@ function frame(p:Pen,o:PlateOptions,factor:number){
 }
 const common='"Microsoft YaHei UI","Yu Gothic UI","Meiryo",sans-serif'
 const faces:Record<PlateOptions['face'],string>={
+ regional:'600 100px Bahnschrift,"Arial Narrow",'+common,
  road:'650 100px Bahnschrift,"Arial Narrow",'+common,
  block:'900 100px "Arial Black",Impact,'+common,
  mono:'700 100px Consolas,"Courier New",'+common,
@@ -284,8 +289,43 @@ function labels(p:Pen,o:PlateOptions,factor:number){
  }else text(o.number,256,regular?132:128,435,regular?88:110)
 }
 
-export function renderPlate(recipe:PlateRecipe,art?:HTMLImageElement,preview=false,wide=false){
+function mountedPlate(o:PlateOptions,art:HTMLImageElement|undefined,key:string){
+ const width=key==='p1'?512:1024
+ const layer=canvas(width*3,768),p=ctx(layer)
+ const [w,h]=plateSize(o.template)
+ const at=platePlacement(o,key)
+ p.scale(3,3)
+ // The game's plate shader can display white for a transparent BC1 block.
+ // Keep the whole mount opaque, with only a subdued top and bottom bevel.
+ const backing=o.backing??'#1B1E23'
+ rect(p,0,0,width,256,backing)
+ const shade=p.createLinearGradient(0,0,0,256)
+ shade.addColorStop(0,'#0007');shade.addColorStop(.054,'#FFFFFF09')
+ shade.addColorStop(.30,'#FFFFFF03');shade.addColorStop(.94,'#0002');shade.addColorStop(1,'#0008')
+ p.fillStyle=shade;p.fillRect(0,0,width,256)
+ p.translate(at.x,at.y);p.scale(at.w/w,at.h/h)
+ const drawPhoto=()=>{if(art&&!o.off)photo(p,o,art,w,h)}
+ const layout=getTemplate(o.template).defaults.layout??'regular'
+ if(art&&!o.off&&o.imageOnly){
+  p.beginPath();p.rect(0,0,w,h);p.clip()
+  rect(p,0,0,w,h,o.paper);drawPhoto()
+ }else if(o.template.startsWith('us-'))drawUS(p,o,drawPhoto)
+ else {
+  const customLabels=layout===o.layout?undefined:()=>{
+   p.save();p.scale(w/512,h/256);labels(p,o,1);p.restore()
+  }
+  if(o.template.startsWith('cn-'))drawCN(p,o,drawPhoto,customLabels)
+  else drawJP(p,o,drawPhoto,customLabels)
+ }
+ const out=canvas(width,256),g=ctx(out)
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+ g.drawImage(layer,0,0,width,256)
+ return out
+}
+
+export function renderPlate(recipe:PlateRecipe,art?:HTMLImageElement,preview=false,wide=false,key=wide?'p2':'p1'){
  const o=expandPlate(recipe)
+ if(o.mount)return mountedPlate(o,art,key)
  const w=wide?1024:512,k=wide?2:1,scale=preview?1:2
  const layer=canvas(w*scale,256*scale),p=ctx(layer)
  p.scale(scale,scale)

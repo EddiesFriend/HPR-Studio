@@ -11,7 +11,7 @@ from .installation import Installation, check_targets
 from .snapshot import now, digest
 from .tasks import Task, explain
 from .store import stamped, check_draft
-from .vault import (Change, Conflict, PLATE_KEYS, HASH, read_json, require, running, Busy,
+from .vault import (Change, Conflict, PLATE_KEYS, HOT_PLATE, HASH, read_json, require, running, Busy,
                     DASHBOARD_KEYS, HOT_DASHBOARD, HOT_DASHBOARD_STYLES, check_dashboard_delta)
 
 HOT = {
@@ -25,6 +25,12 @@ COLD="尚未验证运行中替换。请在游戏关闭后应用。"
 
 
 def policy(asset,variant,*,rel=None,stock=None):
+    if asset.get("kind") == "plate" or (rel and rel.upper() in PLATE_KEYS):
+        if (asset.get("kind") == "plate" and asset.get("key") == PLATE_KEYS[HOT_PLATE]
+                and variant == "file" and rel and rel.upper() == HOT_PLATE
+                and stock is not None and stock.build == "10351285" and stock.available):
+            return "plate","从车库退到选择阵营页，应用后重新选择 Porsche 959 查看前后长牌。"
+        return None,COLD
     if asset.get("kind") == "dashboard" or (rel and rel.upper() in DASHBOARD_KEYS):
         # The library separately suppresses hot actions on unverified installs.
         # Review and application pass the concrete path and live build as well.

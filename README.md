@@ -18,7 +18,7 @@ A desktop asset editor for the PC edition of **Need for Speed Hot Pursuit Remast
 | Loading screens | Search by event or location, inspect shared slots and assign images by ID or shuffle a folder of images across a filtered selection. |
 | Bink videos | Preview menu and startup clips, choose the Standard or 4K folder, trim and frame your video, then review the converted file. |
 | HUD Designer · Alt + 6 | Edit gauges, equipment slots, minimap, score, race information and mirror trim. Check one section or simulate a full drive. |
-| License Plate Designer · Alt + 7 | Start from 43 original templates. Customize the number, region, colours and artwork, then review which cars share the result. |
+| License Plate Designer · Alt + 7 | Pick one of 44 templates. Customize the lettering, artwork, holder and fit. Review which cars share the result. |
 | Creative sharing · Alt + 8 | Exchange editable HUD, plate and decal designs in one local `.hprpack`. Review on your own game before staging. |
 
 Loading screens and videos use their numeric IDs so titles stay accurate after replacement. Add your own names and tags when helpful. You can save several sets of edits, compare versions and queue an application for when the game exits.
@@ -26,6 +26,8 @@ Loading screens and videos use their numeric IDs so titles stay accurate after r
 ### HUD Designer
 
 Select **Equipment → Labels → Icons** to try the six built-in pictograms. Pick an individual icon to upload your own artwork. The four counters and cooldowns stay live. Other sections let you adjust navigation markers and road stripes, score and race panels, and the mirror rim without covering the rear view.
+
+New Chinese, US and Japanese designs keep their proportions on both short and wide mounts. Choose single or double-row yellow plates, switch a Japanese region between four vehicle classes, or try one of ten US designs. Existing drafts and packs keep their earlier layout. Use **1.3.3 or later** to exchange designs using the new plate fit.
 
 Short plates are shared across models, including some traffic cars. Long plates can target specific model files, but the game may reuse their texture IDs. Only share artwork you can distribute. Packs exclude saves and full vehicle wrap placements. [Plate guide](USER_GUIDE_EN.md#license-plate-designer) · [Sharing guide](USER_GUIDE_EN.md#creative-sharing)
 
@@ -53,7 +55,9 @@ HPR Studio 用于管理《极品飞车 14 热力追踪 重制版》PC 版的车�
 
 **Alt + 6** 打开[驾驶界面设计器](USER_GUIDE.md#驾驶界面设计器)。在「武器栏 → 装备标识 → 图标」中选择装备，即可单独上传图案。原有次数与冷却继续显示。也可以调整地图标记与道路条纹、赏金与赛事面板、后视镜外沿。
 
-**Alt + 7** 打开[车牌设计器](USER_GUIDE.md#车牌设计器)。从 43 款原创模板中选一款，修改号码、地区和图片。短牌按材质共享，长牌可选车型文件，同场时可能共用纹理。
+**Alt + 7** 打开[车牌设计器](USER_GUIDE.md#车牌设计器)。从 44 款模板中选一款，修改号码、地区和图片。中、美、日新版牌面默认按真实比例居中，支持调整支架颜色、缩放和位置。新增单行和双行黄牌，日本地区可搭配四种号牌类型。旧稿和旧分享包保留原排版。交换新版车牌请双方使用 1.3.3 或更新版本。
+
+短牌按材质共享，长牌可选车型文件，同场时可能共用纹理。
 
 **Alt + 8** 打开[创意分享](USER_GUIDE.md#创意分享)。保存设计后，将驾驶界面、车牌及车贴导出为 `.hprpack`。只分享自己有权分发的图片。接收方可先预览，再生成待用版本。包内不含存档中的整车涂装布局。
 

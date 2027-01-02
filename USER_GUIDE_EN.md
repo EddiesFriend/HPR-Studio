@@ -1,4 +1,4 @@
-# HPR Studio 1.3.2 · User guide
+# HPR Studio 1.3.3 · User guide
 
 Windows x64 · Need for Speed Hot Pursuit Remastered for PC · [中文使用说明](USER_GUIDE.md)
 
@@ -151,7 +151,7 @@ For separate Racer and Cop designs, open the corresponding scene and stage only 
 6. **Choose the scope.** Opening the designer from the sidebar selects all applicable scenes. Opening a specific scene from search or recent items selects just that scene. Change the selection before staging. Components missing from the current scene only appear for reference. When choosing particular events, check which dials and damage layouts are shared. Free Drive has no damage segment. Include at least one compatible scene per edited component. Unselected components and files stay unchanged. Staging uses the current files on disk. Review any existing staged versions before replacing them.
 7. **Restore.** **Reset component** clears edits to the part in this design. **Use backed-up part** selects the corresponding component from the initial backup. Stage and apply it to make the change. To restore only the background, start from the current game files and check that the background is the only edited part. **Restore backups** (**Restore all parts** with a full backup) reviews changed dashboard files that have a verified copy and skips unprotected scenes. Use **History** or an earlier preset to return to a previous edit.
 
-If game files change, press **F5** and reload the designer. Opening an older design recomposes it over the current components. Compare the result before applying. Studio blocks a whole-file restore if another mod changed unrelated resources in the same file. Only hot swap when the review offers it. Close the game for other HUD changes and for plates.
+If game files change, press **F5** and reload the designer. Opening an older design recomposes it over the current components. Compare the result before applying. Studio blocks a whole-file restore if another mod changed unrelated resources in the same file. Only hot swap when the review offers it. Close the game for other HUD changes.
 
 ## License Plate Designer
 
@@ -161,9 +161,16 @@ Press **Alt + 7**. Choose **Racer**, **Cop** or **Wide**, then check the affecte
 - Wide plates use 1024 × 256 artwork. All 16 supported files are selected initially. Click **Select** to choose a subset. They share a texture ID, so vehicles in the same scene may affect one another.
 - **Unlinked** means Studio found no supported plate material. Studio cannot add geometry to models without a plate. Lighting, bodywork and camera position affect visibility.
 
-1. Choose one of 43 original US, Chinese, Japanese, NFS city tribute and Studio templates. Enter up to 14 characters for the main number or roll the dice for a fictional one. Adjust region, kana, second line, font, spacing, stroke and trim as appropriate. Long numbers shrink to fit. Chinese and Japanese lettering depends on installed fonts.
+1. Choose one of 44 original US, Chinese, Japanese, NFS city tribute and Studio templates. Enter up to 14 characters for the main number or roll the dice for a fictional one. Adjust region, kana, second line, font, spacing, stroke and trim as appropriate. Long numbers shrink to fit. Built-in lettering covers the regional samples. Free text and hand-picked fonts can depend on your system.
 2. Drop a PNG, JPG, WebP or compatible DDS. Select **Background** or **Number** below the preview and drag to reposition it. Rotate, flip, adjust opacity or open **Tone & position**. **Artwork only, keep text settings** temporarily hides lettering and decorations. Use the eye button to compare with the current game version.
 3. Press **Ctrl + S** to save an editable draft. Check the selected groups and file count, then **Stage plates → Review & apply**. Text, artwork and trim are flattened into the plate texture and old raised text is removed. To bring back the face and relief, select **Restore original plates**, then stage and apply.
+
+### Regional plates and older designs
+
+- Choose Chinese blue, either EV style, or single or double-row yellow. For the two-row version, enter the whole number, e.g. `京A·F0236`. The prefix goes above a taller second row. Japanese regions support four combinations of private or commercial use and regular or kei vehicles. Enter one to three digits to show leading dots. Edit the state and bottom text on US designs.
+- **Plate fit** defaults to actual proportions. Check the chosen mount before staging. A Chinese blue plate comes close to the full width of a short mount. On the 959 it leaves space at the sides. Transparent gaps can turn white in the game, so the holder is opaque with an adjustable colour. Short mounts share one representative ratio. Individual models may vary.
+- **Custom scale & position** adjusts the entire plate. Edges outside the mount are cropped. **Stretch to fill** changes letter proportions. Background artwork has separate adjustments.
+- Existing drafts and packages retain the old layout, including Night drive, which is retired from the library. Save a separate copy before selecting a new regional template. Exchange new regional plate designs with Studio 1.3.3 or later. Updating Studio leaves applied plates unchanged.
 
 ## Creative sharing
 
@@ -197,7 +204,8 @@ Press **Alt + 7**. Choose **Racer**, **Cop** or **Wide**, then check the affecte
 | Eligible 4K folder clips | Leave the menu or map, re-enter and wait for the clip. Supported IDs on the reference build are 1254115, 1254889, 1254891, 1272088, 1272495 and 1283064. |
 | Dashboard · Offline Race & Duel | Return to the career map, apply, then re-enter the event. Sunset and a single-component restore were tested in Roadsters Reborn. |
 | Dashboard · Hot Pursuit · Cop | Return to cop mission selection, apply, then re-enter the event. Tested in Escape to the Beach. |
-| Other HUD edits, custom top speed colours, plates, other clips, startup videos and unverified builds | Close the game before applying. Restart it to check. |
+| Porsche 959 wide plate alone, if the review offers a hot swap | Return to Select Faction in the Garage. Apply, reselect the car and check both plates in Photo Mode. |
+| Other HUD edits, custom top speed colours, other plates, other clips, startup videos and unverified builds | Close the game before applying. Restart it to check. |
 
 ## Restore, undo and export
 

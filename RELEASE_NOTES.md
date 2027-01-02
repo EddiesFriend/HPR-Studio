@@ -1,6 +1,20 @@
-# HPR Studio 1.3.2　版本说明
+# HPR Studio 1.3.3　版本说明
 
 Windows x64 · 《极品飞车 14 热力追踪 重制版》PC 版 · [中文使用说明](USER_GUIDE.md) · [English guide](USER_GUIDE_EN.md)
+
+## 1.3.3 地区车牌与长短牌适配
+
+- 在 **Alt + 7** 选择中国蓝牌、两款新能源或新增的单行、双行黄牌。重绘省份简称、窄体号码、圆点、安装孔和边框。美国十款分别重做州名、底图及排版。日本地区可搭配四种用途配色，短号码自动补圆点。
+- 新版牌面默认等比居中，支架颜色、整牌缩放和位置可调。单行中国牌在短牌位上保留每侧 4 像素。欧洲长牌根据模型分组补偿，仍使用游戏原有纹理。
+- Porsche 959 单选长牌可在已验证的版本返回车库选择阵营页后热替换。共享短牌仍会缓存，请先退出游戏。应用前核对受影响车辆。
+- 44 款可新建模板。旧草稿和分享包保留旧排版，包含已下架的「夜航」。新版地区牌包请用 1.3.3 或更新版本。升级前退出 Studio，保留 `workspace` 和 `backup`。日文字形许可见 [Plate JP Symbols](PLATE_GLYPHS_OFL.txt)。
+
+## 1.3.3 Regional plates and fit
+
+- Open **Alt + 7** for five Chinese designs including both yellow layouts, ten revised US plates, and four Japanese vehicle classes independent of region. Regional lettering, emblems, mounting details and artwork remain editable through the designer.
+- New regional plates keep their proportions by default. Set the holder colour, scale and position, or deliberately stretch to fill. Single-row Chinese designs leave four pixels on each side of a short mount. Wide plates compensate for model UV differences.
+- The verified PC build can reload the Porsche 959 wide plate after returning to Select Faction in the Garage. Apply it alone, then reselect the car. Shared short plates still require a restart.
+- Choose from 44 templates. Older drafts and packs retain their layout, including Night drive. Use 1.3.3 or later for new regional plate packs. Close Studio before upgrading and keep `workspace` and `backup`. See [Plate JP Symbols](PLATE_GLYPHS_OFL.txt) for the Japanese outline licence.
 
 ## 1.3.2 驾驶界面、车牌与创意分享
 

@@ -186,7 +186,8 @@ def _dimensions(w, h):
 def validate(manifest):
     check(type(manifest) is dict and manifest.keys() == FORMAT.keys() | {
         "kind", "name", "author", "description", "images", "designs"})
-    check(type(manifest.get("version")) is int and all(manifest[k] == v for k, v in FORMAT.items()),
+    check(type(manifest.get("version")) is int and manifest["minimum"] in ("1.3.2", "1.3.3")
+          and all(manifest[k] == v for k, v in FORMAT.items() if k != "minimum"),
           "分享格式或游戏版本不兼容")
     label(manifest["name"], 72, required=True)
     label(manifest["author"], 48)
@@ -210,6 +211,8 @@ def validate(manifest):
         required.update(_hud(designs["hud"]))
     if "plate" in designs:
         required.update(_plate(designs["plate"]))
+        if any("mount" in recipe for recipe in designs["plate"]["targets"].values()):
+            check(manifest["minimum"] == "1.3.3", "分享格式或游戏版本不兼容")
     if "decals" in designs:
         required.update(_decals(designs["decals"], art))
     check(required == art.keys(), _ART)
@@ -282,7 +285,12 @@ def _entry(name):
 def create(name, author, description, designs, images):
     """Build deterministic STORE archives. PNGs already contain deflate streams."""
     check(type(designs) is dict and designs, _DESIGN)
-    manifest = dict(**FORMAT, name=label(name, 72, required=True), author=label(author, 48),
+    compatibility = FORMAT
+    if "plate" in designs:
+        _plate(designs["plate"])
+        if any("mount" in recipe for recipe in designs["plate"]["targets"].values()):
+            compatibility = {**FORMAT, "minimum": "1.3.3"}
+    manifest = dict(**compatibility, name=label(name, 72, required=True), author=label(author, 48),
                     description=label(description, 320), kind=next(iter(designs)) if len(designs) == 1
                     else "collection", designs=designs, images={h: _meta(b) for h, b in images.items()})
     validate(manifest)

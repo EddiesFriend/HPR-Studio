@@ -131,3 +131,41 @@ def test_wide_plate_external_conflict_aborts_entire_batch(snapshot):
     s.run("stage", expected="conflict", items=items)
     assert not db.entries("draft")
     assert path.read_bytes() == external
+
+
+def test_959_hot_reload_is_bound_to_model_build_and_scene(snapshot, monkeypatch):
+    from types import SimpleNamespace
+    from hpr import stock
+    from hpr.changes import policy
+
+    s = snapshot
+    s.run("backup")
+    db = s.studio.i.db
+    before = qa.hashes(s.game, *PATHS)
+    items = [item(db, "p1", {"racer": pixels("racer")}),
+             item(db, "p6", {"eu": pixels("eu")}), item(db, "p10", {"eu": "same"})]
+    s.run("stage", items=items)
+    s.running = True
+    assert not s.review("p6")["canHot"]
+    current = SimpleNamespace(build="10351285", available=True)
+    monkeypatch.setattr(s.studio.i, "stock", current)
+    assert not s.review("p1", "p6")["canHot"]
+    assert not s.review("p10")["canHot"]
+    assert not policy({"kind":"plate", "key":"p6"}, "file", rel=PATHS[2], stock=current)[0]
+    view = s.review("p6")
+    assert view["canHot"] and "959" in view["items"][0]["instruction"]
+    s.run("apply", expected="conflict", id=view["id"], mode="live", left=False)
+    current.build = "other"
+    s.run("apply", expected="conflict", id=view["id"], mode="live", left=True)
+    current.build = "10351285"
+    s.run("apply", expected="conflict", id=s.review("p6")["id"], mode="live", left=True)
+    assert before == qa.hashes(s.game, *PATHS)
+    monkeypatch.setattr(stock, "_EXE_SHA256", qa.snapshot.digest(s.game / qa.EXE))
+    result = s.run("apply", id=s.review("p6")["id"], mode="live", left=True)
+    assert result["hot"] and result["count"] == 1
+    after = qa.hashes(s.game, *PATHS)
+    assert [p for p in PATHS if after[p] != before[p]] == [PATHS[1]]
+    restore = s.review("p6", **{"from": "baseline"})
+    s.run("apply", id=restore["id"], mode="live", left=True)
+    assert before == qa.hashes(s.game, *PATHS)
+    assert not s.studio.i.vault.pending_recovery()

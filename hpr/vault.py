@@ -37,6 +37,8 @@ HOT_DASHBOARD = frozenset(("UI/GROUPS/256241.BNDL", "UI/GROUPS/204710.BNDL"))
 # Re-entry verified independently for local layouts and readouts on this pair.
 HOT_DASHBOARD_STYLES = frozenset(("UI/GROUPS/256241.BNDL", "UI/GROUPS/204710.BNDL"))
 PALETTE_PATH = "UI/UICONFIG.BNDL"
+# Only this model reloaded both plates after returning to Garage > Select Faction.
+HOT_PLATE = "VEHICLES/VEH_1111341_MS.BIN"
 PLATE_PATH = "VEHICLES/VEHICLETEX.BIN"
 PLATE_KEYS = {PLATE_PATH:"p1", **{
     f"VEHICLES/VEH_{n}_MS.BIN": f"p{i}" for i, n in enumerate((
@@ -431,7 +433,11 @@ class Vault:
                             parse(source)
                     elif c.rel.upper() in PLATE_KEYS:
                         from . import plate
-                        require(not hot, "车牌修改需要先退出游戏")
+                        if hot:
+                            from .stock import _EXE_SHA256
+                            require(c.rel.upper() == HOT_PLATE
+                                    and self.base.files[GAME_EXE]["sha256"] == _EXE_SHA256,
+                                    "车牌修改需要先退出游戏")
                         plate.validate(c.source, target, rel=c.rel)
                         if not trusted:
                             plate.validate(c.source, base, rel=c.rel)

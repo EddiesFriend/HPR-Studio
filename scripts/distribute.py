@@ -13,12 +13,12 @@ from uuid import uuid4
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.3.2"
+VERSION = "1.3.3"
 APP, SOURCE = "HPR Studio", "HPR Studio Source"
 STEM = f"HPR-Studio-v{VERSION}-"
 APP_ZIP, SOURCE_ZIP = STEM + "Windows-x64.zip", STEM + "Source.zip"
 SUMS, FILES, SOURCES = "SHA256SUMS.txt", "FILES-SHA256.txt", "SOURCE-SHA256.txt"
-DOCS = ("USER_GUIDE.md", "USER_GUIDE_EN.md", "RELEASE_NOTES.md", "LICENSE")
+DOCS = ("USER_GUIDE.md", "USER_GUIDE_EN.md", "RELEASE_NOTES.md", "LICENSE", "PLATE_GLYPHS_OFL.txt")
 HOST = APP + ".exe"
 DLLS = ("Microsoft.Web.WebView2.Core.dll", "WebView2Loader.dll")
 DEFAULT_LICENSES = Path("tmp/licensed-release/licenses")
@@ -57,7 +57,7 @@ HOST_SRC = names("native/", """
     app.manifest build.ps1
 """) | {"branding/HprStudio.ico"}
 FRONT = (names("web/", "index.html package.json package-lock.json tsconfig.json vite.config.ts")
-         | names("web/src/", "hudScene hudTransfer plate plateModels platePaint plateTemplates sharing api quality useQuality readoutColour dashboard dashboardFonts dashboardArt dashboardPaint dashboardScene compose framing guides main model navigation studio variants shuffle locale display uiEnglish engineEnglish resourceEnglish", ".ts")
+         | names("web/src/", "hudScene hudTransfer plate plateModels platePaint plateTemplates plateFit plateUS plateUSGlyphs plateCN plateCNGlyphs plateJP plateJPGlyphs plateGlyph sharing api quality useQuality readoutColour dashboard dashboardFonts dashboardArt dashboardPaint dashboardScene compose framing guides main model navigation studio variants shuffle locale display uiEnglish engineEnglish resourceEnglish", ".ts")
          | names("web/src/", "App.vue theme.css plate.css sharing.css")
          | names("web/src/components/", """
              PlateDesigner PlateProperties Sharing Annotate BackupPrompt Backups DashboardDesigner DashboardProperties DashboardStage ReadoutControls ReadoutFont ReadoutColour Choice Dial Editor EventRows Export Gallery History Home ImportGroup

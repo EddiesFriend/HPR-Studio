@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {computed} from 'vue'
+import {jpColours} from '../plateJP'
+import {plateSize} from '../plateFit'
 import {ImagePlus,EyeOff,Eye,Trash2,Dices,RotateCcw,Scan,FlipHorizontal2,FlipVertical2,ChevronDown,Check} from 'lucide-vue-next'
 import {text as t} from '../locale'
 import {hexInput} from '../dashboard'
-import {getTemplate,plateImageSettings,randomNumber,provinces,plateText,type PlateOptions} from '../plateTemplates'
+import {getTemplate,plateOrigin,jpFields,plateImageSettings,randomNumber,provinces,plateText,type PlateOptions} from '../plateTemplates'
 import Dial from './Dial.vue'
 import Choice from './Choice.vue'
 
@@ -12,13 +14,37 @@ const emit=defineEmits<{choose:[],drag:[v:boolean]}>()
 const theme=computed(()=>getTemplate(p.o.template))
 const china=computed(()=>theme.value.section==='CN')
 const jp=computed(()=>p.o.layout==='jdm')
+const originalLayout=computed(()=>p.o.mount&&p.o.layout===(theme.value.defaults.layout??'regular'))
+const sizes=computed(()=>plateSize(p.o.template).join(' × '))
+const mounts=computed(()=>[
+ {value:'actual',label:t('保持真实比例','Actual proportions')},
+ {value:'fill',label:t('拉伸填满','Stretch to fill')},
+ {value:'custom',label:t('自定义缩放与位置','Custom scale & position')}
+])
+const types=computed(()=>[
+ {value:'private',label:t('普通自用 · 白底绿字','Private · Green on white')},
+ {value:'business',label:t('普通营业 · 绿底白字','Commercial · White on green')},
+ {value:'kei',label:t('轻型自用 · 黄底黑字','Private kei · Black on yellow')},
+ {value:'kei-business',label:t('轻型营业 · 黑底黄字','Commercial kei · Yellow on black')}
+])
+function setType(type:string){
+ const o=p.o,key=type as keyof typeof jpColours
+ if(o.jpType===key)return
+ const office=theme.value.defaults,stock=office.jpType??'private'
+ const last=jpFields(o,o.jpType??stock),next=jpFields(o,key)
+ if(o.series===last.series)o.series=next.series
+ if(o.kana===last.kana)o.kana=next.kana
+ Object.assign(o,jpColours[key],{jpType:key})
+ if(key===stock&&office.accent)o.accent=office.accent
+}
 const layouts=computed(()=>[
  {value:'regular',label:t('标准 · 地区与标语','Standard · Region & motto')},
  {value:'split',label:t('双行号码','Two rows')},
- {value:'cn',label:t('大号单行','Large single row')},
+ {value:'cn',label:p.o.template==='cn-yellow-double'?t('黄牌 · 上二下五','Yellow · 2 + 5'):t('大号单行','Large single row')},
  {value:'jdm',label:t('日本 · 地区与假名','Japan · Region & kana')}
 ])
 const fonts=computed(()=>[
+ ...(p.o.mount?[{value:'regional',label:originalLayout.value?t('地区专用字形','Regional lettering'):t('标准字体','Standard lettering')}]:[]),
  {value:'road',label:t('公路体','Road')},{value:'block',label:t('粗黑体','Block')},
  {value:'mono',label:t('等宽体','Mono')},{value:'slab',label:t('复古衬线','Classic serif')},
  {value:'race',label:t('运动斜体','Sport italic')}
@@ -55,7 +81,7 @@ const invalid=computed(()=>![p.o.number,p.o.line2,p.o.header,p.o.footer,p.o.kana
 const unusual=computed(()=>{
  const o=p.o
  if(!o.showNumber||!o.number)return false
- if(jp.value)return !/^[0-9·]{2}-[0-9·]{2}$/.test(o.number)
+ if(jp.value)return !/^(?:[0-9·・•.]{1,4}|[0-9·・•.]{2}-[0-9·・•.]{2})$/.test(o.number)
  if(china.value&&o.layout==='cn'){
    if(!provinces.includes(o.number[0]))return true
    const part=o.number.slice(1).replace('·','').toUpperCase()
@@ -82,13 +108,14 @@ const unusual=computed(()=>{
      </select>
      <input class="text plate-number grow" :maxlength="14" v-model="o.number" spellcheck="false" data-plate-number :aria-label="t('牌照号码','Plate number')"/>
      <button class="icon" data-plate-shuffle :title="t('随机虚构号码','Generate a fictional number')" @click="o.number=randomNumber(o)"><Dices/></button>
-     <button class="icon" :title="t('恢复模板号码','Default number')" @click="o.number=theme.defaultText"><RotateCcw/></button>
+     <button class="icon" :title="t('恢复模板号码','Default number')" @click="o.number=plateOrigin(o).number"><RotateCcw/></button>
     </div>
     <input v-if="o.layout==='split'" class="text plate-number" v-model="o.line2" maxlength="14" :placeholder="t('第二行号码','Second line')" :aria-label="t('第二行号码','Second line')"/>
     <span class="hint" v-if="empty">{{t('请输入号码，或关闭号码显示。','Enter a number or turn it off.')}}</span>
     <span class="hint" v-if="unusual">{{t('已保留自定义号码。点骰子可生成此地区的示例格式。','Kept your custom text. Roll the dice for this region’s format.')}}</span>
     <Choice v-model="o.face" :options="fonts" :label="t('号码字体','Number font')"/>
    </template>
+   <Choice v-if="o.jpType&&jp" :model-value="o.jpType" :options="types" @update:model-value="setType" :label="t('日本号牌类型','Japanese plate class')" data-plate-class/>
    <Choice v-model="o.layout" :options="layouts" :label="t('版式','Layout')"/>
    <div class="row gap6" v-if="o.layout!=='cn'">
     <input class="text grow" v-model="o.header" maxlength="28" :placeholder="t('地区名称','Region')" :aria-label="t('地区名称','Region')"/>
@@ -96,7 +123,8 @@ const unusual=computed(()=>{
     <input v-if="jp&&o.showNumber" class="text kana" v-model="o.kana" maxlength="3" :aria-label="t('假名','Kana')"/>
    </div>
    <input v-if="o.layout==='regular'||o.layout==='split'" v-model="o.footer" class="text" maxlength="28" :placeholder="t('底部标语','Motto')" :aria-label="t('底部标语','Motto')"/>
-   <p class="hint" v-if="jp||china">{{t('中日文字形取决于本机字体。','CJK characters use local fonts.')}}</p>
+   <p class="hint" v-if="originalLayout&&jp">{{t('输入 1 至 4 位数字，短号自动补圆点。','Use 1–4 digits. Short numbers gain leading dots.')}}</p>
+   <p class="hint" v-else-if="!o.mount&&theme.section!=='Studio'&&theme.section!=='NFS'">{{t('保留旧版排版。选择新模板即可使用新版字形和比例。','Legacy layout retained. Select a new template for regional lettering and fit.')}}</p>
    <p class="hint accent" role="alert" v-if="invalid">{{t('请使用中日文、字母、数字和常用标点。分类编号只接受数字。','Use CJK text, letters, numbers and simple punctuation. Class codes take digits only.')}}</p>
    <details v-if="o.showNumber">
     <summary><ChevronDown/>{{t('字号、间距与位置','Size, spacing & position')}}</summary>
@@ -111,6 +139,21 @@ const unusual=computed(()=>{
      <span class="hint">{{t('长号码会自动缩小。调整位置时留意边缘。','Long numbers shrink to fit. Check the edges when moving text.')}}</span>
     </div>
    </details>
+  </section>
+  <section class="stack gap8" v-if="o.mount">
+   <div class="spread"><b>{{t('牌面适配','Plate fit')}}</b><small class="muted">{{theme.section==='US'?'12 × 6 in':sizes+' mm'}}</small></div>
+   <Choice v-model="o.mount" :options="mounts" :label="t('适配方式','Fit mode')" data-plate-mount/>
+   <span class="hint" v-if="o.mount==='fill'">{{t('会改变整块牌面及字符比例。','Stretches the whole plate, including its letters.')}}</span>
+   <template v-if="o.mount==='custom'">
+    <Dial v-model="o.mountZoom!" :label="t('牌面缩放','Plate scale')" :min="40" :max="140" :default="100" unit="%"/>
+    <Dial v-model="o.mountX!" :label="t('水平位置','Offset X')" :min="-100" :max="100" :default="0"/>
+    <Dial v-model="o.mountY!" :label="t('垂直位置','Offset Y')" :min="-100" :max="100" :default="0"/>
+    <button class="btn small" @click="o.mountX=o.mountY=0;o.mountZoom=100"><Scan/>{{t('还原缩放并居中','Reset & centre')}}</button>
+   </template>
+   <label class="row gap8 hint mount-colour">
+    <input type="color" :value="o.backing" @input="o.backing=($event.target as HTMLInputElement).value.toUpperCase()"/>
+    {{t('支架颜色','Holder colour')}} <span class="grow"></span><span>{{o.backing}}</span>
+   </label>
   </section>
   <section class="stack gap8">
    <b>{{t('自定义背景','Background artwork')}}</b>
@@ -176,6 +219,7 @@ const unusual=computed(()=>{
 </template>
 <style scoped>
 section{padding:14px;border-bottom:var(--line)}
+.mount-colour input{width:28px;height:21px;cursor:pointer}
 .plate-number{font:600 1.22rem var(--race);letter-spacing:.04em}
 .province,.series,.kana{width:52px;text-align:center;padding:4px;height:33px;border:var(--rimline);border-radius:5px;background-color:var(--plate)}
 .province{width:45px;cursor:pointer}

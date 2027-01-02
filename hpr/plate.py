@@ -316,7 +316,7 @@ def preview(source, component=""):
 # absent options mean "use this template's defaults", including in a pack.
 TEMPLATES = frozenset("""
     us-ca us-black us-ny us-fl us-tx us-nv us-az us-hi us-wa us-or
-    cn-blue cn-green cn-heavy cn-night
+    cn-blue cn-green cn-heavy cn-night cn-yellow cn-yellow-double
     jp-shinagawa jp-yokohama jp-shonan jp-nerima jp-tama jp-gunma
     jp-fuji jp-osaka jp-naniwa jp-kobe jp-kei
     city-olympic city-bayview city-rockport city-palmont city-seacrest city-fairhaven
@@ -325,20 +325,23 @@ TEMPLATES = frozenset("""
 """.split())
 
 _RANGES = {
+    "mountZoom": (40, 140), "mountX": (-100, 100), "mountY": (-100, 100),
     "size": (35, 145), "gap": (-6, 18), "tx": (-200, 200), "ty": (-110, 110),
     "stroke": (0, 9), "shadow": (0, 12), "zoom": (10, 500), "x": (-250, 250),
     "y": (-250, 250), "angle": (-180, 180), "brightness": (0, 200),
     "contrast": (0, 200), "saturation": (0, 200), "imageOpacity": (0, 100),
 }
 _ENUMS = {
-    "template": TEMPLATES, "face": {"road", "block", "mono", "slab", "race"},
+    "template": TEMPLATES, "face": {"regional", "road", "block", "mono", "slab", "race"},
     "border": {"single", "double", "cut", "off"}, "layout": {"regular", "split", "jdm", "cn"},
+    "mount": {"actual", "fill", "custom"},
+    "jpType": {"private", "business", "kei", "kei-business"},
     "fit": {"cover", "contain", "stretch"},
 }
 _TEXT = {"number": 14, "line2": 14, "header": 28, "footer": 28, "kana": 3, "series": 3}
 _TEXT_RE = re.compile(r"[a-zA-Z0-9 \-'.,&·•★ー・々〇〆\u3041-\u3096\u30a1-\u30fa\u3400-\u4dbf\u4e00-\u9fff]*")
 _BOOLS = {"imageOnly", "showNumber", "fasteners", "decoration", "flipX", "flipY", "off"}
-_HEX = {"paper", "ink", "accent", "trim", "strokeInk"}
+_HEX = {"backing", "paper", "ink", "accent", "trim", "strokeInk"}
 _BAD_DESIGN = "车牌设计数据有误"
 
 
@@ -355,6 +358,14 @@ def check_design(design, media=None):
                  and len(set(wide)) == len(wide), _BAD_DESIGN)
     for options in design["targets"].values():
         _require(isinstance(options, dict) and options.keys() >= {"template", "number"}, _BAD_DESIGN)
+        template = options["template"]
+        _require(isinstance(template, str) and template in TEMPLATES, _BAD_DESIGN)
+        if "mount" in options:
+            _require(template.startswith(("cn-", "jp-", "us-")) and template != "cn-night"
+                     and ("jpType" not in options or template.startswith("jp-")), _BAD_DESIGN)
+        else:
+            _require(template not in {"cn-yellow", "cn-yellow-double"} and options.get("face") != "regional"
+                     and not options.keys() & {"mountZoom", "mountX", "mountY", "backing", "jpType"}, _BAD_DESIGN)
         for field, value in options.items():
             if field in _RANGES:
                 lo, hi = _RANGES[field]

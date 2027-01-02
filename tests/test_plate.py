@@ -126,3 +126,35 @@ def test_repeat_reference_only_works_within_one_wide_batch():
         plate_api.expand([second])
     with pytest.raises(vault.Conflict):
         plate_api.expand([item("p1", url), second])
+
+    other = "data:image/png;base64,AQ=="
+    batch = [item("p2", url), item("p5", other), item("p9", "same:p5"), item("p10", "same")]
+    assert plate_api.expand(batch)[2:] == [item("p9", other), item("p10", url)]
+    for value in ("same:p9", "same:p1", "same:../p5"):
+        with pytest.raises(vault.Conflict):
+            plate_api.expand([item("p5", url), item("p9", value)])
+
+
+def test_regional_mount_and_prior_packs():
+    from hpr import sharing_codec as codec
+    for ident in ("cn-night", "cn-blue", "us-ca", "jp-fuji", "studio-solid"):
+        recipe = dict(template=ident, number="京A·F0236")
+        designs = dict(plate=dict(version=1, targets={"cop": recipe}))
+        raw, manifest = codec.create("test", "", "", designs, {})
+        assert manifest["minimum"] == "1.3.2"
+        assert codec.decode(raw)[0]["designs"] == designs
+    for ident in ("cn-yellow-double", "cn-yellow", "cn-green", "us-ca", "jp-shinagawa"):
+        recipe = dict(template=ident, number="TEST", mount="custom", mountZoom=94, mountX=-22, mountY=4,
+                      backing="#243547", face="regional")
+        if ident.startswith("jp-"):
+            recipe["jpType"] = "kei-business"
+        designs = dict(plate=dict(version=1, targets={"eu": recipe}, wide=["p6"]))
+        raw, manifest = codec.create("test", "", "", designs, {})
+        assert manifest["minimum"] == "1.3.3"
+        assert codec.decode(raw)[0]["designs"] == designs
+        with pytest.raises(ValueError):
+            codec.validate({**manifest, "minimum": "1.3.2"})
+        for invalid in ({"mount": "url"}, {"template": "cn-night"}, {"template": "studio-solid"},
+                        {"mountX": 101}, {"mountZoom": False}, {"jpType": "xml"}, {"backing": "#000"}):
+            with pytest.raises(ValueError):
+                plate.check_design(dict(version=1, targets={"eu": {**recipe, **invalid}}))
