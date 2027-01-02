@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from hpr import changes, dashboard as dial, dashboard_api, stock
+from hpr import changes, dashboard as dial, dashboard_api, stock, hud
 from hpr.dashboard_bundle import Bundle
 from hpr.store import draft_revision
 from hpr.vault import DASHBOARD_KEYS, Conflict
@@ -180,8 +180,8 @@ def test_open_save_stage_and_restore_only_selected_scene(lab, resources):
     primary = lab.run("dashboard", key="h1")
     drive = lab.run("dashboard", key="h9")
     health = lab.run("dashboard", key="h14")
-    assert set(drive["supported"]) == dial.metadata(resources["h9"]).keys()
-    assert set(health["supported"]) == dial.metadata(resources["h14"]).keys()
+    assert set(drive["supported"]) == dial.metadata(resources["h9"]).keys() | hud.metadata(resources["h9"]).keys()
+    assert set(health["supported"]) == dial.metadata(resources["h14"]).keys() | hud.metadata(resources["h14"]).keys()
     assert "h1" in drive["different"] and "h14" not in drive["different"]
     assert drive["components"]["needle"] != primary["components"]["needle"]
     assert health["components"]["wrench"] != primary["components"]["wrench"]

@@ -3,6 +3,9 @@ import {computed,onBeforeUnmount,onMounted,provide,ref,shallowRef,watch} from 'v
 import {Undo2,Redo2,RotateCcw,Save,FolderOpen,Eye,EyeOff,Layers3,Check,
  ArrowRight,Image,Hash,Gauge,Sun,PanelTop,BatteryMedium,Wrench,Clock3,Scan,RefreshCw,
  Circle,CircleDot,Flame,Paintbrush,Activity,Zap} from 'lucide-vue-next'
+import {Map as MapIcon,PanelTopOpen,Timer,ScanLine,Crosshair,CaseSensitive} from 'lucide-vue-next'
+import {isText,regionOf,regions,weaponArt,weaponPreview,isWeaponArt,iconsEnabled,hasPixels,type Region} from '../hudScene'
+import {incomingHud} from '../sharing'
 import {api} from '../api'
 import {english,text as t} from '../locale'
 import {spec,type Source,type FileItem} from '../model'
@@ -19,7 +22,8 @@ import DashboardStage from './DashboardStage.vue'
 
 // Scope is fixed for this editor session. Navigating to another dashboard
 // re-mounts the page after Studio has checked for unsaved edits.
-const specific=index.value.get(entry.value)?.kind==='dashboard'
+const requested=incomingHud.value
+const specific=index.value.get(entry.value)?.kind==='dashboard'&&!(requested?.key==='h1')
 const origin=specific?entry.value:'h1'
 const previewCop=ref(copScene(origin))
 const file=computed(()=>index.value.get(origin)?.files.file)
@@ -43,16 +47,35 @@ const canBlend=computed(()=>{
 })
 const effective=computed(()=>{
  const {numbers}=layers.value
- return numbers?.blend&&!canBlend.value?{...layers.value,numbers:{...numbers,blend:false}}:layers.value
+ const result={...layers.value}
+ if(numbers?.blend&&!canBlend.value)result.numbers={...numbers,blend:false}
+ // Text mode retains imported images in drafts, excluding them from staging.
+ const labels=result.hudWeaponText
+ const mode=labels?.hud?.icons??(labels?.restore?baselineStyles.value:data.value?.styles)?.hudWeaponText?.icons
+ if(!iconsEnabled(mode))for(const key of weaponArt)if(result[key])result[key]=resetLayer()
+ return result
 })
 const changed=computed(()=>Object.keys(effective.value).filter(id=>!!effective.value[id].hud||hasEffect(effective.value[id])||effective.value[id].restore))
-const ids=computed(()=>[...data.value?.supported??[],...data.value?.supportedStyles.filter(isReadout)??[]])
+const ids=computed(()=>[...data.value?.supported??[],...data.value?.supportedStyles.filter(id=>isReadout(id)||isText(id))??[]])
 const label=(id:string)=>{
  if(isReadout(id))return id==='speed'?t('车速','Speed'):id==='gear'?t('挡位','Gear'):t('里程','Mileage')
+ const text=data.value?.textKinds?.[id]
+ if(text)return t(text[1],text[2])
  const d=data.value!.metadata[id];return t(d.zh,d.en)}
 const icons:Record<string,unknown>={speed:Gauge,gear:Hash,odo:Activity,face:Image,outer:Circle,inner:CircleDot,numbers:Hash,panels:PanelTop,needle:Gauge,
  ticks:Sun,healthBase:Activity,bottle:Zap,boost:BatteryMedium,redline:Flame,wrench:Wrench,health:Activity}
-const groups=computed(()=>[
+const sections=computed(()=>({
+ dial:t('仪表盘','Gauges'),weapon:t('武器栏','Equipment'),map:t('小地图','Minimap'),
+ left:t('赏金','Bounty'),right:t('赛事信息','Race info'),mirror:t('后视镜','Mirror')
+}))
+const sectionIcons={dial:Gauge,weapon:Crosshair,map:MapIcon,left:ScanLine,right:Timer,mirror:PanelTopOpen}
+const activePart=computed(()=>regionOf(selected.value))
+const sectionIds=(area:Region)=>ids.value.filter(id=>regionOf(id)===area&&!isWeaponArt(id))
+function switchTab(area:Region){
+ const key=({weapon:'hudWeapon',map:previewCop.value?'hudCopArrow':'hudArrow',left:'hudBountyText',right:'hudTime',mirror:'hudMirror',dial:'face'})[area]
+ selected.value=layers.value[key]?key:sectionIds(area)[0]||selected.value
+}
+const groups=computed(()=>activePart.value!=='dial'?[{title:sections.value[activePart.value],ids:sectionIds(activePart.value)}]:[
  {title:t('表盘','Dial'),ids:['face','outer','inner','ticks','numbers','panels','needle','redline']},
  {title:t('动态读数','Live readouts'),ids:['speed','gear','odo']},
  {title:t('状态','Indicators'),ids:['bottle','boost','wrench','health','healthBase']}
@@ -63,7 +86,7 @@ const parts=computed(()=>{
  // parts are context only and must never enter the outgoing edit payload.
  const out:Images={...current.value}
  for(const [id,l] of Object.entries(effective.value)){
-   if(isReadout(id))continue
+   if(isReadout(id)||isText(id))continue
    const blend=id==='numbers'&&l.blend
    const key=JSON.stringify(blend?[l,effective.value.face]:l)
    const c=cache.get(id)
@@ -77,6 +100,26 @@ const parts=computed(()=>{
  }
  return out
 })
+const iconColor=computed(()=>styleSet.value.hudWeaponText?.icons)
+const cells=computed(()=>weaponArt.filter(k=>layers.value[k]).map(k=>({
+ id:k,label:label(k),custom:hasPixels(parts.value[k]),
+ src:weaponPreview(parts.value,k,iconColor.value||'stock').toDataURL()
+})))
+const currentIcon=computed(()=>isWeaponArt(selected.value)?cells.value.find(c=>c.id===selected.value):undefined)
+watch(iconColor,v=>{if(!iconsEnabled(v)&&isWeaponArt(selected.value))selected.value='hudWeaponText'})
+function markIcon(){
+ const l=layers.value.hudWeaponText
+ if(!l)return
+ const color=iconColor.value
+ l.hud={...l.hud,icons:iconsEnabled(color)?color:'#B2FDFF'}
+ l.restore=false
+}
+function useBuiltIn(){
+ const id=selected.value
+ if(!isWeaponArt(id))return
+ markIcon()
+ layers.value[id]={...resetLayer(),hidden:true}
+}
 const stamp=computed(()=>JSON.stringify(layers.value)),savedStamp=ref('{}')
 const dirty=computed(()=>!!data.value&&stamp.value!==savedStamp.value)
 watch(dirty,value=>{dashboardDirty.value=value},{flush:'sync'})
@@ -113,7 +156,17 @@ function step(redo=false){
 }
 function theme(a:Theme){
  palette(layers.value,a.colors)
- selected.value='outer'
+ const [rim,accent,light]=a.colors
+ for(const [key,l] of Object.entries(layers.value)){
+   if(!key.startsWith('hud')||l.restore)continue
+   if(isText(key)){
+     const color=key==='hudRoadName'||key==='hudWeaponText'?accent:key==='hudBountyText'?rim:light
+     l.hud={...l.hud,color,...(key==='hudWeaponText'&&iconsEnabled(iconColor.value)?{icons:accent}:{})}
+   }else if(!l.source&&['hudWeaponTrim','hudMirror','hudChase','hudRoute','hudTimer','hudCount'].includes(key)){
+     l.tint=key==='hudTimer'||key==='hudCount'?accent:rim
+   }
+ }
+ if(activePart.value==='dial'&&layers.value.outer)selected.value='outer'
 }
 function move(dx:number,dy:number){
  const l=layer.value
@@ -133,7 +186,7 @@ async function readBaseline(){
  if(!f?.baseline)throw new Error(t('此场景没有备份，无法恢复组件。','No backup is available for this scene.'))
  const a=await run<DashboardAssets>('dashboard',{...spec(f,'baseline'),sha:f.baseline})
  baselineStyles.value=a.styles
- return decodeMap(a.components)
+ return decodeMap({...a.components,...a.pictograms})
 }
 async function getBaseline(){
  if(!baseline.value.face)baseline.value=await readBaseline()
@@ -201,7 +254,7 @@ function open(auto=true,keep=false){
    const version=disk.value
    const recovery=keep?serialize(layers.value,sources):undefined
    const a=await run<DashboardAssets>('dashboard',{...spec(f),sha:f.sha256})
-   const [images,clips,book]=await Promise.all([decodeMap(a.components),decodeMap(Object.fromEntries(
+   const [images,clips,book]=await Promise.all([decodeMap({...a.components,...a.pictograms}),decodeMap(Object.fromEntries(
     Object.entries(a.metadata).filter(([,m])=>!!m.mask).map(([id,m])=>[id,m.mask!])
    )),decodeFonts(a)])
    if(!alive)return
@@ -219,7 +272,12 @@ function open(auto=true,keep=false){
    remember(f)
    try{
     saved.value=await run<SavedDesign|null>('dashboard_load',{key:origin})
-    if(auto&&saved.value&&!outdated.value&&alive)await readDesign(saved.value,true)
+    if(auto&&alive&&requested&&requested===incomingHud.value&&requested.key===origin){
+      incomingHud.value=null
+      await readDesign({...saved.value,sha:a.sha,group:a.group,revision:'',updated:'',design:requested.design},true)
+      savedStamp.value=''
+      selected.value=changed.value.find(i=>i.startsWith('hud'))??changed.value[0]??selected.value
+    }else if(auto&&saved.value&&!outdated.value&&alive)await readDesign(saved.value,true)
    }catch(e){fail(e)}
  },true)
 }
@@ -251,9 +309,10 @@ async function useArt(id:string,url:string,decoded?:HTMLImageElement){
  sources[num]=url;pictures[num]=image;thumbs[num]=thumbnail(image)
  const l=layers.value[id]
  removeImage(l)
+ if(isWeaponArt(id)){markIcon();l.restore=false}
  l.source=num;l.hidden=false;
  if(data.value?.supportedStyles.includes(id)&&!isReadout(id)){l.hud={tint:'off'};l.restore=false}
- l.fit=id==='face'?'cover':'contain'
+ l.fit=(id==='face'||id==='hudWeapon')?'cover':'contain'
  if(id!=='face'){l.tint='';l.typeface='original';l.profile='original'}
  selected.value=id
 }
@@ -261,7 +320,7 @@ function preset(id:Backdrop){
  void execute(()=>useArt('face',backdrop(id).toDataURL('image/png')))
 }
 function importArt(asScene=false,ev?:DragEvent){
- if(!asScene&&isReadout(selected.value))return
+ if(!asScene&&(isReadout(selected.value)||isText(selected.value)))return
  const id=selected.value
  void execute(async()=>{
    let path=''
@@ -283,7 +342,7 @@ function importArt(asScene=false,ev?:DragEvent){
 function exportPart(){
  const id=selected.value
  void execute(async()=>{
-    const image=(parts.value[id] as HTMLCanvasElement).toDataURL('image/png')
+    const image=currentIcon.value?.src??(parts.value[id] as HTMLCanvasElement).toDataURL('image/png')
     const result=await run<{manifest:string}>('dashboard_export',{component:id,image})
     notify(t('组件已导出。','Component exported.'),'success',t('打开目录','Show folder'),()=>reveal(result.manifest))
  })
@@ -321,7 +380,7 @@ const previousDrafts=computed(()=>targets.value.filter(f=>!!f.draft).length)
 function showScope(){
  if(busy.value||!changed.value.length||stale.value||fontConflict.value)return
  scopeRevisions=revisions.value
- scope.value=specific?[origin]:available.value.map(f=>f.key)
+ scope.value=requested?available.value.filter(f=>requested.keys.includes(f.key)).map(f=>f.key):specific?[origin]:available.value.map(f=>f.key)
  chooseScope.value=true
 }
 function stage(){
@@ -353,7 +412,7 @@ function restoreAll(){
 }
 function selectPart(id:string){
  if(layers.value[id])selected.value=id
- else notify(t('此场景不含该组件。请从左侧“仪表盘设计器”打开完整表盘。','This scene does not include that part. Open Dashboard Designer from the sidebar for the full dial.'))
+ else notify(t('此场景不含该组件。请从左侧“驾驶界面设计器”打开完整设计。','This part is absent here. Open HUD Designer from the sidebar.'))
 }
 function shortcut(e:KeyboardEvent){
  if(overlay.value||busy.value||!data.value)return
@@ -386,7 +445,7 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
   <div v-else-if="!data" class="grow center muted" role="status"><span class="spinner"/>{{t('正在读取游戏仪表盘…','Reading dashboard parts…')}}</div>
   <template v-else>
    <div class="db-top row gap6" :inert="busy||chooseScope">
-    <h2>{{t('仪表盘设计器','Dashboard Designer')}}</h2>
+    <h2>{{t('驾驶界面设计器','HUD Designer')}}</h2>
     <span class="small status" :class="dirty?'accent':'muted'">{{dirty?t('未保存','Unsaved'):saved&&!outdated&&changed.length?t('已保存','Saved'):''}}</span>
     <span class="grow"/>
     <button class="icon" :disabled="!past.length" :title="t('撤销','Undo')+' · Ctrl Z'" @click="step()" data-db-undo><Undo2/></button>
@@ -410,7 +469,7 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
     <div class="db-nav stack" :inert="chooseScope">
      <div class="scroll grow">
       <div v-if="ids.includes('outer')" class="palette">
-       <div class="group spread"><span>{{t('表盘配色','Dial palette')}}</span><Paintbrush/></div>
+       <div class="group spread"><span>{{t('整体配色','HUD palette')}}</span><Paintbrush/></div>
        <div class="themes">
         <button v-for="a in themes" :key="a.id" class="theme" :data-theme="a.id" :title="t(a.zh,a.en)" @click="theme(a)">
          <i :style="{background:'linear-gradient(115deg,'+a.colors[0]+' 50%,'+a.colors[1]+' 50%)'}"/>
@@ -418,21 +477,27 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
         </button>
        </div>
       </div>
+      <div class="group">{{t('驾驶组件','HUD sections')}}</div>
+      <div class="themes hud-tabs">
+       <button class="theme" v-for="area in regions.filter(a=>sectionIds(a).length)" :key="area" :class="{on:area===activePart}" :data-hud-area="area" :title="sections[area]" :aria-pressed="area===activePart" @click="switchTab(area)">
+        <component :is="sectionIcons[area]"/><span>{{sections[area]}}</span><i v-if="sectionIds(area).some(id=>changed.includes(id))" class="dot"/>
+       </button>
+      </div>
       <div class="layers" v-for="g in groups.filter(g=>g.ids.length)" :key="g.title">
        <div class="group">{{g.title}}</div>
-       <div class="part row gap4" v-for="id in g.ids" :key="id" :class="{active:selected===id,disabled:layers[id].hidden}">
+       <div class="part row gap4" v-for="id in g.ids" :key="id" :class="{active:selected===id||id==='hudWeaponText'&&currentIcon,disabled:layers[id].hidden}">
         <button class="part-name grow" @click="selected=id" :title="label(id)" :data-db-part="id" :aria-pressed="selected===id">
-         <component :is="icons[id]"/><span class="ellipsis">{{english&&id==='panels'?'Frames':label(id)}}</span><i v-if="changed.includes(id)" class="marker"/>
+         <component :is="icons[id]||(isText(id)?CaseSensitive:Image)"/><span class="ellipsis">{{english&&id==='panels'?'Frames':english&&id==='hudChase'?'Chase trim':english&&id==='hudWeapon'?'Backdrop':english&&id==='hudWeaponTrim'?'Trim':english&&id==='hudWeaponText'?'Labels':english&&id==='hudWeaponNumber'?'Counts':english&&id==='hudSpeedwall'?'Score panel':label(id)}}</span><i v-if="changed.includes(id)" class="marker"/>
         </button>
-        <button v-if="!isReadout(id)" :title="layers[id].hidden?t('显示','Show'):t('隐藏','Hide')" :aria-label="label(id)+' · '+t('可见','Visible')" class="icon small" @click="layers[id].hidden=!layers[id].hidden" :aria-pressed="!layers[id].hidden">
+        <button v-if="!isReadout(id)&&!isText(id)" :title="layers[id].hidden?t('显示','Show'):t('隐藏','Hide')" :aria-label="label(id)+' · '+t('可见','Visible')" class="icon small" @click="layers[id].hidden=!layers[id].hidden" :aria-pressed="!layers[id].hidden">
          <EyeOff v-if="layers[id].hidden"/><Eye v-else/>
         </button>
        </div>
       </div>
      </div>
      <div class="utility">
-      <button class="tool small" :title="t('将当前游戏中的仪表盘保存为方案','Save in-game dashboards as a scheme')" @click="pinScheme(members,'current')" data-db-current-scheme><Layers3/><span>{{t('保存当前游戏方案','Save in-game set')}}</span></button>
-      <button class="tool small" :disabled="!restoreTargets.length||!!backupBlock" :title="t('只恢复有备份且已修改的仪表盘','Restore changed dashboards that have backups')" @click="restoreAll" data-db-restore-all><Clock3/><span>{{demandBackup?t('恢复已备份表盘','Restore backups'):t('恢复全部仪表盘','Restore all parts')}}</span></button>
+      <button class="tool small" :title="t('将当前游戏中的驾驶界面保存为方案','Save in-game dashboards as a scheme')" @click="pinScheme(members,'current')" data-db-current-scheme><Layers3/><span>{{t('保存当前游戏方案','Save in-game set')}}</span></button>
+      <button class="tool small" :disabled="!restoreTargets.length||!!backupBlock" :title="t('只恢复有备份且已修改的驾驶界面','Restore changed dashboards that have backups')" @click="restoreAll" data-db-restore-all><Clock3/><span>{{demandBackup?t('恢复已备份组件','Restore backups'):t('恢复全部组件','Restore all parts')}}</span></button>
      </div>
     </div>
     <DashboardStage @team="cop=>previewCop=cop" :styles="styleSet" :original-styles="data.styles" :cop="copScene(origin)" :inert="chooseScope" :parts="parts" :current="current" :masks="masks" :scene="scene" :selected="selected"
@@ -463,9 +528,16 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
       </div>
      </template>
      <template v-else>
-      <ReadoutControls v-if="isReadout(selected)" :cop="previewCop" :key="selected" :id="selected" :label="label(selected)" :layer="layer" :style-value="styleSet[selected]" :can-restore="mayRestore" @reset="layers[selected]=resetLayer()" @restore="restore"/>
+      <ReadoutControls v-if="isReadout(selected)||isText(selected)" :cop="previewCop" :key="selected" :id="selected" :label="label(selected)" :layer="layer" :style-value="styleSet[selected]" :can-restore="mayRestore" @reset="layers[selected]=resetLayer()" @restore="restore">
+       <div v-if="selected==='hudWeaponText'" class="icon-library">
+        <button type="button" v-for="cell in cells" :key="cell.id" :data-weapon-slot="cell.id" @click="selectPart(cell.id)" :title="cell.label">
+         <img :src="cell.src" alt="" draggable="false"/>
+         <span>{{cell.label}}</span><i v-if="cell.custom" class="marker"/>
+        </button>
+       </div>
+      </ReadoutControls>
       <DashboardProperties v-else :supports-tint="data.supportedStyles.includes(selected)" :current-tint="styleSet[selected]?.tint" :key="selected" :layer="layer" :id="selected" :info="data.metadata[selected]"
-       :digits="canBlend?layers.numbers:undefined" :src="data.components[selected]" :art="layer.source?thumbs[layer.source]:undefined" :can-restore="mayRestore" :restore-hint="backupBlock||(stale?t('请刷新后重试。','Reload before restoring.'):demandBackup?t('此场景尚未保护。首次写入前会自动备份。如需恢复其他场景，请通过搜索打开相应仪表盘。','This scene will be backed up before its first write. Use search to open another dashboard to restore.'):undefined)"
+       :digits="canBlend?layers.numbers:undefined" :src="currentIcon?.src??data.components[selected]" :custom-icon="currentIcon?.custom" @icon-list="selectPart('hudWeaponText')" @built-in="useBuiltIn" :art="layer.source?thumbs[layer.source]:undefined" :can-restore="mayRestore" :restore-hint="backupBlock||(stale?t('请刷新后重试。','Reload before restoring.'):demandBackup?t('此场景尚未保护。首次写入前会自动备份。如需恢复其他场景，请通过搜索打开相应仪表盘。','This scene will be backed up before its first write. Use search to open another dashboard to restore.'):undefined)"
        @import="importArt()" @backdrop="preset" @reset="layers[selected]=resetLayer()" @restore="restore" @export="exportPart" @unify="c=>palette(layers,[c,c,c])"/>
       <div class="db-actions stack gap8">
        <div v-if="fontConflict" role="alert" class="hint accent" data-db-incompatible>{{t('混用中文、日文和东欧字体可能导致游戏退出。请只固定其中一种，其余读数可选英文。','Mixing Chinese, Japanese and Eastern European fonts can crash the game. Keep one of those families and use English for the other readouts.')}}</div>
@@ -489,6 +561,11 @@ onBeforeUnmount(()=>{alive=false;window.removeEventListener('keydown',shortcut,t
  </div>
 </template>
 <style scoped>
+.icon-library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.icon-library button{position:relative;display:grid;justify-items:center;align-content:center;min-height:66px;background:var(--panel,#191a1d);border:var(--rimline);border-radius:7px;padding:7px 2px;gap:4px;font-size:.8rem;line-height:1.16;overflow-wrap:anywhere}
+.icon-library button:hover,.icon-library button:focus-visible{box-shadow:inset 0 0 0 1px var(--accent)}
+.icon-library img{width:45px;height:30px;object-fit:contain}
+.icon-library .marker{position:absolute;right:6px;top:6px}
 .db-root{height:100%;position:relative;container:dashboard / inline-size;gap:0;overflow:hidden}
 .db-main{display:grid;grid-template-columns:clamp(175px,17%,211px) minmax(0,1fr) clamp(265px,24%,320px);grid-template-rows:minmax(0,1fr)}
 .db-top{padding:12px 18px;border-bottom:var(--line);flex:none}
@@ -501,6 +578,10 @@ h2{font-size:1.2rem;font-weight:640;letter-spacing:-.02em;white-space:nowrap;mar
 .palette .group{margin-top:0}.palette .group svg{width:14px;height:14px}
 .themes{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;padding:0 4px}
 .theme{padding:7px 3px;gap:6px;font-size:.86rem;color:var(--body);border-radius:5px;background:#ffffff06;border:var(--line)}
+.hud-tabs .theme{flex-direction:column;gap:4px;position:relative;min-height:39px}
+.hud-tabs .theme svg{width:16px;height:16px}
+.hud-tabs .theme.on{color:var(--accent);border-color:var(--accent);background:var(--glow)}
+.hud-tabs .theme .dot{height:4px;width:4px;position:absolute;right:4px;top:4px;background:var(--accent)}
 .theme:hover{background:var(--hover2)}
 .theme i{width:13px;height:13px;border-radius:50%;flex:none}
 .part{color:var(--body);border-radius:6px;gap:2px;margin-top:2px}
@@ -543,7 +624,7 @@ h2{font-size:1.2rem;font-weight:640;letter-spacing:-.02em;white-space:nowrap;mar
  .part-name,.utility button{padding:0;justify-content:center;position:relative}
  .part-name svg{width:17px;height:17px}
  .part .marker{position:absolute;right:2px;top:4px}
- .themes{gap:4px;padding:0}
+ .themes{gap:4px;padding:0}.themes.hud-tabs{grid-template-columns:1fr;gap:1px}.hud-tabs .theme{min-height:32px}
  .theme{background:none;border:none}
  .layers{border-top:var(--line);margin-top:6px}
  .db-actions{padding:10px}

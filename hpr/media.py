@@ -198,6 +198,29 @@ class Media:
         s.check()
         return s
 
+    @contextmanager
+    def scoped_picture(self, path: Path, sha: str, info: dict, task: Task):
+        """Hold a checked, decoded package picture only through the current job.
+
+        No thumbnail or persistent edit token is needed for this job. Keep the
+        temporary token separate in lifetime from the user's import history.
+        """
+        require(path.parent == self.work and path.suffix == ".png"
+                and path.resolve(strict=True) == path and HASH.fullmatch(sha),
+                "分享图片路径有误")
+        with _read_only(path):
+            (sid, marker), key = self._verify_source(path, sha, task.cancelled)
+            item = Input(path, "picture", sid, key, dict(info), marker)
+            token = secrets.token_urlsafe(24)
+            with self._lock:
+                self._inputs[token] = item
+            try:
+                yield token
+            finally:
+                with self._lock:
+                    self._inputs.pop(token, None)
+                    self._checked_sources.pop(path, None)
+
     def accept(self, value: str, kind: str, task: Task):
         if kind not in INPUTS:
             raise ValueError("无法识别的素材类型")
@@ -289,11 +312,11 @@ class Media:
         """Cache by bytes, never by file modification time alone."""
         proof = kind=="loading" and width in (2048, 2560, 3840)
         require(isinstance(width,int) and (96<=width<=2560 or proof or (kind=='picture' and width==32768)) and HASH.fullmatch(sha), "预览参数错误")
-        require(kind in {"video","picture","decal","loading","extra","dashboard"} and
+        require(kind in {"video","picture","decal","loading","extra","dashboard","plate"} and
                 (role=="" or kind=="decal" and role in ("D","I","M")), "预览通道无效")
         # The full viewer must not introduce a second lossy encode after BC1.
         # Small gallery thumbnails keep their existing JPEG cache.
-        lossless = proof or kind in {"extra","decal","picture","dashboard"}
+        lossless = proof or kind in {"extra","decal","picture","dashboard","plate"}
         suffix = ".png" if lossless else ".jpg"
         identity = self._timed_keys.get(sha,sha) if kind=="video" else sha
         if kind == "dashboard":
@@ -334,6 +357,9 @@ class Media:
                         with self._rad_readers:
                             timing = {"at":self._cover_times[sha]} if sha in self._cover_times else {}
                             pic = video.thumbnail(path, width, rad=self.rad, work=self.work, cancelled=stop, **timing)
+                elif kind=="plate":
+                    from . import plate
+                    pic = plate.preview(path)
                 elif kind=="dashboard":
                     from . import dashboard
                     pic = dashboard.preview(path, fonts=fonts) if fonts else dashboard.preview(path)

@@ -13,7 +13,7 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from . import bcn, dashboard_style
+from . import bcn, dashboard_style, hud
 from .dashboard_bundle import Bundle
 from .vault import DASHBOARD_PATHS as RELS
 
@@ -113,6 +113,7 @@ def metadata(source=None):
 def inspect(source):
     b = _open(source)
     names = [k for k,p in PARTS.items() if p[0] in b.rasters]
+    names += list(hud.metadata(b)) + list(hud.styles(b))
     return dict(width=648,height=512,format="HUD",components=names,editable=True)
 
 
@@ -134,6 +135,8 @@ def render_components(source):
 def preview(source,component="", *, fonts=None):
     b = _open(source)
     if component:
+        if component in hud.PARTS:
+            return hud.render_components(b)[component]
         if component not in PARTS or PARTS[component][0] not in b.rasters:
             raise ValueError("当前仪表盘不含此组件")
         return render_components(b)[component]
@@ -260,7 +263,10 @@ def validate(source, original=None, *, components=None, rel=None, changed_styles
     b = _open(source)
     if original is not None:
         prev = _open(original)
-        keys = set(COMPONENTS if components is None else components)
+        b, extended = hud.split(b, prev, components, rel)
+        if changed_styles is not None:
+            changed_styles.update(extended)
+        keys = set(COMPONENTS if components is None else components) - hud.PARTS.keys() - hud.STYLES.keys()
         if components is not None and not keys <= PARTS.keys() | dashboard_style.read(prev).keys():
             raise ValueError("未知的仪表盘组件")
         changed = dashboard_style.validate(b, prev, {PARTS[k][0] for k in keys if k in PARTS},
@@ -282,6 +288,15 @@ def replace(source, images, restore=None, *, styles=None):
     b = _open(source)
     restore = restore or {}
     styles = {} if styles is None else styles
+    extensions = hud.PARTS.keys() | hud.STYLES.keys()
+    if extensions & (images.keys() | styles.keys() | restore.keys()):
+        def subset(values, include):
+            return {k: v for k, v in values.items() if (k in extensions) == include}
+        dial_images, dial_restore, dial_styles = (subset(x, False) for x in (images, restore, styles))
+        first = replace(b, dial_images, dial_restore, styles=dial_styles) if dial_images or dial_restore or dial_styles else b
+        result = hud.replace(first, subset(images, True), subset(restore, True), styles=subset(styles, True))
+        validate(result, b, components=images.keys() | restore.keys() | styles.keys())
+        return result
     dashboard_style.check(styles)
     keys = set(images) | set(restore) | set(styles)
     supported = dashboard_style.read(b) if styles or restore else {}

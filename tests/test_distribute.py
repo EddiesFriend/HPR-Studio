@@ -134,7 +134,7 @@ def test_build_bindings_and_personal_data_markers(project):
 
 def test_host_rejects_renamed_developer_markers():
     pe = b"MZ" + bytes(58) + (64).to_bytes(4, "little") + b"PE\0\0d\x86"
-    header = pe + "HPR Studio HPRStudio.Desktop.67d7ed1a HprEngine.exe 1.3.1.0".encode("utf-16le")
+    header = pe + "HPR Studio HPRStudio.Desktop.67d7ed1a HprEngine.exe 1.3.2.0".encode("utf-16le")
     pack.check_host(header)
     for marker in (b"CapturePreviewAsync", b"AuditPicker", "--audit".encode("utf-16le"),
                    "runtime-env".encode("utf-16le")):

@@ -123,13 +123,13 @@ def inventory():
     prior=get_json("evidence/loading/audit.json")
     stock=get_json("evidence/stock/comparison.json")
     catalog=get_json("RESOURCE_MAP/stock.json")
-    # The sealed loading study predates the extra dashboard paths. Authenticate
+    # The sealed loading study predates the dashboard, plate and palette paths. Authenticate
     # today's entire reference and reproduce the exact reference from that study.
     from hpr.stock import _REFERENCE_SHA256
-    from hpr.vault import DASHBOARD_KEYS
+    from hpr.vault import DASHBOARD_KEYS, PLATE_KEYS, PALETTE_PATH
     check(digest(ROOT/"RESOURCE_MAP/stock.json")==_REFERENCE_SHA256,"Current stock fingerprint")
     prior_catalog={**catalog,"resources":dict(catalog["resources"])}
-    for rel in DASHBOARD_KEYS:
+    for rel in set(DASHBOARD_KEYS) | set(PLATE_KEYS) | {PALETTE_PATH}:
         prior_catalog["resources"].pop(rel)
     old_table=(json.dumps(prior_catalog,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     check(sha(old_table)==stock["definition_sha256"],"Stock fingerprint")

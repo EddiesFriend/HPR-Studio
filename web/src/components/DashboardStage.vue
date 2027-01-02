@@ -4,6 +4,8 @@ import {Play,Pause,Split,Sun,Moon,ImagePlus,Scan,ZoomIn,ZoomOut,Crosshair,Wrench
 import {text as t} from '../locale'
 import {clamp,ctx,acceleration,startState,type Images,type Surface,type HudStyles} from '../dashboard'
 import {artMovement,dimensions,drawGauge,road,selection,partAt,type View,type Layout} from '../dashboardScene'
+import {drawHud,regionOf,isolated,hitHud,hudSize,weaponSlots,isWeaponArt,iconsEnabled,type Race} from '../hudScene'
+import {visual} from '../dashboardPaint'
 import {fontKey} from '../dashboardFonts'
 import Choice from './Choice.vue'
 import Dial from './Dial.vue'
@@ -13,8 +15,13 @@ const screen=ref<HTMLCanvasElement>()
 const fonts=inject(fontKey)!
 const settings=ref(false),compact=ref(false),showControls=ref(true)
 const simulation=reactive(startState(p.cop)),playing=ref(false)
-watch(()=>simulation.cop,cop=>emit('team',cop))
-const view=ref<View>('studio'),aspect=ref('16:9'),zoom=ref(1),pan=reactive({x:0,y:0})
+watch(()=>simulation.cop,cop=>{
+ emit('team',cop)
+ if(isWeaponArt(p.selected)&&!weaponSlots(cop).includes(p.selected))emit('select','hudWeaponText')
+})
+const area=computed(()=>regionOf(p.selected))
+const race=ref<Race>('pursuit')
+const view=ref<View>('night'),aspect=ref('16:9'),zoom=ref(1),pan=reactive({x:0,y:0})
 const compare=ref(false),cut=ref(.5),before=ref(false),highlight=ref(false),focus=ref(false)
 const sceneRatio=computed(()=>{const [a,b]=aspect.value.split(':').map(Number);return a/b})
 const choices=computed(()=>[
@@ -32,8 +39,9 @@ const sliders=computed(()=>[
  {key:'nos' as const,label:t('氮气','Nitrous'),min:0,max:100,step:1,unit:'%'}
 ])
 const size=reactive({w:0,h:0})
-const layout=computed(()=>dimensions(size.w,size.h,view.value==='studio'?0:sceneRatio.value,zoom.value,pan.x,pan.y))
-let frame=0,flash=0,start=0
+const solo=computed(()=>view.value==='studio'&&area.value!=='dial')
+const layout=computed(()=>solo.value?isolated(size.w,size.h,area.value,zoom.value,pan.x,pan.y):dimensions(size.w,size.h,view.value==='studio'?0:sceneRatio.value,zoom.value,pan.x,pan.y))
+let frame=0,flash=0,start=0,seconds=0
 function fit(){zoom.value=1;pan.x=0;pan.y=0}
 function zoomPreview(value:number){
  const z=clamp(value,.5,5)/zoom.value
@@ -55,6 +63,11 @@ function adjust(key:'speed'|'rpm'|'gear'|'nos',v:number){
  simulation[key]=v
 }
 function paint(context:CanvasRenderingContext2D,frame:Layout,art:Images,selected=false){
+ const style=art===p.current?p.originalStyles:p.styles
+ const content=simulation.cop&&art.hudCopArrow?{...art,hudCopArrow:visual('hudCopArrow',art.hudCopArrow,seconds%1<.5?'#FF0000':'#0000FF')}:art
+ if(frame.scene||solo.value)drawHud(context,frame,content,simulation,style,race.value,solo.value?area.value:undefined,
+  selected&&(highlight.value||focus.value)?p.selected:'',seconds)
+ if(solo.value)return
  context.save()
  context.translate(frame.x,frame.y);context.scale(frame.scale,frame.scale)
  drawGauge(context,art,simulation,art===p.current?p.originalStyles:p.styles,fonts.value)
@@ -65,7 +78,8 @@ function draw(now:number){
  frame=0
  if(!screen.value||!size.w||!size.h)return
  if(playing.value){
-   Object.assign(simulation,acceleration((now-start)/1000),{cop:simulation.cop,top:simulation.top,maxRpm:simulation.maxRpm})
+   seconds=(now-start)/1000
+   Object.assign(simulation,acceleration(seconds),{cop:simulation.cop,top:simulation.top,maxRpm:simulation.maxRpm})
    request()
  }
  const c=screen.value,dpr=window.devicePixelRatio||1,w=size.w,h=size.h
@@ -100,14 +114,18 @@ function resize(){
  size.w=r.width;size.h=r.height;request()
 }
 watch(()=>p.parts,()=>{before.value=false})
-watch([layout,fonts,()=>p.styles,()=>p.originalStyles,()=>p.parts,()=>p.current,bg,simulation,compare,cut,before,highlight,focus],request)
+watch([layout,race,fonts,()=>p.styles,()=>p.originalStyles,()=>p.parts,()=>p.current,bg,simulation,compare,cut,before,highlight,focus],request)
 watch(()=>p.selected,()=>{
+ if(isWeaponArt(p.selected)&&!weaponSlots(simulation.cop).includes(p.selected))simulation.cop=!simulation.cop
+ if(p.selected==='hudCopArrow'||p.selected==='hudArrow')simulation.cop=p.selected==='hudCopArrow'
+ if(area.value==='weapon'||p.selected==='hudChase')race.value='pursuit'
+ if(p.selected==='hudMirror'||p.selected==='hudPenalty')race.value='time'
  highlight.value=true
  window.clearTimeout(flash);flash=window.setTimeout(()=>highlight.value=false,900)
  request()
 })
 watch(()=>p.scene,scene=>{if(scene){view.value='custom';fit()}})
-watch([view,aspect],fit)
+watch([view,aspect,area],fit)
 onMounted(()=>{
  observer=new ResizeObserver(resize);observer.observe(screen.value!)
  window.addEventListener('resize',resize)
@@ -124,7 +142,7 @@ function split(e:PointerEvent){
 function grab(e:PointerEvent){
  if(p.disabled||before.value||![0,1].includes(e.button))return
  const c=screen.value!,l=layout.value,r=c.getBoundingClientRect()
- const id=partAt((e.clientX-r.left-l.x)/l.scale,(e.clientY-r.top-l.y)/l.scale,simulation.rpm,p.masks,!!p.styles.speed)
+ const id=(l.scene||solo.value?hitHud(l,e.clientX-r.left,e.clientY-r.top,simulation,race.value,solo.value?area.value:undefined,iconsEnabled(p.styles.hudWeaponText?.icons)):undefined)??(solo.value?undefined:partAt((e.clientX-r.left-l.x)/l.scale,(e.clientY-r.top-l.y)/l.scale,simulation.rpm,p.masks,!!p.styles.speed))
  const image=p.canMove&&e.button===0&&!e.shiftKey&&view.value==='studio'&&!compare.value
  if(image&&p.selected==='needle')playing.value=false
  const ox=pan.x,oy=pan.y
@@ -135,7 +153,11 @@ function grab(e:PointerEvent){
    if(!moved&&Math.hypot(dx,dy)<3)return
    moved=true
    if(image){
-      emit('move',...artMovement(p.selected,simulation.rpm,(dx-prevX)/l.scale,(dy-prevY)/l.scale))
+      if(solo.value){
+        const [w,h]=hudSize(p.selected)
+        const flipped=(area.value==='mirror'&&e.clientX-r.left<r.width/2)||p.selected==='hudBounty'
+        emit('move',(flipped?-1:1)*(dx-prevX)*100/l.scale/w,(dy-prevY)*100/l.scale/h)
+      }else emit('move',...artMovement(p.selected,simulation.rpm,(dx-prevX)/l.scale,(dy-prevY)/l.scale))
       prevX=dx;prevY=dy
    }else{
       pan.x=clamp(ox+dx,-size.w*zoom.value/2,size.w*zoom.value/2)
@@ -161,11 +183,11 @@ function grab(e:PointerEvent){
    <button class="tool team" data-db-cop :class="{cop:simulation.cop}" :aria-pressed="simulation.cop" @click="simulation.cop=!simulation.cop" :title="simulation.cop?t('警察预览 · 切换到车手','Cop preview · Switch to racer'):t('车手预览 · 切换到警察','Racer preview · Switch to cop')">
     <ShieldCheck v-if="simulation.cop"/><CarFront v-else/><span>{{simulation.cop?t('警察','Cop'):t('车手','Racer')}}</span>
    </button>
-   <button class="icon" :class="{on:before}" :title="t('查看当前游戏仪表盘','Show current game dashboard')" :aria-pressed="before" @click="before=!before" data-db-before><Eye/></button>
+   <button class="icon" :class="{on:before}" :title="t('查看当前驾驶界面','Show current game HUD')" :aria-pressed="before" @click="before=!before" data-db-before><Eye/></button>
    <button class="tool" :class="{on:compare}" :title="t('拖动分隔线比较前后效果','Compare by dragging the divider')" :aria-pressed="compare" @click="before=false;compare=!compare" data-db-compare><Split/><span>{{t('对比','Compare')}}</span></button>
   </div>
   <div class="stage-box grow" :class="{studio:view==='studio'}">
-   <canvas ref="screen" :class="{move:canMove&&!before&&view==='studio'}" @pointerdown="grab" @wheel.prevent="wheel" :aria-label="t('模拟驾驶仪表盘','Simulated dashboard')" data-db-canvas/>
+   <canvas ref="screen" :class="{move:canMove&&!before&&view==='studio'}" @pointerdown="grab" @wheel.prevent="wheel" :aria-label="t('模拟驾驶界面','Simulated dashboard')" data-db-canvas/>
    <span v-if="before||compare" class="caption left">{{t('游戏当前','In game')}}</span>
    <span v-if="compare&&!before" class="caption right">{{t('设计','Design')}}</span>
    <button v-if="compare&&!before" :style="{left:(cut*100)+'%'}" class="split-line" :title="t('拖动比较','Drag to compare')" @pointerdown="split" @keydown.left.prevent="cut=clamp(cut-.02,.02,.98)" @keydown.right.prevent="cut=clamp(cut+.02,.02,.98)"><Split/></button>
@@ -183,6 +205,7 @@ function grab(e:PointerEvent){
    <div class="row gap8">
     <button :class="['btn','small',{on:playing}]" @click="togglePlay" data-db-play :aria-pressed="playing"><Pause v-if="playing"/><Play v-else/>{{playing?t('暂停','Pause'):t('模拟加速','Accelerate')}}</button>
     <span class="grow"/>
+    <Choice v-if="view!=='studio'||area==='right'" v-model="race" :label="t('模拟模式','Simulation')" :options="[{value:'pursuit',label:t('追逐','Pursuit')},{value:'time',label:t('计时','Time')},{value:'race',label:t('竞速','Race')}]" data-db-mode/>
     <button v-if="compact" class="tool small" :class="{on:showControls}" @click="showControls=!showControls;settings=false" :aria-expanded="showControls">{{showControls?t('收起','Hide'):t('参数','Sliders')}}</button>
     <button v-if="!compact||showControls" class="icon small" :class="{on:settings}" :title="t('模拟车辆参数','Simulated car settings')" @click="settings=!settings" :aria-expanded="settings"><SlidersHorizontal/></button>
     <button :class="['tool','small',{on:simulation.speed>=simulation.top}]" :aria-pressed="simulation.speed>=simulation.top" @click="adjust('speed',simulation.speed>=simulation.top?simulation.top-20:simulation.top+10)" data-db-overspeed><Gauge/>{{t('超速','Overspeed')}}</button>
@@ -200,6 +223,9 @@ function grab(e:PointerEvent){
  </section>
 </template>
 <style scoped>
+.simulation>.row:first-child{flex-wrap:wrap}
+.simulation .row :deep(.choice){max-width:104px}
+@container dashboard (max-width:1120px){.simulation .row{gap:3px}.simulation .row>.tool{padding-inline:4px}}
 .db-stage{gap:0;container:preview / inline-size;overflow:hidden;background:var(--bg)}
 .previewbar{padding:10px 16px;flex:none}
 .previewbar .choice:first-child{min-width:92px}

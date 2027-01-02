@@ -16,8 +16,8 @@ namespace HprStudio
         private const string Stamp = @"[0-9]{8}-[0-9]{6}-[0-9a-f]{4}";
         private static readonly Regex Product = new Regex(
             @"\A(?:installs\\[0-9a-f]{24}\\)?exports\\(?:HPR-映射-" + Stamp +
-            @"\.json|赛事加载图-" + Stamp + @"\.png|HPR-[0-9]{8}-[0-9]{6}-[0-9a-f]{12}\\manifest\.json)\z", RegexOptions.CultureInvariant);
-        private static string Rejected { get { return Language.Text("仅能定位本工作区导出的素材清单、映射文件或加载图总览。请检查文件是否仍在原位置。", "Only asset manifests, mappings and contact sheets in this workspace can be shown. Check the original location."); } }
+            @"\.json|HPR-(?:hud|plate|collection|decals)-[0-9a-f]{12}\.hprpack|赛事加载图-" + Stamp + @"\.png|HPR-[0-9]{8}-[0-9]{6}-[0-9a-f]{12}\\manifest\.json)\z", RegexOptions.CultureInvariant);
+        private static string Rejected { get { return Language.Text("仅能定位本工作区导出的分享包、素材清单、映射文件或加载图总览。请检查文件是否仍在原位置。", "Only sharing packs, asset manifests, mappings and contact sheets in this workspace can be shown. Check the original location."); } }
         private static string Hidden { get { return Language.Text("离屏验收已核对文件，不会打开文件资源管理器。", "Export checked. File Explorer stays closed during offscreen tests."); } }
 
         // Keep shell work out of the browser callback. Never dispatch in an HWND_MESSAGE audit.
@@ -89,7 +89,13 @@ namespace HprStudio
                 }
                 using (var stream = new FileStream(pins[pins.Count - 1], FileAccess.Read))
                 {
-                    if (!HasExportEnvelope(stream, target.EndsWith(".png", StringComparison.Ordinal), target.EndsWith(@"\manifest.json", StringComparison.Ordinal))) return false;
+                    if (target.EndsWith(".hprpack", StringComparison.Ordinal))
+                    {
+                        var signature = new byte[4];
+                        if (stream.Length < 48 || stream.Length > 128L * 1024 * 1024 ||
+                            stream.Read(signature, 0, 4) != 4 || BitConverter.ToUInt32(signature, 0) != 0x04034b50U) return false;
+                    }
+                    else if (!HasExportEnvelope(stream, target.EndsWith(".png", StringComparison.Ordinal), target.EndsWith(@"\manifest.json", StringComparison.Ordinal))) return false;
                     if (onValid != null) onValid(target);
                     return true;
                 }

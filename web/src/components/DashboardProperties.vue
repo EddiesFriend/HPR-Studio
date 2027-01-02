@@ -4,12 +4,14 @@ import {ArrowDownToLine,Eye,EyeOff,FlipHorizontal2,FlipVertical2,ImagePlus,Rotat
 import {text as t} from '../locale'
 import {fitImage,hex,hexInput,removeImage,rgb,type ComponentInfo,type Layer} from '../dashboard'
 import {backdrop,backdrops,type Backdrop} from '../dashboardArt'
+import {isWeaponArt} from '../hudScene'
 import {alphaParts,dynamic} from '../dashboardPaint'
 import Dial from './Dial.vue'
 import Choice from './Choice.vue'
 
-const p=defineProps<{supportsTint:boolean,currentTint?:string,id:string,layer:Layer,info:ComponentInfo,src:string,art?:string,digits?:Layer,canRestore:boolean,restoreHint?:string}>()
-const emit=defineEmits<{import:[],reset:[],restore:[],export:[],unify:[tint:string],backdrop:[id:Backdrop]}>()
+const p=defineProps<{customIcon?:boolean,supportsTint:boolean,currentTint?:string,id:string,layer:Layer,info:ComponentInfo,src:string,art?:string,digits?:Layer,canRestore:boolean,restoreHint?:string}>()
+const emit=defineEmits<{iconList:[],builtIn:[],import:[],reset:[],restore:[],export:[],unify:[tint:string],backdrop:[id:Backdrop]}>()
+const cell=computed(()=>isWeaponArt(p.id))
 const bg=computed(()=>p.id==='face')
 const alpha=computed(()=>alphaParts.includes(p.id))
 const binary=computed(()=>p.id==='redline')
@@ -54,10 +56,11 @@ function resetTransform(){
 </script>
 <template>
  <div class="db-properties scroll grow">
+  <button v-if="cell" class="tool icon-list" data-weapon-back @click="emit('iconList')">‹ {{t('装备标识','Equipment labels')}}</button>
   <div class="head spread">
    <b class="ellipsis">{{t(info.zh,info.en)}}</b>
    <div class="row gap4">
-    <button class="icon small" @click="layer.hidden=!layer.hidden" :title="layer.hidden?t('显示','Show'):t('隐藏','Hide')" :aria-pressed="!layer.hidden"><EyeOff v-if="layer.hidden"/><Eye v-else/></button>
+    <button v-if="!cell" class="icon small" @click="layer.hidden=!layer.hidden" :title="layer.hidden?t('显示','Show'):t('隐藏','Hide')" :aria-pressed="!layer.hidden"><EyeOff v-if="layer.hidden&&!cell"/><Eye v-else/></button>
     <button class="icon small" :title="t('导出此组件为 PNG','Export this component as PNG')" @click="emit('export')" data-db-export><ArrowDownToLine/></button>
     <button class="icon small" :title="t('重置此组件','Reset component')" data-db-reset-layer @click="emit('reset')"><RotateCcw/></button>
    </div>
@@ -71,6 +74,10 @@ function resetTransform(){
      <button class="icon small" @click="removeImage(layer)" data-db-art-remove :title="t('移除图片','Remove image')"><Trash2/></button>
     </template>
    </div>
+   <template v-if="cell">
+    <div class="hint">{{t('建议用透明 PNG。等比适配到 90 × 60，保留原图配色。完全透明时显示内置图标。','Try a transparent PNG. Fits 90 × 60 and keeps original colours. Empty cells use the built-in icon.')}}</div>
+    <button class="btn small" v-if="customIcon||art" data-weapon-default @click="emit('builtIn')">{{t('改回这枚内置图标','Use built-in icon')}}</button>
+   </template>
    <div class="hint" v-if="bg&&!art">{{t('导入或拖入 PNG、JPG、WebP 或 DDS。图片自动裁剪到底板，保留刻度与指针。','Drop a PNG, JPG, WebP or DDS here. The plate clips the picture, preserving marks and needle.')}}</div>
    <details v-if="bg" :open="!art">
     <summary>{{t('原创背景','Studio artwork')}}</summary>
@@ -88,6 +95,7 @@ function resetTransform(){
     <div class="hint">{{currentTint==='off'?t('已关闭此组件的常态染色。警示和闪烁仍由游戏控制。','Normal tint is off for this part. Alerts and flashes still follow the game.'):t('当前叠加游戏配色。选色后会自动切换为素材原色。','Game tint is on. Picking a colour turns it off for this part.')}}</div>
    </template>
    <div v-else-if="dynamic.includes(id)" class="hint">{{t('游戏还会叠加状态颜色，预览为近似效果。','An in-game tint also applies. This preview is approximate.')}}</div>
+   <div v-if="!cell&&id.startsWith('hud')" class="hint">{{id==='hudChase'||id==='hudMirror'?t('左右共用右半边框，仅修改外沿，镜面仍为实时画面。','Both sides use the right trim. Only the rim changes. The rear view stays live.'):id==='hudWeapon'?t('四个槽位共用底图。边线、名称与数量单独保留。','All four slots share this artwork. Trim, labels and counters remain separate.'):id==='hudCopArrow'?t('标记会叠加红蓝警灯。建议用白色或红蓝分量较高的浅色。','Red and blue lights tint this marker. Use white or a pale colour rich in red and blue.'):id==='hudRoute'?t('道路反复采样此条纹。导航范围和路线不变。','The road repeats this stripe. Navigation and map coverage stay unchanged.'):t('画面使用本地素材模拟。高亮和遮罩会随游戏状态而变化。','Preview uses local artwork. In-game highlights and masks depend on live state.')}}</div>
    <div class="hint" v-if="id==='panels'">{{t('速度、里程和挡位文字由游戏实时绘制。','The game draws speed, mileage and gear text.')}}</div>
    <div class="hint" v-if="layer.hidden">{{t('此组件已隐藏。','This component is hidden.')}} <button class="accent" @click="layer.hidden=false">{{t('显示','Show')}}</button></div>
    <template v-if="active">
@@ -120,10 +128,10 @@ function resetTransform(){
      </div>
     </details>
     <div v-if="bg" class="hint">{{t('不透明背景会盖住红线提示。降低图片不透明度可改善可见性。','An opaque image hides the redline. Reduce image opacity to reveal it.')}}</div>
-    <Dial v-if="bg" v-model="layer.imageOpacity" :label="t('图片不透明度','Image opacity')" :min="0" :max="100" :default="100" unit="%"/>
+    <Dial v-if="bg||id.startsWith('hud')" v-model="layer.imageOpacity" :label="t('图片不透明度','Image opacity')" :min="0" :max="100" :default="100" unit="%"/>
    </template>
   </section>
-  <section v-if="!alpha" class="stack">
+  <section v-if="!alpha&&(!cell||active)" class="stack">
    <Choice v-if="id==='needle'&&!active" v-model="layer.profile" :options="needles" :label="t('转速指针样式','Needle style')" data-db-needle/>
    <Choice v-if="id==='numbers'&&!active" v-model="layer.typeface" data-db-font :options="fonts" :label="t('转速数字样式','RPM lettering')"/>
    <div class="spread">
@@ -139,9 +147,9 @@ function resetTransform(){
      <button v-for="c in ['#FFFFFF','#32E9D1','#FFA458','#ED311C']" :key="c" :title="c" :aria-label="c" :class="{picked:c===layer.tint}" :style="{background:c}" @click="colour(c)"/>
     </div>
    </div>
-   <button v-if="layer.tint&&!dynamic.includes(id)" class="btn small" :title="t('同步到内外圈、刻度、转速数字及读数框','Copy to rims, ticks, RPM digits and frames')" @click="emit('unify',layer.tint)" data-db-unify>{{t('统一表盘线条与字色','Match dial lines & digits')}}</button>
+   <button v-if="layer.tint&&!cell&&!dynamic.includes(id)" class="btn small" :title="t('同步到内外圈、刻度、转速数字及读数框','Copy to rims, ticks, RPM digits and frames')" @click="emit('unify',layer.tint)" data-db-unify>{{t('统一表盘线条与字色','Match dial lines & digits')}}</button>
   </section>
-  <section v-if="!binary" class="stack">
+  <section v-if="!binary&&(!cell||active)" class="stack">
    <Dial v-model="layer.opacity" :label="bg?t('底板与图片不透明度','Plate opacity'):t('不透明度','Opacity')" :min="0" :max="100" :default="100" unit="%"/>
    <details v-if="!alpha" :open="bg&&active">
     <summary>{{t('图像调整','Adjustments')}}</summary>
@@ -172,6 +180,7 @@ function resetTransform(){
  </div>
 </template>
 <style scoped>
+.icon-list{margin:10px 12px 0;color:var(--accent)}
 .db-properties{color:var(--body);font-size:.93rem}
 .head{padding:12px 14px 0;gap:5px;color:var(--ink);font-size:1.05rem}
 section{padding:13px 15px;border-bottom:var(--line)}

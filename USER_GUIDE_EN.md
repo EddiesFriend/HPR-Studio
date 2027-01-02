@@ -1,8 +1,8 @@
-# HPR Studio 1.3.1 · User guide
+# HPR Studio 1.3.2 · User guide
 
 Windows x64 · Need for Speed Hot Pursuit Remastered for PC · [中文使用说明](USER_GUIDE.md)
 
-Use your own images and clips for car decals, event loading screens, dashboard artwork, menu backgrounds and startup videos. **Staging creates drafts.** You can preview, export or save them as a preset without changing game files. Review them in **Pending** before applying or authorizing a queued change.
+Use your own images and clips for car decals, event loading screens, the driving HUD and license plates, menu backgrounds and startup videos. Share designs in a `.hprpack` file. **Staging creates drafts.** You can preview, export or save them as a preset without changing game files. Review them in **Pending** before applying or authorizing a queued change.
 
 ## Get started
 
@@ -14,7 +14,7 @@ Use your own images and clips for car decals, event loading screens, dashboard a
 
 **Language.** Studio uses your Windows display language by default. It shows Simplified Chinese for Chinese display languages, including Traditional Chinese, and English otherwise. In **Settings → Language** (设置 → 界面语言), choose **English**, **中文** or **Use Windows**. Studio saves this choice in the workspace. Switching clears the current library filters and leaves your game language and notes unchanged.
 
-**Updating from 1.3.0 or earlier.** Check and pause any exit queue, wait for active writes to finish and close Studio. Update all application files in the original Studio folder, keeping `backup` and `workspace` in their original locations. Reopen Studio, press **F5** and verify the game path, backup, drafts and queue before you resume. Staged files and presets retain their output quality. Older dashboard drafts keep their font settings. Avoid merging workspaces from different installations. Do not open a new on-demand workspace in an older release.
+**Updating from 1.3.1 or earlier.** Check and pause any exit queue, wait for active writes to finish and close Studio. Update all application files in the original Studio folder, keeping `backup` and `workspace` in their original locations. Reopen Studio, press **F5** and verify the game path, backup, drafts and queue before you resume. Find existing dashboard drafts under **HUD Designer**. Staged files and presets keep their original contents. Avoid merging workspaces from different installations. Do not open a new on-demand workspace in an older release.
 
 **Choose the scope once for each build.** New workspaces default to on-demand backup. You can choose **Full backup** before setup. Studio keeps existing full backups linked.
 
@@ -24,7 +24,7 @@ Use your own images and clips for car decals, event loading screens, dashboard a
 
 ## Find and preview assets
 
-- **Ctrl + K** searches IDs, paths, names, tags, events and tools. Use the arrow keys and Enter to open a result. **Ctrl + F** filters the current library. **Alt + 1** through **Alt + 6** switch pages.
+- **Ctrl + K** searches IDs, paths, names, tags, events and tools. Use the arrow keys and Enter to open a result. **Ctrl + F** filters the current library. **Alt + 1** through **Alt + 8** switch pages.
 - **Loading screens and videos use only their numeric ID as the default title.** You can still see linked events and scenes. To name an asset, click the pencil in the details panel, enter a **Display name** and select **Save details**. Standard and 4K videos with the same ID share notes. Check the folder when previewing or replacing a clip. Decals keep their design names.
 - Use the arrow keys to browse, **Space** to open a preview and the wheel to zoom. Star an asset to save it in **Favorites**. **Overview** and the empty search panel show recent items. Recent items remember the exact video folder. Favorites group both folders under one ID.
 - **Research** can match a game screenshot to similar loading screens. Treat matches as leads. Personal notes and event links help organize your library without changing the game's references.
@@ -106,32 +106,76 @@ Any commercial use of RAD Video Tools requires a separate license in advance. Sh
 5. Select **Convert and verify**. You can let the task run in the background. Preview the staged version in **Pending** before applying. Main and multiplayer menus rotate several clips. There is no confirmed fixed order. Re-enter the scene if the target has not appeared yet.
 6. **Startup** lets you inspect and replace intro videos with the game closed. A shorter clip brought up the title earlier in tests, but did not establish that the main menu accepted input sooner. There is no skip switch.
 
-## Dashboard Designer
+## HUD Designer
 
-Press **Alt + 6**. If you have a custom dashboard, choose **Save in-game set** first to keep the current files for each scene together. The editor shows one reference dashboard. A scene warning means other files contain different artwork.
+Press **Alt + 6**. The original dashboard is under **HUD sections → Gauges**. If you have custom artwork, select **Save in-game set** first. The preview uses one reference set. Other scenes may have different artwork.
+
+### Design the full HUD
+
+Choose **Daylight**, **Night** or your own screenshot. Click a region or pick a section on the left. Use **Isolated** for a close-up. Apply a **HUD palette** to coordinate trim and lettering, then fine-tune individual parts. Racer, Cop, Pursuit, Time and Race only change the simulation. **The scenes selected at staging determine where the design applies.**
+
+| Section | Available edits | Shared parts and limits |
+|---|---|---|
+| Equipment | Select **Equipment backing → Replace image** for a background. Adjust trim, count frames and text. Under **Labels**, choose names or team-specific icons. | All four slots share a backing and count frame. Built-in icons share one colour. Set normal, active and depleted colours separately for names and counts. Size applies across states. Depleted text stays translucent. |
+| Minimap | Racer and Cop markers, repeating road stripe. | Team tint still applies. No separate map background is available. Routing and map coverage stay unchanged. |
+| Bounty | Panel and total text colour and size. | Some position displays use the same panel. |
+| Race info | Timer, target, penalty and Speedwall panels, stopwatch icon, time and position text colours and sizes. | Speedwall shares its panel with song information. The penalty panel occurs in a specific resource and has not been tested during an actual penalty. |
+| Mirror | Regular and pursuit trim, road name colour and size. | The two edges use mirrored artwork. The rear view stays live. |
+
+A specific scene only lists editable parts. Open the full designer from the sidebar to see all sections. Drag and scale images in **Isolated** mode. Use **Image opacity** to keep labels legible. The game controls equipment counts, cooldowns, time, positions and roads.
+
+### Replace an equipment icon
+
+Under **Equipment → Labels → Icons**, choose a piece of equipment and select **Replace image**. Use a transparent PNG with a 3∶2 aspect ratio and details that remain clear at 90 × 60. Choose **Use built-in icon** to revert a single slot. Fully transparent artwork also shows the built-in icon.
+
+Racers have Turbo and Jammer. Cops have Helicopter and Roadblock. Both teams use the same EMP and Spike Strip artwork. Counts and cooldowns remain live. Depleted equipment keeps its icon. Switching back to text and applying will restore names in the game. Your draft keeps the uploaded images. The selected scenes determine which teams receive the changes.
 
 ### Live readouts
 
-Select **Speed**, **Gear** or **Mileage** under **Live readouts** on the left. The following controls are available on verified PC build 10351285.
+Select **Speed**, **Gear** or **Mileage** under **Gauges → Live readouts** on the left. The following controls are available on verified PC build 10351285.
 
 - **Numeral font.** Each readout defaults to **Game language**. Choose **English speed**, **English gear**, **Chinese**, **Japanese** or **Eastern Europe** independently. Compare the samples with the dashboard preview and adjust **Size** and **Fine positioning**. To restore just one font, choose **Game language** on that readout. Other adjustments stay in place. If an older draft shows **Legacy swap**, it changes only the default font. Select a specific font to override language settings.
 - **Preview differences.** Samples come from your installed game fonts. Studio estimates the language from installation settings. The launch language can differ. If you see **No sample**, the preview may use approximate glyphs. You can combine both English fonts with one other family. Selecting Chinese and Eastern European fonts together crashed the game during testing. Studio therefore allows one fixed family among Chinese, Japanese and Eastern Europe per design. Test a single event after a language change.
 - **Readout colours.** Normal speed, gear and mileage accept the colour picker, six-digit HEX, RGB and recent colours from this session. For example, type `#A855F7` under **Gear colour** and press Enter. Speed and mileage also support 50–100% opacity.
-- **Top speed colour.** Choose it separately under **Speed**. The warning uses the game palette. For a colour outside that palette, compare **Requested**, the suggested match and the current output. Click **Use nearest** to accept the suggestion or **Cancel** to keep the current colour. Toggle **Overspeed** in the preview to compare states. The game decides when to switch colours and when to return to normal as you slow down. Gear and the warning can each use **Team colour**.
+- **Top speed colour.** Under **Speed**, choose a separate HEX or RGB value. Try `#32E9D1` for normal speed and `#FF66CC` for the warning. Toggle **Overspeed** in the preview. The game still controls the transition and returns to normal as you slow down. Gear and the warning can each use **Team colour**. For colours outside the 20 built-ins, Studio synchronises dedicated entries with the HUD while the game is closed. Existing public colours stay intact. If your palette is incompatible, pick a built-in or click **Use closest built-in**, check the result and stage again. Avoid copying or restoring the palette separately.
 
 For separate Racer and Cop designs, open the corresponding scene and stage only the intended targets. Modes that share one file change together. Changing the needle tint leaves the global palette intact. Exit the game before applying text or tint changes for the most predictable result.
 
 ### Design and apply
 
 1. **Add a background.** Choose **Background → Add background** or drop a PNG, JPG, WebP or compatible DDS. Or open **Studio artwork** for **Sunset**, **Alpine** and **Aurora**, generated locally. Studio clips the artwork to the existing dial plate, keeping the separate marks and needle. **Fill** crops the edges to preserve proportions. **Fit** keeps the whole image. **Stretch** changes its proportions.
-2. **Frame your image.** Drag the artwork to move it. Use **Ctrl + scroll** to resize it and **Shift + drag** to pan the preview. The right panel lets you rotate, flip, centre, adjust position and control image and plate opacity. Disable an image temporarily to see the plate or remove it from the design. For bright artwork, try **Darken readout areas** on the plate. An opaque image may obscure the redline. **Blend RPM digit backing** also edits the RPM digits to help them blend into the background. It requires visible digits without a replacement image.
+2. **Frame your image.** In **Isolated** mode, drag the artwork to move it. Use **Ctrl + scroll** to resize it and **Shift + drag** to pan the preview. The right panel lets you rotate, flip, centre, adjust position and control image and plate opacity. Disable an image temporarily to see the plate or remove it from the design. For bright artwork, try **Darken readout areas** on the plate. An opaque image may obscure the redline. **Blend RPM digit backing** also edits the RPM digits to help them blend into the background. It requires visible digits without a replacement image.
 3. **Set the style.** Pick a palette for both rims, tick marks, RPM digits and readout frames. Select individual components in the list or preview. Depending on the part, you can adjust colour, opacity and edge effects, replace an image, export a PNG or change the RPM lettering. If you have not replaced the component with an image, choose **Technical**, **Sport italic** or **Monospaced** for RPM digits and **Arrowhead**, **Split tip** or **Long needle** for the needle. Picking a colour for the needle, nitrous bottle or repair icon in a supported scene enables **Use artwork colours**. Clear it to restore normal game tinting. Existing drafts keep their original behaviour. Nitrous and damage arcs use transparency. The redline mask is either visible or transparent.
 4. **Check readability.** Switch between **Isolated**, **Daylight**, **Night** or your screenshot. Choose **Compare** and drag the divider, or show the current game dashboard. Use **Accelerate** or adjust speed, RPM, gear and nitrous individually. Try the Cop or Racer colours, overspeed and damage. In a short window, choose **Sliders** to expand the controls. The game draws speed, gear and mileage. Fonts, colour changes and the redline vary by game language, car and driving state. Simulation controls only affect the preview.
 5. **Save and apply.** Use **Ctrl + Z** to undo, **Ctrl + Y** to redo and **Ctrl + S** to save a local design with its settings and images. Each scene has its own draft. The default sidebar view shares a draft with Online Arms Race. New artwork is stored separately in `workspace/dashboard-art`. Reopening a draft does not recompress it. Embedded images in older drafts still work. Reimport the original to recover detail lost in an older draft. Keep the whole workspace when upgrading. Select **Stage changes**, review **Target scenes** and choose **Stage**. You can **Save set** before **Review & apply** or combine the edits with other assets in **Pending**.
 6. **Choose the scope.** Opening the designer from the sidebar selects all applicable scenes. Opening a specific scene from search or recent items selects just that scene. Change the selection before staging. Components missing from the current scene only appear for reference. When choosing particular events, check which dials and damage layouts are shared. Free Drive has no damage segment. Include at least one compatible scene per edited component. Unselected components and files stay unchanged. Staging uses the current files on disk. Review any existing staged versions before replacing them.
-7. **Restore.** **Reset component** clears edits to the part in this design. **Use pre-Studio part** selects the corresponding component from the initial backup. Stage and apply it to make the change. To restore only the background, start from the current game files and check that the background is the only edited part. **Restore backups** (**Restore all parts** with a full backup) reviews changed dashboard files that have a verified copy and skips unprotected scenes. Use **History** or an earlier preset to return to a previous edit.
+7. **Restore.** **Reset component** clears edits to the part in this design. **Use backed-up part** selects the corresponding component from the initial backup. Stage and apply it to make the change. To restore only the background, start from the current game files and check that the background is the only edited part. **Restore backups** (**Restore all parts** with a full backup) reviews changed dashboard files that have a verified copy and skips unprotected scenes. Use **History** or an earlier preset to return to a previous edit.
 
-If game files change, press **F5** and reload the designer. Opening an older design recomposes it over the current components. Compare the result before applying. Studio blocks a whole-file restore if another mod changed unrelated resources in the same file. Dashboard changes default to applying after you exit the game. Only the two dashboard entries below support hot swapping.
+If game files change, press **F5** and reload the designer. Opening an older design recomposes it over the current components. Compare the result before applying. Studio blocks a whole-file restore if another mod changed unrelated resources in the same file. Only hot swap when the review offers it. Close the game for other HUD changes and for plates.
+
+## License Plate Designer
+
+Press **Alt + 7**. Choose **Racer**, **Cop** or **Wide**, then check the affected models below the preview. **Counts refer to vehicle files.** A model may have several files. The list is based on model data. Only a sample has been tested in game.
+
+- Racer and Cop groups each share a 512 × 256 short plate across multiple models and some traffic vehicles. They cannot be set per car. Both plates live in one file, so stage them together when changing both.
+- Wide plates use 1024 × 256 artwork. All 16 supported files are selected initially. Click **Select** to choose a subset. They share a texture ID, so vehicles in the same scene may affect one another.
+- **Unlinked** means Studio found no supported plate material. Studio cannot add geometry to models without a plate. Lighting, bodywork and camera position affect visibility.
+
+1. Choose one of 43 original US, Chinese, Japanese, NFS city tribute and Studio templates. Enter up to 14 characters for the main number or roll the dice for a fictional one. Adjust region, kana, second line, font, spacing, stroke and trim as appropriate. Long numbers shrink to fit. Chinese and Japanese lettering depends on installed fonts.
+2. Drop a PNG, JPG, WebP or compatible DDS. Select **Background** or **Number** below the preview and drag to reposition it. Rotate, flip, adjust opacity or open **Tone & position**. **Artwork only, keep text settings** temporarily hides lettering and decorations. Use the eye button to compare with the current game version.
+3. Press **Ctrl + S** to save an editable draft. Check the selected groups and file count, then **Stage plates → Review & apply**. Text, artwork and trim are flattened into the plate texture and old raised text is removed. To bring back the face and relief, select **Restore original plates**, then stage and apply.
+
+## Creative sharing
+
+**Send a design.** Save a HUD or plate draft first. Eligible decals come from pictures staged in this workspace with the artwork retained. Press **Alt + 8**, choose **Create package** and select one HUD design and its target scenes, a plate design, multiple decals or any combination. Enter a name. Choose **Review package** to inspect the images, affected targets and size. Confirm you have permission to share the work. Select **Export package → Show folder** and send just the `.hprpack` file.
+
+**Check for private information.** Active backgrounds and equipment icons include the whole image, even outside the crop. Switching to text excludes custom icons. A Racer-only selection excludes Cop-only icons and vice versa. Review the number, name and description too. Studio does not automatically include scene screenshots, disabled backgrounds, saves or backups. Decal packages include artwork and icon settings. They exclude vehicle assignments, wrap layer order and placement. Other wraps using the same decal can change.
+
+**Receive a design.** Open or drop the original file in **Sharing**. Check the local preview and targets. Unspecified parts keep your current artwork. Integrity checks cannot verify authorship.
+
+- **Save to library only** keeps an editable copy without changing your editor drafts. Select a part and choose **Edit design**. Check existing drafts before saving changes. Name conflicts default to a numbered copy. Keeping the name also retains the previous version.
+- **Import & stage** prepares the whole package and saves a preset. Replaced pending items are kept in a preset beginning with ↶. Select **Review & apply**, then confirm to write the changes.
+- Undo the most recent import or staging action in **Library** while the items remain unchanged and unqueued. For applied changes, undo the batch in **History**. Split larger collections into smaller packages. Limits are 128 MiB per package, 64 MiB and 36 million pixels per image, and 72 million pixels total.
 
 ## Batches, presets and applying changes
 
@@ -153,7 +197,7 @@ If game files change, press **F5** and reload the designer. Opening an older des
 | Eligible 4K folder clips | Leave the menu or map, re-enter and wait for the clip. Supported IDs on the reference build are 1254115, 1254889, 1254891, 1272088, 1272495 and 1283064. |
 | Dashboard · Offline Race & Duel | Return to the career map, apply, then re-enter the event. Sunset and a single-component restore were tested in Roadsters Reborn. |
 | Dashboard · Hot Pursuit · Cop | Return to cop mission selection, apply, then re-enter the event. Tested in Escape to the Beach. |
-| Other dashboards, other clips, startup videos and unverified builds | Close the game before applying. Restart it to check. |
+| Other HUD edits, custom top speed colours, plates, other clips, startup videos and unverified builds | Close the game before applying. Restart it to check. |
 
 ## Restore, undo and export
 
@@ -164,7 +208,7 @@ If game files change, press **F5** and reload the designer. Opening an older des
 
 ## What Studio changes in the game
 
-Studio changes decal textures and linked icons, loading screens, dashboard textures and local display styles, and video files. Readout edits leave shared game fonts and the global colour palette intact. Studio reads event links from game data. It does not patch the executable or DLLs, inject code into the game process, change race rules or vehicle performance, or overwrite saves. Asset changes still affect local game files. No guarantee about online play is implied. To keep an installation unchanged, use previews and exports without applying changes to it.
+Studio can change decals and linked icons, loading screens, HUD textures and local styles, license plate artwork and surface relief, and video files. Custom top speed colours add dedicated entries to a verified `UI/UICONFIG.BNDL`. Existing public colours and shared game fonts stay intact. Studio reads event links from game data. It does not patch the executable or DLLs, inject code into the game process, change race rules or vehicle performance, or overwrite saves. Asset changes still affect local game files. No guarantee about online play is implied. To keep an installation unchanged, use previews and exports without applying changes to it.
 
 ## Requirements and troubleshooting
 
@@ -180,6 +224,7 @@ Windows 10 or 11 x64. Testing focused on Steam PC build 10351285. Check Studio's
 | Game update or unexpected file state | Press **F5** to rescan. If needed, run **Deep scan** in **Settings**. Check additional resource folders and backup status before replacing anything. |
 | File busy, access denied or queue blocked | Close the game and other editors, check file access and free space, then review the current versions again. |
 | Old image or clip still visible | Check the game folder, video version, shared events and rotation. Leave the scene fully, re-enter or restart the game. |
+| Design package will not import | Open the original `.hprpack` in Studio. Check the version, file integrity, local targets and free space. Avoid changing the extension, repacking it or manually replacing game files. |
 
 ## Components and licenses
 

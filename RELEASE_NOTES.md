@@ -1,6 +1,22 @@
-# HPR Studio 1.3.1　版本说明
+# HPR Studio 1.3.2　版本说明
 
 Windows x64 · 《极品飞车 14 热力追踪 重制版》PC 版 · [中文使用说明](USER_GUIDE.md) · [English guide](USER_GUIDE_EN.md)
+
+## 1.3.2 驾驶界面、车牌与创意分享
+
+- **驾驶界面设计器**　保留仪表盘和旧草稿，新增武器栏、地图标记与道路条纹、赏金与赛事信息、后视镜外沿。支持整屏或单区预览。装备标识可选文字、六种原创图标或逐枚上传图片。空槽仍显示图标，次数和冷却由游戏控制。
+- **车牌设计器**　提供 43 款原创模板，可改号码、地区文字、背景、配色和排版。短牌按车手和警察材质共享，部分交通车辆也使用同一牌面。长牌可以选文件，不能保证多车同屏时相互独立。
+- **创意分享**　将 HUD、车牌和车贴保存为可编辑的 `.hprpack`。收件人可先预览再导入，按本机资源生成待用版本。未指定的组件保留本机外观。分享前检查图片内容和使用权。整车存档涂装布局不在包内。
+- **极速提示色**　在已验证的 PC 版上单独设置六位 HEX。独立颜色与对应 HUD 一起核对、应用和恢复。保留游戏原有触发条件、20 种内置色和相近色选项。其他版本或已改动的色表可能无法启用自定义色。
+- **升级**　等待写入结束，暂停退出队列，关闭游戏和旧版工作室。更新整套程序，保留 `backup` 和 `workspace`。启动后按 F5，核对待用内容再应用。
+
+### 1.3.2 HUD, plates and creative sharing
+
+- **HUD Designer** keeps your existing dashboard and adds equipment art, map markers and road stripes, score and race panels, and mirror trim. Switch between text, six original icons and your own images. Counts, cooldowns and the rear view stay live.
+- **License Plate Designer** offers 43 original templates with editable lettering, art and layout. Short plates are shared by material, including some traffic cars. Long plates can target selected model files that may share an ID in the same scene.
+- **Creative sharing** packages editable HUD, plate and decal designs in one `.hprpack`. Preview on your own installation before staging. Only share artwork you have permission to distribute. Vehicle wrap placements in saves are excluded.
+- **Top speed** accepts an independent six-digit HEX colour on supported PC resources. The palette travels through review, apply and undo with its HUD references. The original trigger, 20 built-in options and nearest-match picker remain available.
+- **Upgrading**　Finish active writes, pause the exit queue and close the game and Studio. Replace the full application while keeping `backup` and `workspace`. Press F5 after reopening and check pending changes.
 
 ## 1.3.1 数字字体、加载图自动推荐与挡位配色
 

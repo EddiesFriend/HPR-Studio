@@ -184,7 +184,7 @@ function clearRecent(){confirmAction(tr('清空最近打开？'),tr('只移除�
    </div>
   </article>
   <article class="about stack">
-   <div class="row"><Mark/><b class="race">HPR Studio</b><span class="race muted">1.3.1　/　Windows x64　·　{{Math.round(systemDpi/96*100)}}%</span></div>
+   <div class="row"><Mark/><b class="race">HPR Studio</b><span class="race muted">1.3.2　/　Windows x64　·　{{Math.round(systemDpi/96*100)}}%</span></div>
    <p class="small">{{tr("独立的本地素材管理工具，与 Electronic Arts 或游戏开发商无隶属关系。请仅使用你有权使用的素材。")}}</p>
    <p class="small">{{tr("使用 Microsoft Edge WebView2、PyAV 与 FFmpeg 9.1 动态库。FFmpeg 按 GNU LGPL 2.1 或更高版本提供，许可、对应源码及替换方法位于程序目录下的 licenses/media-runtime。第三方声明见 licenses 文件夹。")}}</p>
   </article>

@@ -30,7 +30,7 @@ from .tasks import Task
 _SECTION = "cache-v1"
 _KINDS = ("thumbnails", "proxies")
 _POSTER = re.compile(
-    r"(?:(?:loading|video|picture|extra|dashboard)-|decal-[DIM]?)[a-f0-9]{64}-([1-9][0-9]{1,3}|32768)-2\.(png|jpg)"
+    r"(?:(?:loading|video|picture|extra|dashboard|plate)-|decal-[DIM]?)[a-f0-9]{64}-([1-9][0-9]{1,3}|32768)-2\.(png|jpg)"
 )
 _PROXY = re.compile(r"video-[a-f0-9]{64}\.mp4")
 _SHA = re.compile(r"[a-f0-9]{64}")

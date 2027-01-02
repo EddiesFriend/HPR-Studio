@@ -36,9 +36,15 @@ DASHBOARD_KEYS = {rel: f"h{i}" for i, rel in enumerate(DASHBOARD_PATHS, 1)}
 HOT_DASHBOARD = frozenset(("UI/GROUPS/256241.BNDL", "UI/GROUPS/204710.BNDL"))
 # Re-entry verified independently for local layouts and readouts on this pair.
 HOT_DASHBOARD_STYLES = frozenset(("UI/GROUPS/256241.BNDL", "UI/GROUPS/204710.BNDL"))
+PALETTE_PATH = "UI/UICONFIG.BNDL"
+PLATE_PATH = "VEHICLES/VEHICLETEX.BIN"
+PLATE_KEYS = {PLATE_PATH:"p1", **{
+    f"VEHICLES/VEH_{n}_MS.BIN": f"p{i}" for i, n in enumerate((
+        1065149, 1065267, 1111099, 1111287, 1111341, 1111395, 1111494, 1111611,
+        1111618, 1111785, 380630, 380673, 380888, 529537, 745251, 745296), 2)}}
 RESOURCE = re.compile(
     r"(?:DECALLIBRARY/TEX_\d+_\d+_DL\.BIN|UI/LOADING/\d+\.BNDL|UI/MOVIES(?:_4K)?/\d+\.BIK|"
-    + "|".join(map(re.escape, DASHBOARD_PATHS)) + ")",
+    + "|".join(map(re.escape, (*DASHBOARD_PATHS, *PLATE_KEYS, PALETTE_PATH))) + ")",
     flags=re.I | re.ASCII,
 )
 HASH = re.compile("[a-f0-9]{64}", re.ASCII)
@@ -416,7 +422,20 @@ class Vault:
                     category_icon.validate(c.source, target, icon_ids=c.icon_ids)
                 else:
                     require(not c.icon_ids, "仅分类包可携带图标范围")
-                    if c.rel.upper() in DASHBOARD_KEYS:
+                    if c.rel.upper() == PALETTE_PATH:
+                        from .peak_palette import parse
+                        from .stock import _EXE_SHA256
+                        require(not hot and self.base.files[GAME_EXE]["sha256"] == _EXE_SHA256,
+                                "独立色表需要退出游戏并使用已验证的版本")
+                        for source in (base, target, c.source):
+                            parse(source)
+                    elif c.rel.upper() in PLATE_KEYS:
+                        from . import plate
+                        require(not hot, "车牌修改需要先退出游戏")
+                        plate.validate(c.source, target, rel=c.rel)
+                        if not trusted:
+                            plate.validate(c.source, base, rel=c.rel)
+                    elif c.rel.upper() in DASHBOARD_KEYS:
                         from .stock import _EXE_SHA256
                         if hot:
                             require(c.rel.upper() in HOT_DASHBOARD
@@ -433,7 +452,8 @@ class Vault:
                         if changed_styles:
                             require(self.base.files[GAME_EXE]["sha256"] == _EXE_SHA256,
                                     "该游戏版本尚未验证仪表盘文字和配色修改")
-                            require(not hot or c.rel.upper() in HOT_DASHBOARD_STYLES,
+                            require(not hot or (c.rel.upper() in HOT_DASHBOARD_STYLES
+                                                and not any(key.startswith("hud") for key in changed_styles)),
                                     "此场景的仪表盘文字和配色请退出游戏后应用")
                     elif not trusted:
                         validator(c.rel, c.source, base)
@@ -450,6 +470,8 @@ class Vault:
                 progress(.10 + (i+1)/len(changes)*.26, f"核对版本与备份 · {target.name}")
             if not job["items"]:
                 raise ValueError("所选文件与当前版本完全相同，无需写入")
+            from .peak_palette import check_commit
+            bound = check_commit(self, changes, hot)
             reserve = 64*1024**2
             same_disk = self.root.stat().st_dev==self.game.stat().st_dev
             needed = space_game + (space_data if same_disk else 0) + max(i["size_before"] for i in job["items"]) + reserve
@@ -485,6 +507,10 @@ class Vault:
                     raise Busy("游戏刚刚启动，已暂停写入")
                 if cancel():
                     raise InterruptedError("已取消应用")
+                # Read-only palette dependencies include unprotected files. Keep
+                # the exact versions stable without copying unrelated UI groups.
+                for rel, value in bound.items():
+                    require(digest(self.game/rel) == value, "颜色依赖在提交前已改变")
                 job["armed"] = True
                 job["plan_sha256"] = self._plan_digest(job)
                 save_json(path, job)  # persist identity of every eligible file before the first move
@@ -498,6 +524,9 @@ class Vault:
                 # are being installed. Hold the entire set stable through the
                 # durable completion marker, including against atomic renames.
                 with ExitStack() as guards:
+                    for rel, value in bound.items():
+                        guards.enter_context(_deny_writes(self.game/rel, allow_rename=False))
+                        require(digest(self.game/rel) == value, "颜色依赖在提交期间已改变")
                     for item in job["items"]:
                         target = self.target(item["rel"])
                         guards.enter_context(_deny_writes(target, allow_rename=False))

@@ -40,8 +40,8 @@ def _replace_record(b, rid, at, payload, *, level=9):
     {"odo": {"x": 1.0}}, {"speed": {"x": -4}}, {"gear": {"y": False}}, {"odo": {"size": 116}},
     {"speed": {"size": 101}}, {"gear": {"size": 79}}, {"odo": {"size": float("nan")}},
     {"speed": {"opacity": 49}}, {"gear": {"opacity": 50}}, {"odo": {"opacity": 101}},
-    {"speed": {"overspeed": "#ED311C"}}, {"speed": {"overspeed": "TO,POSITIVE"}},
-    {"speed": {"overspeed": "#00cc00"}}, {"gear": {"overspeed": "#00CC00"}},
+    {"speed": {"overspeed": "#ED311CC"}}, {"speed": {"overspeed": "TO,POSITIVE"}},
+    {"speed": {"overspeed": "00cc00"}}, {"gear": {"overspeed": "#00CC00"}},
     {"layout": {"color": "#FF00FF"}}, {"needle": {"path": "test"}}, {"face": {}},
 ])
 def test_no_freeform_metadata(bad):

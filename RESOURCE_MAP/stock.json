@@ -4861,6 +4861,78 @@
     "UI/MOVIES_4K/1283064.BIK": {
       "size": 140367016,
       "sha1": "45772cfc33caa7603fd81be13412be5dc33c9e5d"
+    },
+    "UI/UICONFIG.BNDL": {
+      "size": 151994,
+      "sha1": "51b4c2e460fa634ac8bfb89cd8363be3e67320ae"
+    },
+    "VEHICLES/VEHICLETEX.BIN": {
+      "size": 12826893,
+      "sha1": "0fc1df905b691edd04a41429227a9a2af2d9317d"
+    },
+    "VEHICLES/VEH_1065149_MS.BIN": {
+      "size": 2964307,
+      "sha1": "f9a69ad34e9ae5e0273de3ffb1db0fd46dc61b8b"
+    },
+    "VEHICLES/VEH_1065267_MS.BIN": {
+      "size": 2963502,
+      "sha1": "e5a551fdaa01808b8dd74438324052be6e6b89fd"
+    },
+    "VEHICLES/VEH_1111099_MS.BIN": {
+      "size": 2755644,
+      "sha1": "46720421ac00a014bb2f163d4749b1a2f0245f33"
+    },
+    "VEHICLES/VEH_1111287_MS.BIN": {
+      "size": 2607385,
+      "sha1": "565f5309f38ca2798ee88ef6cc06d6c41f1a3891"
+    },
+    "VEHICLES/VEH_1111341_MS.BIN": {
+      "size": 2463949,
+      "sha1": "50846bd7191a33d25e2e3a8c6d00e0c19d38375f"
+    },
+    "VEHICLES/VEH_1111395_MS.BIN": {
+      "size": 2730510,
+      "sha1": "a76d31e642a0b81670e0436dbb7d7651e1a2b7f0"
+    },
+    "VEHICLES/VEH_1111494_MS.BIN": {
+      "size": 2536479,
+      "sha1": "eefa34308feae05ca4a8828f3d6c7e3cd366b9f7"
+    },
+    "VEHICLES/VEH_1111611_MS.BIN": {
+      "size": 2463662,
+      "sha1": "7bed19e3a85616706444849a5f1de75688b7a991"
+    },
+    "VEHICLES/VEH_1111618_MS.BIN": {
+      "size": 2376836,
+      "sha1": "375f1f6c62ee291312793921c4d4aa05d29bf7f8"
+    },
+    "VEHICLES/VEH_1111785_MS.BIN": {
+      "size": 2611861,
+      "sha1": "ca88d6ecec698dbcefb24487c1aa1caf5f9bb8f1"
+    },
+    "VEHICLES/VEH_380630_MS.BIN": {
+      "size": 2628924,
+      "sha1": "69e3cd2d394d8624975660352ffe705e6337733e"
+    },
+    "VEHICLES/VEH_380673_MS.BIN": {
+      "size": 2724471,
+      "sha1": "57f271a5d6d4de010834f872ffa41514e87bd10c"
+    },
+    "VEHICLES/VEH_380888_MS.BIN": {
+      "size": 2320975,
+      "sha1": "28dc02baffdfe87e22c5b9a2250ece0434e1ac0e"
+    },
+    "VEHICLES/VEH_529537_MS.BIN": {
+      "size": 2457119,
+      "sha1": "6491a9d9e7a240c3c710ec2389012f1e52aa0b0b"
+    },
+    "VEHICLES/VEH_745251_MS.BIN": {
+      "size": 2600991,
+      "sha1": "d23dd7130e453c299a72aa2aa6f445a760da2478"
+    },
+    "VEHICLES/VEH_745296_MS.BIN": {
+      "size": 2696187,
+      "sha1": "a6d3bdd44439f3ea5d16819240f17b571d179b36"
     }
   }
 }

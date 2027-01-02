@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {tr} from '../locale'
+import {tr,text} from '../locale'
 import {computed,ref} from 'vue'
 import {Search,Layers3,Check,Trash2,Plus,LoaderCircle} from 'lucide-vue-next'
 import {assets,schemeItems,index,matches,searchTerms,drafts,run,notify,navigate,fail,session,cancelJob} from '../studio'
@@ -46,7 +46,7 @@ async function save(){
    </div>
    <div class="cluster">
     <label class="input grow"><Search/><input v-model="query" :placeholder="tr('搜索要加入的素材')"/></label>
-    <Choice v-model="kind" :label="tr('素材分类')" :options="[{value:'decal',label:tr('贴图')},{value:'loading',label:tr('加载图')},{value:'video',label:tr('视频')},{value:'dashboard',label:tr('仪表盘')}]" :placeholder="tr('全部分类')"/>
+    <Choice v-model="kind" :label="tr('素材分类')" :options="[{value:'decal',label:tr('贴图')},{value:'loading',label:tr('加载图')},{value:'video',label:tr('视频')},{value:'dashboard',label:text('驾驶界面','HUD')},{value:'plate',label:text('车牌','Plates')}]" :placeholder="tr('全部分类')"/>
     <Choice v-model="mode" :label="tr('范围')" :options="[tr('全部'),tr('已选'),tr('已修改'),tr('待应用'),tr('已收藏')]"/>
     <button class="tool small" :disabled="busy" @click="rows.forEach(({f})=>add(f))">{{tr("选中筛选项")}}</button>
    </div>

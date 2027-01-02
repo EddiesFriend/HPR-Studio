@@ -38,7 +38,7 @@ function personal(a:Asset){
 const notes=computed(()=>assets.value.map(a=>({a,detail:personal(a)})).filter(row=>row.detail))
 const matches=computed(()=>hits.value.flatMap(h=>{const a=index.value.get(h.key);return a?[{...h,a}]:[]}))
 const picks=computed(()=>assets.value.filter(a=>a.kind==='loading'&&a.events.length>0).slice(0,5))
-const types=['loading','decal','video','dashboard'] as Kind[]
+const types=['loading','decal','video','dashboard','plate'] as Kind[]
 const evidence=computed(()=>[...new Set(unchecked.value.map(row=>row.basis))].map(value=>({value,label:evidenceLabel(value)})))
 let seq=0
 async function load(){

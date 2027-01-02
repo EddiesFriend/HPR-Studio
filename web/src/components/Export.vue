@@ -29,7 +29,7 @@ const views=computed(()=>targets.value.map(s=>{
  const t=s.from==='history'&&db.value?.details.history.find(t=>t.id===s.id)
  return {s,a,f,icon:!!(t&&onlyIcon(t,f)),name:title(a)}
 }))
-const hud=computed(()=>views.value.some(x=>x.a.kind==='dashboard'))
+const hud=computed(()=>views.value.some(x=>x.a.kind==='dashboard'||x.a.kind==='plate'))
 const formats=computed(()=>{
  const v=views.value,icons=v.some(x=>x.icon),img=v.every(x=>x.a.kind!=='video')
  const variants=[['kit',tr('完整素材包'),tr('包含可用的资源文件、图像、分离通道及校验清单')]]

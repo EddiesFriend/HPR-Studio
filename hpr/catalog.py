@@ -14,7 +14,7 @@ from .snapshot import Snapshot, digest, now
 from .stock import Stock
 from .store import Database
 from .tasks import Task, explain
-from .vault import HASH, RESOURCE, DASHBOARD_KEYS, read_json, require
+from .vault import HASH, RESOURCE, DASHBOARD_KEYS, PLATE_KEYS, PALETTE_PATH, read_json, require
 
 FOLDERS = (
     ("DECALLIBRARY", ".bin"),
@@ -164,6 +164,11 @@ def mapped_path(game: Path, rel: str) -> Path:
 
 def identity(rel: str):
     p = Path(rel)
+    if rel.upper() == PALETTE_PATH:
+        return "extra", "Peak", "file", "aPeak"
+    if rel.upper() in PLATE_KEYS:
+        key = PLATE_KEYS[rel.upper()]
+        return "plate", key[1:], "file", key
     if rel.upper() in DASHBOARD_KEYS:
         key = DASHBOARD_KEYS[rel.upper()]
         return "dashboard", key[1:], "file", key
@@ -175,6 +180,11 @@ def identity(rel: str):
     if rel.upper().startswith("UI/LOADING/"):
         return "loading", p.stem, "file", "l"+p.stem
     return "video", p.stem, ("4k" if "_4K/" in rel.upper() else "std"), "v"+p.stem
+
+
+def _dashboard_info(p):
+    from . import dashboard
+    return {**dashboard.inspect(p), "hud132": True}
 
 
 def inspect(game, rel, base: Snapshot | None, previous=None, *, deep=False):
@@ -189,6 +199,10 @@ def inspect(game, rel, base: Snapshot | None, previous=None, *, deep=False):
         row.update(size=size, mtime=stamp, identity=inode)
         if (previous and not deep and marker and previous.get("rel") == rel
                 and previous["baseline"] == row["baseline"] and _matches(previous, version)):
+            if kind == "dashboard" and not previous["info"].get("hud132") and not previous["error"]:
+                info = {**previous["info"], **_dashboard_info(p)}
+                require(file_version(p) == version, "读取过程中素材被修改，请刷新索引")
+                return {**previous,"info":info}, False
             if kind == "loading" and "switchable" not in previous["info"]:
                 # Populate the old index once. A manual batch setting must skip
                 # custom headers even when their dimensions match a stock mode.
@@ -197,13 +211,17 @@ def inspect(game, rel, base: Snapshot | None, previous=None, *, deep=False):
                 require(file_version(p) == version, "读取过程中素材被修改，请刷新索引")
                 return {**previous, "info": {**info, "switchable": can_switch}}, False
             return previous, False
-        if kind in ("extra", "decal"):
+        if key == "aPeak":
+            info = dict(name="极速提示色表",format="UIColourPalette")
+        elif kind in ("extra", "decal"):
             info = decals.inspect(p)
             if kind == "decal":
                 require(str(info["resource_ids"]["D"]) == ref, "贴图包名与主图资源号不一致")
+        elif kind == "plate":
+            from . import plate
+            info = plate.validate(p, rel=rel)
         elif kind == "dashboard":
-            from . import dashboard
-            info = dashboard.inspect(p)
+            info = _dashboard_info(p)
         elif kind == "loading":
             info = loading.inspect(p)
             require(info["id"] == ref, "内部加载图与外部文件名不一致")
@@ -233,6 +251,9 @@ def inspect(game, rel, base: Snapshot | None, previous=None, *, deep=False):
 
 def paths(game: Path, base=None, stock: Stock | None = None):
     seen = {}
+    for rel in (*PLATE_KEYS, PALETTE_PATH):
+        if (game / rel).is_file():
+            seen[rel.casefold()] = rel
     for folder, suffix in FOLDERS:
         root = game / folder
         if not root.exists():
@@ -327,6 +348,13 @@ class Definitions:
             elif d.get("slot_confidence") == "placed":
                 result.update(basis="game")
                 result["evidence"].append("已在游戏车辆上放置定位")
+        elif key == "aPeak":
+            result.update(name="极速提示色表", name_en="Top speed palette", category="驾驶界面", basis="structure")
+        elif kind == "plate":
+            from .plate import wide_name
+            result.update(name="长车牌 · " + wide_name(key) if key != "p1" else "共享车牌",
+                          name_en="Wide plate · " + wide_name(key, True) if key != "p1" else "Shared plates", category="车牌",
+                          basis="structure" if info else "unidentified", scenes=["车库", "驾驶"])
         elif kind == "dashboard":
             zh, en = _DASHBOARD_SCENES[Path(f["rel"]).stem]
             result.update(name="仪表盘 · " + zh, name_en="Dashboard · " + en, category="仪表盘",

@@ -1,11 +1,11 @@
-import {english,tr} from './locale'
+import {english,tr,text} from './locale'
 import type {QualityChoice} from './quality'
 export type GuideArea={name:string,points:[number,number][],optional:boolean}
 export type GuideLayout={name:string,top:number,bottom:number,areas:GuideArea[],speedwall?:GuideArea[]}
 export type Guides={schema:number,layouts:Record<string,GuideLayout>,events:Record<string,string>}
-export type Kind='dashboard'|'loading'|'decal'|'video'|'extra'
+export type Kind='plate'|'dashboard'|'loading'|'decal'|'video'|'extra'
 export type Variant='file'|'std'|'4k'
-export type Origin='current'|'draft'|'history'|'baseline'|'scheme'|'stock'|'input'|'icons'
+export type Origin='current'|'draft'|'history'|'baseline'|'scheme'|'stock'|'input'|'icons'|'palette'
 export type RefSpec={key:string,variant:Variant,from:Origin,id?:string,sha?:string,draftRev?:string}
 export type Info={
   width:number,height:number,format:string,codec?:string,fps?:number,duration?:number,frames?:number,
@@ -42,7 +42,7 @@ export type Race={
 export type Reference={backupCount?:number,backupBytes?:number,recovery?:string,draftRevisions?:Record<string,string>,id:string,label:string,when:string,items:ReviewItem[],skipped:number,running:boolean,canHot:boolean,external:boolean,dependencies?:Record<string,string>,state?:string,error?:string}
 export type ReviewItem=RefSpec & {
   name:string,rel:string,before:string,after:string,beforeSize:number,afterSize:number,texture?:Info,
-  external:boolean,instruction:string,hot:string|null,iconIds?:number[],owners?:string[]
+  external:boolean,instruction:string,hot:string|null,iconIds?:number[],colours?:string[],owners?:string[]
 }
 export type Scheme={id:string,name:string,description:string,items:Record<string,Candidate>,updated:string,hidden?:boolean}
 export type Transaction={id:string,seal:string,label:string,state:string,started_at:string,finished_at:string,hot:boolean,error?:string,errors?:string[],
@@ -62,7 +62,7 @@ export type Library={
 export type Job={id:string,title:string,detail:string,action:string,created:number,finished:number,canCancel:boolean,
   recovery?:string,status:'waiting'|'working'|'failed'|'cancelled'|'conflict'|'done',progress:number,error:string,result?:any}
 export type State={ready:boolean,revision:number,problem:string,paused:boolean,gameOn:boolean,jobs:Job[],options:string[]}
-export type Page=Kind|'home'|'favorites'|'map'|'startup'|'schemes'|'history'|'backup'|'research'|'settings'|'pending'
+export type Page=Kind|'sharing'|'home'|'favorites'|'map'|'startup'|'schemes'|'history'|'backup'|'research'|'settings'|'pending'
 export interface RenderParams{
   quality?:QualityChoice
   x:number;y:number;zoom:number;angle:number;fit:'cover'|'stretch'|'contain';matte:string;compensate:boolean;icon:boolean;
@@ -73,10 +73,10 @@ export function buildLabel(v?:{platform?:string,buildid?:string|null,ea_version?
  const source=(!v.platform||v.platform==='unknown')?tr('未识别安装来源'):v.platform
  return [source,v.buildid&&('Build '+v.buildid),v.ea_version].filter(Boolean).join(' · ')
 }
-export const kindName={get dashboard(){return tr('仪表盘')}, get loading(){return tr('赛事加载图')},get decal(){return tr('车辆贴图')},get video(){return tr('背景视频')},get extra(){return tr('辅助图标')}}
-export const kindOne={get dashboard(){return tr('仪表盘')}, get loading(){return tr('加载图')},get decal(){return tr('图案')},get video(){return tr('视频')},get extra(){return tr('图标')}}
+export const kindName={get plate(){return text('车牌','Plate')},get dashboard(){return tr('仪表盘')}, get loading(){return tr('赛事加载图')},get decal(){return tr('车辆贴图')},get video(){return tr('背景视频')},get extra(){return tr('辅助图标')}}
+export const kindOne={get plate(){return text('车牌','Plate')},get dashboard(){return tr('仪表盘')}, get loading(){return tr('加载图')},get decal(){return tr('图案')},get video(){return tr('视频')},get extra(){return tr('图标')}}
 export const versionName:Record<Variant,string>={get file(){return tr('文件')},get std(){return tr('普通')}, '4k':'4K'}
-export const originName:Record<Origin,string>={get current(){return tr('当前使用')},get baseline(){return tr('接管前版本')},get history(){return tr('历史版本')},get draft(){return tr('待应用')},get stock(){return tr('清单对应版本')},get scheme(){return tr('方案版本')},get input(){return tr('导入素材')},get icons(){return tr('同步图标')}}
+export const originName:Record<Origin,string>={get palette(){return text('同步独立色表','Sync alert palette')},get current(){return tr('当前使用')},get baseline(){return tr('接管前版本')},get history(){return tr('历史版本')},get draft(){return tr('待应用')},get stock(){return tr('清单对应版本')},get scheme(){return tr('方案版本')},get input(){return tr('导入素材')},get icons(){return tr('同步图标')}}
 export const basisName:Record<string,string>={get game(){return tr('游戏内实测')},get structure(){return tr('文件引用')},get tutorial(){return tr('教程记录')},get visual(){return tr('画面识别')},get grid(){return tr('菜单定位')},get unidentified(){return tr('未识别')},get takeover(){return tr('接管时映射')}}
 // A slot keeps its ID across replacements, folders, drafts and restores.
 // Only the user's own annotation can give its current artwork a name.

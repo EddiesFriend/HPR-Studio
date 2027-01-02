@@ -81,6 +81,7 @@ export function pageOwners(j:Transaction,rel:string){
 export function versionTargets(j:Transaction){
  const targets=new Map<string,FileItem>()
  for(const row of j.items){
+  if(row.rel==='UI/UICONFIG.BNDL')continue
   const file=byPath.value.get(row.rel)
   if(!file)return []
   const group=file.key.startsWith('a')?pageOwners(j,row.rel):[file]
@@ -248,7 +249,7 @@ export function navigate(page:Page,key?:string,v?:Variant,force=false){
   if(key){
     const a=index.value.get(key)
     if(a){selectAsset(a,v);resetFilters.value++;focusTick.value++;remember(fileOf(a,variant.value))}
-   }else if(page==='dashboard'){
+   }else if(page==='dashboard'||page==='plate'){
     current.value='';focusTick.value++
   }else if(['loading','video','decal','extra'].includes(page) && item.value?.kind!==page){
     current.value=''
@@ -383,7 +384,7 @@ export function connect(path=''){
 export const imageFilter=()=>tr('图片|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.tif;*.tiff;*.tga;*.gif;*.dds')
 const movieFilter=()=>tr('视频|*.mp4;*.mov;*.mkv;*.avi;*.webm;*.m4v;*.wmv;*.mpg;*.mpeg;*.mts;*.ts;*.bik;*.bk2')
 export async function importMany(kind:Kind,selected?:string[],random=false){
- if(editingBusy.value||kind==='extra'||kind==='dashboard')return
+ if(editingBusy.value||kind==='extra'||kind==='plate'||kind==='dashboard')return
  editingBusy.value=true
  try{
   const paths=selected||await choose({action:'pick',multiple:true,title:tr('批量导入 · ')+kindName[kind],
@@ -408,7 +409,7 @@ export async function dropped(event:DragEvent){
 export async function edit(f:FileItem,path='',targets?:FileItem[]){
  if(editingBusy.value)return
  const a=index.value.get(f.key)!
- if(a.kind==='dashboard'){openAsset(a.key);return}
+ if(a.kind==='dashboard'||a.kind==='plate'){openAsset(a.key);return}
  if(a.kind==='extra'||f.error){notify(tr('当前资源仅可查看，请检查文件状态。'));return}
  const selection=checked.value.map(k=>index.value.get(k)).filter(Boolean) as Asset[]
  if(!targets)targets=checked.value.includes(f.key)?selection.map(x=>fileOf(x,x.key===f.key?f.variant:undefined)):[f]

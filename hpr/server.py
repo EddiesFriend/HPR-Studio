@@ -205,11 +205,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length",[]))!=1:
             raise PermissionError("无效的本机会话")
         length=int(self.headers.get("Content-Length","0"))
-        if not 0<length<=4*1024*1024:
+        # One locally rendered batch may contain every HUD panel and both
+        # plates. Other RPCs (including saving a design) keep the 4 MiB limit.
+        if not 0<length<=16*1024*1024:
             raise ValueError("请求大小超出范围")
         data=json.loads(self.rfile.read(length).decode("utf-8"))
         if not isinstance(data,dict) or not isinstance(data.get("action"),str):
             raise ValueError("请求类型不正确")
+        if length>4*1024*1024:
+            fields=data.get("data")
+            if not (isinstance(fields,dict) and isinstance(fields.get("items"),list)
+                    and (data["action"]=="stage" or
+                         data["action"]=="sharing" and fields.get("op")=="stage")):
+                raise ValueError("请求大小超出范围")
         if self.server.app.stop.is_set():
             raise Busy("工作室正在关闭")
         response=self.server.app.action(data["action"],data.get("data",{}))

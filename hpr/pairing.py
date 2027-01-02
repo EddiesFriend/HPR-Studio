@@ -19,7 +19,7 @@ from .vault import CATEGORY, HASH, Change, require, immutable_copy, Conflict
 
 def paths(plan):
     """A linked edit owns both sides, even when only one needs a write."""
-    return {item["rel"] for item in plan["items"]}.union(plan.get("dependencies",{}))
+    return {item["rel"] for item in plan["items"]}.union(plan.get("dependencies",{}),plan.get("palettePins",{}))
 
 
 def reserved(db):

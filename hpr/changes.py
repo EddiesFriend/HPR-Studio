@@ -5,13 +5,13 @@ from threading import RLock
 import time
 import uuid
 
-from . import catalog, pairing, loading
+from . import catalog, pairing, loading, peak_palette
 from .edits import Edits,slot
 from .installation import Installation, check_targets
 from .snapshot import now, digest
 from .tasks import Task, explain
 from .store import stamped, check_draft
-from .vault import (Change, Conflict, HASH, read_json, require, running, Busy,
+from .vault import (Change, Conflict, PLATE_KEYS, HASH, read_json, require, running, Busy,
                     DASHBOARD_KEYS, HOT_DASHBOARD, HOT_DASHBOARD_STYLES, check_dashboard_delta)
 
 HOT = {
@@ -130,6 +130,7 @@ class Changes:
         latest=last_entries(self.i.vault.history(),self.i.base.seal["manifest_sha256"])
         seen=set()
         entries=[]
+        dashboard_writes={}
         textures={}
         selected=[]
         revisions={}
@@ -188,16 +189,23 @@ class Changes:
                 else:
                     textures[key]={k:surface[k] for k in ("width","height","format","capacity")}
             changed_styles = set()
+            if key in PLATE_KEYS.values():
+                from . import plate
+                plate.validate(change.source, target, rel=f["rel"])
+                if f["baseline"] and f["baseline"] not in (change.expected, change.output):
+                    plate.validate(change.source, self.i.base.verified_file(f["rel"]), rel=f["rel"])
             if f["rel"].upper() in DASHBOARD_KEYS:
                 # Reject out-of-scope changes before offering confirmation or
                 # putting anything in the exit queue. The vault checks again.
                 changed_styles = check_dashboard_delta(change.source, target, f["rel"])
+                dashboard_writes[f["rel"]] = change.source
                 require(not changed_styles or self.i.stock.build == "10351285",
                         "该游戏版本尚未验证仪表盘文字和配色修改")
                 if f["baseline"] and f["baseline"] not in (change.expected, change.output):
                     check_dashboard_delta(change.source, self.i.base.verified_file(f["rel"]), f["rel"])
             mode,instruction=policy(assets[key],variant,rel=f["rel"],stock=self.i.stock)
-            if changed_styles and f["rel"].upper() not in HOT_DASHBOARD_STYLES:
+            if changed_styles and (f["rel"].upper() not in HOT_DASHBOARD_STYLES
+                                   or any(key.startswith("hud") for key in changed_styles)):
                 mode,instruction=None,COLD
             if f["error"]:
                 mode,instruction=None,"目标解析失败，仅支持退出游戏后从受信任副本恢复。"
@@ -211,7 +219,29 @@ class Changes:
         if not entries:
             require(not replay,"目标版本已变化，请重新检查")
             raise ValueError("选中的内容已在使用，无需写入")
-        active={(e["key"],e["variant"]) for e in entries if e["from"]!="icons"}
+        palette = peak_palette.compile_plan(self.i.game, dashboard_writes, self.i.base)
+        pins = {}
+        if palette:
+            raw, pins, colours = palette
+            rel = peak_palette.PATH
+            row = self.db.file(peak_palette.KEY, "file")
+            require(row["rel"] == rel and row["sha256"] == pins[rel] and self.i.stock.build == "10351285",
+                    "界面色表已变化，请重新扫描核对")
+            for e in entries:
+                if e["rel"] in dashboard_writes:
+                    e.update(hot=None, instruction="自定义极速色请退出游戏后应用")
+            value, candidate = pairing._pin(self.edits, raw)
+            if row["sha256"] != value:
+                pins.pop(rel)
+                side = dict(key=peak_palette.KEY,variant="file",name="极速提示色表",rel=rel,
+                            before=row["sha256"],after=value,beforeSize=row["size"],afterSize=len(raw),
+                            external=external(row,latest),hot=None,instruction=COLD,colours=colours,
+                            **{"from":"palette"})
+                if colours:
+                    entries.insert(0,side)
+                else:
+                    entries.append(side)
+        active={(e["key"],e["variant"]) for e in entries if e["from"] not in ("icons","palette")}
         active.update((key,"file") for e in paired for key in e["owners"])
         written={e["rel"] for e in entries}
         dependencies=pages.dependencies(active,written)
@@ -227,7 +257,9 @@ class Changes:
                     seal=self.i.base.seal["manifest_sha256"],running=running(),canHot=all(e["hot"] for e in entries),
                     external=any(e["external"] for e in entries),dependencies=dependencies,
                     draftRevisions={k:v for k,v in revisions.items() if k in active_ids})
-        if paired or dependencies:
+        if palette:
+            review["palettePins"] = pins
+        if paired or dependencies or palette:
             review["selected"]=[s for s in selected if (s["key"],s["variant"]) in active]
         if replay:
             return review
@@ -335,7 +367,13 @@ class Changes:
         self._check_drafts(plan)
         targets=pairing.paths(plan)
         check_targets(self.i.game,targets)
-        if plan.get("selected") or plan.get("dependencies") or any(x["from"]=="icons" for x in plan["items"]):
+        if peak_palette.PATH in targets:
+            # A changed config is a conflict even if the external version no longer parses.
+            expected = next((row["before"] for row in plan["items"] if row["rel"] == peak_palette.PATH),
+                            plan.get("palettePins", {}).get(peak_palette.PATH))
+            require(digest(catalog.mapped_path(self.i.game, peak_palette.PATH)) == expected,
+                    "界面色表已变化，请重新扫描核对")
+        if plan.get("selected") or plan.get("dependencies") or any(x["from"] in ("icons","palette") for x in plan["items"]):
             # Recompile from selected owners, not a client-provided page path.
             verified=self.review(plan.get("selected"),plan["label"],task,replay=True)
             def current_names(items):
@@ -343,7 +381,7 @@ class Changes:
                 return [{**row,"name":"仪表盘 · 线上武装竞速"} if row.get("key")=="h1"
                         and row.get("name")=="仪表盘 · 线上军备竞赛" else row for row in items]
             require(current_names(verified["items"])==current_names(plan["items"]) and
-                    all(verified.get(k)==plan.get(k) for k in ("dependencies","draftRevisions")),
+                    all(verified.get(k)==plan.get(k) for k in ("dependencies","draftRevisions","palettePins")),
                     "图案或关联图标已变化，请重新确认")
         if self.i.base.demand:
             # Do not trust submitted paths. Re-resolve queued items by key
@@ -359,6 +397,11 @@ class Changes:
             task.update(.09*(n+1)/len(plan["items"]), "复核确认过的目标 · "+target_name(item))
             f=self.db.file(item["key"],item["variant"])
             require(f["rel"]==item["rel"] and f["sha256"]==item["before"],"文件版本有变，已停止应用")
+            if item["from"]=="palette":
+                require(not live and item["key"]==peak_palette.KEY and f["rel"]==peak_palette.PATH,
+                        "极速色表同步需要退出游戏")
+                changes.append(Change(f["rel"],pairing.blob(self.edits,item["after"]),item["before"],item["after"]))
+                continue
             if item["from"]=="icons":
                 require(not live or (item["hot"]=="picker" and self.i.stock.available),
                         "本安装版本未验证选择页热替换")
@@ -371,6 +414,8 @@ class Changes:
             ch=self.resolve(f,item)
             require(ch.output==item["after"] and ch.expected==item["before"],"候选文件或草稿发生变化，请重新检查")
             changes.append(ch)
+        pins = peak_palette.check_commit(self.i.vault,changes,live)
+        require(pins == plan.get("palettePins",{}), "色表或关联场景有变化，请重新检查")
         def check_links():
             check_targets(self.i.game,targets)
             for rel,expected in plan.get("dependencies",{}).items():

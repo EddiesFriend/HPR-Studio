@@ -18,7 +18,7 @@ from .media import Media, local_file, INPUTS
 from .snapshot import digest, now
 from .tasks import Jobs, Task, explain
 from .store import draft_revision, check_draft
-from .vault import require, read_json, save_json, running, Conflict, Busy, DASHBOARD_KEYS
+from .vault import require, read_json, save_json, running, Conflict, Busy, DASHBOARD_KEYS, PLATE_KEYS
 
 
 CACHE_LIMITS=(256,512,1024,2048,4096,8192,16384,32768)
@@ -392,12 +392,15 @@ class Studio:
         return {**result,"original":info,"sha":sha}
 
 
-    def stage(self,items,task: Task,display=None):
+    def stage(self,items,task: Task,display=None,*,publish=None):
         self.check()
         require(isinstance(items,list) and 1<=len(items)<=2500,"请选择要准备的素材")
         done={}
         revisions={}
         i=self.i
+        if any(isinstance(x, dict) and x.get("key") in PLATE_KEYS.values() for x in items):
+            from . import plate_api
+            items = plate_api.expand(items)
         # Recompute the estimate independently, including the live disk figures.
         # Do this before staging even the first member of a mixed import.
         plan=auto_quality.plan(i,self.media,items,display)
@@ -429,9 +432,13 @@ class Studio:
                 pairing.picker_enabled(item.get("params",{}))
             start=n/len(items)
             progress=task.portion(start,(n+1)/len(items),f"{n+1} / {len(items)} · " if len(items)>1 else "")
-            if key in DASHBOARD_KEYS.values():
-                from . import dashboard_api
-                additions, previous = dashboard_api.stage(self,item,task,progress)
+            if key in DASHBOARD_KEYS.values() or key in PLATE_KEYS.values():
+                if key in PLATE_KEYS.values():
+                    from . import plate_api as designer
+                else:
+                    from . import dashboard_api as designer
+                options = {"cache":pixels} if key in PLATE_KEYS.values() else {}
+                additions, previous = designer.stage(self,item,task,progress,**options)
                 require(not done.keys() & additions.keys(), "批量操作包含重复目标")
                 done.update(additions)
                 revisions.update(previous)
@@ -474,6 +481,10 @@ class Studio:
                 require(revisions[ident]==draft_revision(i.db.get("draft",ident)),
                         "转换期间待应用列表已变化，本批未更新。请重新核对。")
                 i.db.put_in(c,"draft",ident,entry)
+                if entry.get("artwork") and ident.startswith("d"):
+                    i.db.put_in(c,"shared_decal",ident+"."+entry["sha256"],entry)
+            if publish is not None:
+                publish(c,done)
         self.touch()
         return dict(count=len(done),ids=list(done))
 
@@ -713,6 +724,12 @@ class Studio:
         def submit(title,handler,key="",parallel=False):
             return dict(job=self.jobs.submit(action,title,handler,key=key,parallel=parallel))
 
+        if action == "sharing":
+            from . import sharing
+            return submit("创意分享",lambda t:sharing.handle(self,d,t))
+        if action == "plate":
+            from . import plate_api
+            return submit("车牌设计器",lambda t:plate_api.handle(self,d,t))
         if action in ("dashboard","dashboard_load","dashboard_save","dashboard_export","dashboard_art"):
             from . import dashboard_api
             title,handler={

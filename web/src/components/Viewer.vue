@@ -21,7 +21,7 @@ const {layout,choices:layoutChoices,id:layoutKey}=useGuides(a)
 const f=computed(()=>fileOf(a.value,preview.value?.variant))
 const from=computed(()=>preview.value!.from)
 const movie=computed(()=>a.value.kind==='video')
-const graphic=computed(()=>['decal','extra','dashboard'].includes(a.value.kind))
+const graphic=computed(()=>['decal','extra','dashboard','plate'].includes(a.value.kind))
 const ratio=computed(()=>graphic.value?(f.value.info.width/f.value.info.height||1):16/9)
 const guides=ref(false),compare=ref(from.value!=='current'&&!movie.value),dx=ref(0),dy=ref(0),zoom=ref(1)
 const scope=computed(()=>collection.includes(nowPage.value)&&galleryKeys.value.includes(a.value.key)&&!editor.value?galleryKeys.value:[])
@@ -122,7 +122,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',keys))
     <button v-for="o in originList" :key="o.key" :class="{active:from===o.key}" @click="change(o.key,o.id)">{{originName[o.key]}}</button>
    </div>
    <button class="icon" v-if="a.kind!=='extra'&&!f.error" :title="tr('导出所看版本')" @click="startExport([preview!])" data-view-export><Download/></button>
-   <button v-if="a.kind!=='extra'&&!f.error&&!editor" class="btn small" @click="edit(f)" :title="a.kind==='dashboard'?tr('仪表盘设计器'):tr('导入新素材')"><Import/>{{a.kind==='dashboard'?tr('仪表盘设计器'):text('导入','Import')}}</button>
+   <button v-if="a.kind!=='extra'&&!f.error&&!editor" class="btn small" @click="edit(f)" :title="a.kind==='plate'?text('车牌设计器','Plate Designer'):a.kind==='dashboard'?tr('仪表盘设计器'):tr('导入新素材')"><Import/>{{a.kind==='plate'?text('车牌设计器','Plate Designer'):a.kind==='dashboard'?tr('仪表盘设计器'):text('导入','Import')}}</button>
   </header>
   <div class="stage grow" @dblclick="!movie&&exitScreen()">
    <Player v-if="movie" :resource="preview!" :poster="thumb" :screen-frame="inGame?framing:undefined" @loaded="original"/>

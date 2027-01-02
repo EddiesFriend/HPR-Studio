@@ -17,7 +17,7 @@ import uuid
 
 from PIL import Image
 
-from . import catalog, dashboard, dashboard_font, dashboard_style, exports, pairing
+from . import catalog, dashboard, equipment_art, hud, dashboard_font, dashboard_style, exports, pairing
 from .dashboard_bundle import Bundle
 from .edits import slot
 from .snapshot import digest, now
@@ -79,6 +79,12 @@ def _live(install, row):
     return path
 
 
+def _check_styles(value):
+    require(isinstance(value, dict), _INVALID)
+    dashboard_style.check({k: v for k, v in value.items() if k not in hud.STYLES})
+    hud.check({k: v for k, v in value.items() if k in hud.STYLES})
+
+
 def read(studio, spec, task):
     """Decode one selected bundle, comparing current variants by component."""
     require(spec.keys() <= _SOURCE_KEYS and spec.get("key") in DASHBOARD_KEYS.values()
@@ -109,6 +115,10 @@ def read(studio, spec, task):
         # The stored target set may contain a custom dashboard on a single
         # race layout. Never imply that it is identical to the displayed one.
         pixels = {k: im.tobytes() for k, im in images.items()}
+        # Some styles (equipment, patrol markers) are absent in the lead
+        # race. Compare each shared layer against its first available peer.
+        hud_pixels = {k: im.tobytes() for k, im in hud.render_components(original).items()}
+        hud_styles = hud.styles(original)
         for n, (key, other) in enumerate(rows.items(), 1):
             task.check()
             if key == focus:
@@ -121,7 +131,11 @@ def read(studio, spec, task):
             if key == _LEAD:
                 reference = parts
                 reference_styles = other_styles
-            if (any(k in pixels and pixels[k] != im.tobytes() for k, im in parts.items())
+            related = {k: im.tobytes() for k, im in hud.render_components(data).items()}
+            values = hud.styles(data)
+            distinct = any(hud_pixels.setdefault(k, value) != value for k, value in related.items())
+            distinct |= any(hud_styles.setdefault(k, value) != value for k, value in values.items())
+            if (distinct or any(k in pixels and pixels[k] != im.tobytes() for k, im in parts.items())
                     or any(styles[k] != other_styles[k] for k in styles.keys() & other_styles.keys())):
                 different.append(key)
     # Dial-only and health-only scenes need context on the design canvas.
@@ -140,13 +154,47 @@ def read(studio, spec, task):
         images = {**reference, **images}
         styles = {**reference_styles, **styles}
         metadata = dashboard.metadata()
+    # A racing group does not contain every pursuit and time-trial asset.
+    # Acquire each missing section from the corresponding verified scene.
+    text_kinds = {}
+    candidates = [focus]
+    if focus == _LEAD and source["from"] in ("current", "baseline"):
+        candidates.extend(k for k in rows if k != focus)
+    for key in candidates:
+        task.check()
+        b = original
+        if key != focus:
+            state = source["from"]
+            if state == "baseline" and install.awaiting(rows[key]):
+                state = "current"
+            _, _, other_file, expected, _, _ = exports._resolve(studio, install, dict(key=key, variant="file", **{"from":state}))
+            b = Bundle(exports._read(other_file, expected, 32 << 20))
+        available = hud.metadata(b)
+        extra = available.keys() - images.keys()
+        if install.stock.build != "10351285":
+            extra -= hud.ICONS
+        if extra:
+            art = hud.render_components(b)
+            for k in sorted(extra):
+                metadata[k] = available[k]
+                images[k] = art[k]
+                supported.append(k)
+        if install.stock.build == "10351285":
+            for k, v in hud.styles(b).items():
+                if k not in styles:
+                    styles[k] = v
+                    style_keys.append(k)
+                    text_kinds[k] = hud.STYLES[k]
+        if hud.PARTS.keys() <= images.keys() and hud.STYLES.keys() <= styles.keys():
+            break
     fonts = dashboard_font.from_game(install.game) if source["from"] == "current" else None
     task.check()
     require(digest(path) == value and studio.i is install, _STALE)
     return dict(sha=value, components={k: _url(im) for k, im in images.items()},
                 styles=styles, supportedStyles=style_keys,
+                pictograms=equipment_art.previews(_url) if "hudWeaponText" in styles else {},
                 fonts=fonts.previews(_url) if fonts else {}, fontLocale=fonts.locale if fonts else "",
-                metadata=metadata, supported=supported, group=group, different=different, members=len(rows))
+                metadata=metadata, textKinds=text_kinds, supported=supported, group=group, different=different, members=len(rows))
 
 
 def _art_file(media, ref):
@@ -187,10 +235,11 @@ def _check_design(design, media=None):
             and type(design["version"]) is int and design["version"] == 1
             and isinstance(design["layers"], dict) and isinstance(design["sources"], dict)
             and len(dump(design).encode("utf-8")) <= 4 << 20, _INVALID)
-    dashboard_style.check(design.get("styles", {}))
+    _check_styles(design.get("styles", {}))
     layers, sources = design["layers"], design["sources"]
-    require(layers.keys() <= dashboard.metadata().keys() | dashboard_style.READOUTS
-            and len(sources) <= len(layers.keys() - dashboard_style.READOUTS), _INVALID)
+    text = dashboard_style.READOUTS | hud.STYLES.keys()
+    require(layers.keys() <= dashboard.metadata().keys() | hud.PARTS.keys() | text
+            and len(sources) <= len(layers.keys() - text), _INVALID)
     for key, url in sources.items():
         require(re.fullmatch("[1-9][0-9]{0,5}", key), _INVALID)
         if media is not None and isinstance(url, str) and url.startswith("art:"):
@@ -203,7 +252,7 @@ def _check_design(design, media=None):
             require(re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", key)
                     and key not in ("constructor", "prototype"), _INVALID)
             if key == "source":
-                require(part not in dashboard_style.READOUTS and type(value) is int and str(value) in sources,
+                require(part not in text and type(value) is int and str(value) in sources,
                         _INVALID)
             elif isinstance(value, str):
                 require(re.fullmatch("[a-zA-Z0-9 _#-]{0,64}", value), _INVALID)
@@ -259,7 +308,7 @@ def export(studio, request, task):
     """Export just the rendered component. Do not embed a bundle or design inputs."""
     require(set(request) == {"component", "image"}, _INVALID)
     key = request["component"]
-    image = _picture(request["image"], _size(dashboard.metadata(), key))
+    image = _picture(request["image"], _size({**dashboard.metadata(), **hud.metadata()}, key))
     return exports.dashboard_picture(studio, key, image, task)
 
 
@@ -301,7 +350,7 @@ def stage(studio, item, task, progress):
             and len(set(chosen)) == len(chosen), "请选择有效的仪表盘场景")
     requested, restore = params.get("images", {}), params.get("restore", [])
     styles = params.get("styles", {})
-    dashboard_style.check(styles)
+    _check_styles(styles)
     require(isinstance(requested, dict) and isinstance(restore, list)
             and all(isinstance(k, str) for k in restore)
             and len(set(restore)) == len(restore) and set(restore).isdisjoint(requested.keys() | styles.keys())
@@ -309,9 +358,11 @@ def stage(studio, item, task, progress):
     template = Bundle(_live(install, rows[focus]))
     metadata = dashboard.metadata(template)
     editable = dashboard_style.read(template)
+    metadata.update(hud.metadata(None if focus == _LEAD else template))
+    editable.update(hud.STYLES if focus == _LEAD else hud.styles(template))
     require(requested.keys() <= metadata.keys() and styles.keys() <= editable.keys()
             and set(restore) <= metadata.keys() | editable.keys(), "请选择可编辑的仪表盘组件")
-    require(not (styles or set(restore) - metadata.keys()) or install.stock.build == "10351285",
+    require(not (styles or set(restore) - metadata.keys() or (requested.keys() | set(restore)) & hud.ICONS) or install.stock.build == "10351285",
             "该游戏版本尚未验证仪表盘文字和配色修改")
     require(not restore or install.vault, "恢复仪表盘组件需要已核验的接管前备份")
     images = {k: _picture(url, _size(metadata, k)) for k, url in requested.items()}
@@ -327,12 +378,13 @@ def stage(studio, item, task, progress):
         if key not in chosen:
             continue
         original = template if key == focus else Bundle(path)
-        supported = dashboard.metadata(original)
+        supported = {**dashboard.metadata(original), **hud.metadata(original)}
+        texts = hud.styles(original)
         parts = {k: im for k, im in images.items() if k in supported}
         # A damage-only bundle has no readouts. In a dial containing an unknown
         # custom layout, fail rather than silently omit a requested style.
         def present(part):
-            return part in supported or (part in dashboard_style.READOUTS and "face" in supported)
+            return part in texts or part in supported or (part in dashboard_style.READOUTS and "face" in supported)
         settings = {k: v for k, v in styles.items() if present(k)}
         reset = [k for k in restore if present(k)]
         if reset and install.awaiting(row):

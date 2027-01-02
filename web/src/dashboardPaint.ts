@@ -9,6 +9,8 @@ export const themes=[
   {id:'ice',zh:'冰川',en:'Glacier',colors:['#76C6FF','#D6EBFF','#FFFFFF']},
   {id:'jade',zh:'碧潮',en:'Lagoon',colors:['#32E9D1','#AEFFF0','#FFFFFF']},
   {id:'tangerine',zh:'熔岩',en:'Magma',colors:['#FF6933','#FFC98E','#FFF6E8']},
+  {id:'orchid',zh:'霓霞',en:'Orchid',colors:['#EB80D9','#B7ABFF','#FFF3FB']},
+  {id:'circuit',zh:'赛道',en:'Circuit',colors:['#FFCA59','#FE9968','#FFF8DA']},
   {id:'steel',zh:'钛银',en:'Titanium',colors:['#B1BAC7','#F0F2F4','#FFFFFF']},
 ] as const
 export type Theme = typeof themes[number]

@@ -54,6 +54,7 @@ function channel(i:number,e:Event){
    <input v-for="(v,i) of channels" :key="i" :aria-label="label+' '+'RGB'[i]" :title="'RGB'[i]" type="number" min="0" max="255"
       class="text channel" :value="v" @change="channel(i,$event)" @keydown.enter="($event.target as HTMLInputElement).blur()">
   </div>
+  <button v-if="kind==='alert'&&!limited&&!swatches.includes(current)" class="tool small" @click="choose(closestAlert(current))"><i :style="{background:closestAlert(current)}"/>{{t('改用相近内置色','Use closest built-in')}} {{closestAlert(current)}}</button>
   <div v-if="closest" class="match stack gap4">
    <div class="spread"><span>{{t('输入','Requested')}} {{tentative}}</span>
     <button class="link small" @click="tentative=''">{{t('取消','Cancel')}}</button></div>

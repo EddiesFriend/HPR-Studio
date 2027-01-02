@@ -32,6 +32,7 @@ _KIT = {
     "loading": ("png", "raw.png", "dds", "source"),
     "video": ("source",),
     "dashboard": ("png",),
+    "plate": ("png",),
 }
 _ORIGINS = {"current", "baseline", "stock", "draft", "history", "scheme"}
 _SIZES = (0, 128, 256, 512, 1024, 2048, 4096)
@@ -41,6 +42,7 @@ _REIMPORT = {
              "单通道和图标文件仅供独立处理。要保留 TEX 包的完整内容，导回同一目标的 BIN。",
     "loading": "重新编辑加载图请用 16∶9 PNG。raw.png 与 DDS 保留方形纹理，直接按显示比例导入会变形。"
                "要保留完整资源，导回同编号 BNDL。",
+    "plate": "预览图仅供参考。传递可编辑车牌请使用创意分享。",
     "dashboard": "使用仪表盘设计器导入单个组件的 PNG。整表预览图仅供参考。",
     "video": "BIK 是所选版本的完整文件。导回时请核对视频编号与普通或 4K 目录。",
 }
@@ -63,7 +65,7 @@ def _parse(data):
         require(isinstance(row, dict) and row.keys() <= {"key", "variant", "from", "id", "sha", "draftRev", "component"},
                 "请使用素材库中的版本，不能指定其他文件")
         key, variant, origin = row.get("key"), row.get("variant", "file"), row.get("from", "current")
-        require(isinstance(key, str) and re.fullmatch(r"[dlvh][0-9]{1,10}", key)
+        require(isinstance(key, str) and re.fullmatch(r"(?:[dlvh][0-9]{1,10}|p(?:[1-9]|1[0-7]))", key)
                 and isinstance(variant, str) and isinstance(origin, str) and origin in _ORIGINS,
                 "请指定有效的图案、加载图或菜单视频")
         token = slot(key, variant)
@@ -83,7 +85,7 @@ def _parse(data):
         ident = (token, origin, ref, row.get("component"))
         require(ident not in seen, "选择中存在重复的素材版本")
         seen.add(ident)
-        kind = {"d": "decal", "l": "loading", "v": "video", "h": "dashboard"}[key[0]]
+        kind = {"d": "decal", "l": "loading", "v": "video", "h": "dashboard","p":"plate"}[key[0]]
         require(fmt == "kit" or fmt in _KIT[kind], "所选格式不适用于全部素材，请按类型导出或选择完整套件")
         selected.append({**row, "variant": variant, "from": origin})
     return selected, fmt, size
@@ -436,11 +438,17 @@ def _collect(studio, install, spec, fmt, size, batch, number, count):
         raw = _read(path, value, 64 << 20)
         info = loading.inspect(raw)
         require(info["id"] == row["key"][1:], "加载图内部编号与选择不一致")
+    elif kind == "plate":
+        from . import plate
+        picture = plate.preview(_read(path, value, 32 << 20))
+        component = ""
+        info = dict(width=picture.width, height=picture.height)
     elif kind == "dashboard":
         from . import dashboard, dashboard_font
         raw = _read(path, value, 32 << 20)
         component = spec.get("component", "")
-        require(not component or component in dashboard.metadata(raw), "请选择可编辑的仪表盘组件")
+        from . import hud
+        require(not component or component in dashboard.metadata(raw) or component in hud.metadata(raw), "请选择可编辑的仪表盘组件")
         picture = dashboard.preview(raw, component, fonts=None if component else dashboard_font.from_game(install.game))
         source["component"] = component
         info = dict(width=picture.width, height=picture.height)
@@ -492,8 +500,8 @@ def _collect(studio, install, spec, fmt, size, batch, number, count):
             task.update(.01 + .95*(base + (n+p)/(count*len(formats))),
                         f"{number} / {count} · {Path(rel).name} · {format_name}")
         progress(0.)
-        if kind == "dashboard":
-            name = "dashboard-" + (component or "preview") + ".png"
+        if kind in ("dashboard", "plate"):
+            name = kind + "-" + (component or "preview") + ".png"
             data = _png(picture, size)
         else:
             name = _artifact_name(rel, format_name, source.get("category"))

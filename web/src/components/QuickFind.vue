@@ -17,9 +17,11 @@ const options=computed(()=>{
   return file?[{a,file,score:rank(a,word,file.variant)}]:[]
  }).sort((a,b)=>a.score-b.score):recentFiles.value
  const actions=allPages.filter(p=>!word||p.label.toLowerCase().includes(word)||
-   (p.id==='dashboard'&&['hud','dashboard','dashboard designer','tachometer','speedometer','仪表盘','速度表','转速表'].some(k=>k.includes(word))))
+   (p.id==='plate'&&['plate','license plate','车牌','号码'].some(k=>k.includes(word)))||
+   (p.id==='sharing'&&['分享','分享包','hprpack','share','sharing'].some(k=>k.includes(word)))||
+   (p.id==='dashboard'&&['武器','小地图','后视镜','信息栏','equipment','mirror','minimap','hud','dashboard','dashboard designer','tachometer','speedometer','仪表盘','速度表','转速表'].some(k=>k.includes(word))))
  const pages=actions.map(p=>({id:p.id,file:null,icon:p.icon,label:p.label,sub:tr('前往页面'),run:()=>navigate(p.id)}))
- const promote=(p:{id:string})=>p.id==='dashboard'&&['hud','dashboard','dashboard designer','tachometer','speedometer','仪表盘','仪表盘设计器','速度表','转速表'].includes(word)
+ const promote=(p:{id:string})=>p.id==='dashboard'&&['武器','小地图','后视镜','信息栏','equipment','mirror','minimap','hud','dashboard','dashboard designer','tachometer','speedometer','仪表盘','仪表盘设计器','速度表','转速表'].includes(word)
  return [
    ...pages.filter(promote),
    ...found.slice(0,65).map(({a,file})=>{

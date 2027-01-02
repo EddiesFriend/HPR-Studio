@@ -14,6 +14,7 @@ import re
 import struct
 import zlib
 
+from . import hud_alias
 from .dashboard_bundle import Bundle, _check
 
 READOUTS = frozenset(("speed", "gear", "odo"))
@@ -86,6 +87,10 @@ class _Field:
     mirrors: tuple[int, ...] = ()
 
     def encode(self, value) -> bytes:
+        if self.key == "overspeed" and isinstance(value, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
+            value = value.upper()
+            if value not in self.options:
+                return ("HP"+value[1:]).encode("ascii").ljust(len(self.options["stock"]), b"\0")
         if self.options is not None:
             _check(type(value) is type(self.default) and value in self.options, _INVALID)
             return self.options[value]
@@ -114,6 +119,10 @@ class _Field:
             for value, encoded in self.options.items():
                 if encoded == data:
                     return value
+            if self.key == "overspeed" and re.fullmatch(rb"HP[0-9A-F]{6}\0+", data):
+                value = "#" + data[2:8].decode("ascii")
+                _check(self.encode(value) == data, _UNKNOWN)
+                return value
             raise ValueError(_UNKNOWN)
         try:
             return "#" + bytes(_REVERSE[data[i:i+4]] for i in (0, 4, 8)).hex().upper()
@@ -236,7 +245,7 @@ def _check_record(rid, raw):
 
 def read(bundle: Bundle) -> dict:
     """Read only independently supported styles. Unknown records remain opaque."""
-    if bundle._structure_id() not in _SHAPES.values():
+    if hud_alias.shape(bundle) not in _SHAPES.values():
         return {}
     result, unsupported = {}, set()
     for rid in _FIELDS:
@@ -310,7 +319,7 @@ def patch(bundle: Bundle, styles: dict, restore: dict[str, Bundle]) -> bytes:
     if "gear" in restore:
         _check("gear" in read(restore["gear"]), _UNKNOWN)
     for donor in set(restore.values()):
-        _check(bundle._structure_id() == donor._structure_id(), _UNKNOWN)
+        _check(hud_alias.shape(bundle) == hud_alias.shape(donor), _UNKNOWN)
     packed, fonts = {}, {}
     for rid in _FIELDS.keys() & bundle._records.keys():
         fields = [f for f in _FIELDS[rid] if f.part in selected]
@@ -350,8 +359,8 @@ def validate(candidate: Bundle, original: Bundle, allowed_rids, allowed_parts=No
         if candidate._record(rid) == original._record(rid):
             continue
         if not packed:
-            shape = original._structure_id()
-            _check(shape in _SHAPES.values() and shape == candidate._structure_id(), _UNKNOWN)
+            shape = hud_alias.shape(original)
+            _check(shape in _SHAPES.values() and shape == hud_alias.shape(candidate), _UNKNOWN)
             if rel is not None:
                 _check(shape == _SHAPES.get(PurePosixPath(rel).stem), _UNKNOWN)
         old = _check_record(rid, original._record_bytes(rid))

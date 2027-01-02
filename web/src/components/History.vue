@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {tr} from '../locale'
+import {tr,text as t} from '../locale'
 import {ref,computed} from 'vue'
 import {Search,ChevronDown,HardDrive,Undo2,CheckCircle2,History,ArrowRight,TriangleAlert,Eye,Zap,RotateCcw,Download,FileSearch} from 'lucide-vue-next'
 import {db,index,byPath,see,openAsset,navigate,checkChanges,pendingReview,pageOwners,versionTargets,startExport} from '../studio'
@@ -70,7 +70,8 @@ function restore(j:Transaction,f?:FileItem){
        </div>
        <div class="rows scroll">
         <template v-for="row in j.items" :key="row.rel">
-        <div v-if="row.icon_ids?.length&&relevant(j)&&j.state==='committed'&&lookup(row.rel)" class="stack file-row">
+        <div v-if="row.rel==='UI/UICONFIG.BNDL'" class="row file-row small muted">{{t('极速提示色表随仪表盘同步恢复，保留其他场景的引用。','The alert palette follows the HUD restore. Other scenes keep their colours.')}}</div>
+        <div v-else-if="row.icon_ids?.length&&relevant(j)&&j.state==='committed'&&lookup(row.rel)" class="stack file-row">
          <small class="muted wrap">{{row.rel}} · {{row.icon_ids.length}} {{tr("个选择页图标 · 仅恢复选中图案，其他图标保留",row.icon_ids.length)}}</small>
          <div class="row gap12" v-for="owner of pageOwners(j,row.rel)" :key="owner.key">
           <Shot :f="lookup(row.rel)!" from="history" :extra="{id:j.id,role:'slot',icon:String(owner.info.resource_ids?.I)}" :width="128"/>

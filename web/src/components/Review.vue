@@ -79,7 +79,11 @@ async function submit(){
    <div class="diffs scroll">
     <div v-for="r of plan.items.slice(0,showCount)" :key="r.rel" class="file-change" :data-target="r.rel">
     <div class="row diff">
-     <template v-if="r.from==='icons'&&r.iconIds?.length&&index.get(r.key)?.files.file">
+     <div v-if="r.from==='palette'" class="row gap6" data-peak-plan>
+      <span v-for="c in r.colours" :key="c" :style="{display:'inline-block',borderRadius:'50%',width:'18px',height:'18px',background:c}" :title="c"/>
+      <span v-if="!r.colours?.length">{{t('恢复原色表','Restore palette')}}</span>
+     </div>
+     <template v-else-if="r.from==='icons'&&r.iconIds?.length&&index.get(r.key)?.files.file">
       <Shot :f="index.get(r.key)!.files.file!" :width="128" :extra="{role:'slot',icon:String(r.iconIds[0])}"/>
       <ArrowRight class="quiet"/>
       <Shot :f="index.get(r.key)!.files.file!" :width="128" from="icons" :extra="{id:plan.id,role:'slot',icon:String(r.iconIds[0])}"/>

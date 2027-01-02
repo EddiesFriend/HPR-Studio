@@ -13,11 +13,11 @@ from . import catalog, images, video, loading, decals, framing
 from .media import Media, Input
 from .snapshot import Snapshot, digest, now, readonly
 from .tasks import Task
-from .vault import require, HASH, RESOURCE, DASHBOARD_KEYS, immutable_copy, Conflict
+from .vault import require, HASH, RESOURCE, DASHBOARD_KEYS, PLATE_KEYS, immutable_copy, Conflict
 
 
 def slot(key, variant):
-    if key in DASHBOARD_KEYS.values() and variant == "file":
+    if (key in DASHBOARD_KEYS.values() or key in PLATE_KEYS.values()) and variant == "file":
         return key+".file"
     if not re.fullmatch(r"(?:[ldv]\d+|a[A-Za-z0-9_]+)", key, flags=re.ASCII) or \
             variant not in (("std","4k") if key.startswith("v") else ("file",)):
@@ -55,6 +55,9 @@ class Edits:
     def validate(self, rel: str, source: Path, baseline: Path, task=None):
         require(RESOURCE.fullmatch(rel), "不支持修改该文件")
         kind = catalog.identity(rel)[0]
+        if kind=="plate":
+            from . import plate
+            return plate.validate(source,baseline,rel=rel)
         if kind=="dashboard":
             from . import dashboard
             return dashboard.validate(source,baseline)
@@ -178,6 +181,9 @@ class Edits:
                 task.check()
                 progress(.50,"生成颜色与控制图" if is_decal else progress_text)
                 if is_decal:
+                    # Only user-imported pictures qualify for portable designs.
+                    # Capture the cropped canvas before game-specific compensation.
+                    share_canvas = rendered if source.kind == "picture" else None
                     if params.get("compensate") is True:
                         rendered=decals.compensate_alpha(rendered)
                     encoded=decals.replace(original,rendered,update_icon=params.get("icon") is True)
@@ -196,6 +202,9 @@ class Edits:
             source.check()
             progress(.97,"保存已校验的编辑副本")
             candidate=self.keep(target,f,verified,source.path.name,params=params)
+            if kind == "decal" and share_canvas is not None:
+                from .sharing import retain_decal
+                candidate["artwork"] = retain_decal(self.media, share_canvas)
             if surface is not None:
                 pixels.setdefault(surface,candidate)
             return candidate

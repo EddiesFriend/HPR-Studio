@@ -19,6 +19,10 @@ import Viewer from './components/Viewer.vue'
 import Editor from './components/Editor.vue'
 import Review from './components/Review.vue'
 import Pending from './components/Pending.vue'
+import PlateDesigner from './components/PlateDesigner.vue'
+import Sharing from './components/Sharing.vue'
+import {droppedPack} from './sharing'
+import {choose} from './studio'
 import DashboardDesigner from './components/DashboardDesigner.vue'
 import Startup from './components/Startup.vue'
 import MapView from './components/MapView.vue'
@@ -62,6 +66,14 @@ function keys(e:KeyboardEvent){
 }
 async function drop(e:DragEvent){
  drag.value=0
+ const files=Array.from(e.dataTransfer?.files||[])
+ if(!overlay.value&&db.value&&!editor.value&&files.length===1&&/\.hprpack$/i.test(files[0].name)){
+  try{
+   const [path]=await choose({action:'drop',x:e.clientX,y:e.clientY},files)
+   if(path){droppedPack.value=path;navigate('sharing')}
+  }catch(error){fail(error)}
+  return
+ }
  if(!overlay.value&&!editor.value&&db.value&&gallery.value)
    await dropped(e).catch(fail)
 }
@@ -100,7 +112,7 @@ onUnmounted(()=>window.removeEventListener('keydown',keys))
       <span v-if="labels[i]" class="navlabel">{{labels[i]}}</span>
       <button v-for="p of group" :key="p.id" :data-page="p.id" :class="{chosen:navigationActive===p.id}" :title="p.label+(p.hotkey?'   Alt + '+p.hotkey:'')"
        :aria-current="navigationActive===p.id?'page':undefined" @click="navigate(p.id)">
-       <component :is="p.icon"/><span class="ellipsis">{{p.id==='dashboard'?text('仪表盘设计器','Dashboard'):p.label}}</span>
+       <component :is="p.icon"/><span class="ellipsis">{{p.label}}</span>
        <span class="navnum" v-if="p.id==='pending'&&waiting">{{waiting}}</span>
        <i class="dot accent" v-if="p.id==='backup'&&incomplete"/>
       </button>
@@ -117,6 +129,8 @@ onUnmounted(()=>window.removeEventListener('keydown',keys))
        <Inspector v-if="item&&showInspector" :key="item.key" :asset="item"/>
       </template>
       <Pending v-else-if="nowPage==='pending'"/>
+      <PlateDesigner v-else-if="nowPage==='plate'" :key="focusTick"/>
+      <Sharing v-else-if="nowPage==='sharing'"/>
       <DashboardDesigner v-else-if="nowPage==='dashboard'" :key="focusTick"/>
       <Startup v-else-if="nowPage==='startup'"/>
       <MapView v-else-if="nowPage==='map'"/>

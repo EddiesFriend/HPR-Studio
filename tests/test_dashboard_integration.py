@@ -14,6 +14,7 @@ from PIL import Image
 import pytest
 
 from hpr import catalog, dashboard, dashboard_api, exports, vault
+from hpr import hud as hud_layers
 from hpr.edits import slot
 from hpr.store import draft_revision
 from hpr.tasks import Task
@@ -141,7 +142,10 @@ def test_full_dashboard_mixed_queued_transaction_history_and_schemes(hud):
     assert len(groups) == len({a["name_en"] for a in groups}) == len(KEYS)
     now = _current(hud)
     assert now["members"] == 15 and now["different"] == []
-    assert now["components"].keys() == dashboard.metadata().keys() == now["metadata"].keys()
+    # Unknown builds retain ordinary HUD artwork but cannot rebind equipment icons.
+    hidden = hud_layers.ICONS if s.i.stock.build != "10351285" else set()
+    all_layers = dashboard.metadata().keys() | (hud_layers.metadata().keys() - hidden)
+    assert now["components"].keys() == all_layers == now["metadata"].keys()
     assert now["sha"] == before[PATHS[0]]
     assert _current(hud, origin="baseline")["components"] == now["components"]
     start = hud.run("scheme", name="Before", items=[{"key": k, "from": "current"} for k in KEYS])
@@ -155,8 +159,12 @@ def test_full_dashboard_mixed_queued_transaction_history_and_schemes(hud):
     assert current_preview != draft_preview and current_preview.read_bytes() != draft_preview.read_bytes()
     with Image.open(draft_preview) as poster:
         assert poster.mode == "RGBA" and poster.width == 256
-    for k, png in now["components"].items():
-        assert (design["components"][k] != png) == (k in changes)
+    # A draft represents one concrete scene. Only the current and baseline
+    # canvases acquire additional HUD art from other verified scene files.
+    lead = dashboard.metadata().keys() | (hud_layers.metadata(hud.game / PATHS[0]).keys() - hidden)
+    assert design["components"].keys() == lead
+    for k, png in design["components"].items():
+        assert (png != now["components"][k]) == (k in changes)
     after = hud.run("scheme", name="Design A", items=[{"key": k} for k in KEYS])
     assert _current(hud, origin="scheme", id=after["id"])["sha"] == design["sha"]
     hud.running = True
@@ -173,13 +181,14 @@ def test_full_dashboard_mixed_queued_transaction_history_and_schemes(hud):
     changed = qa.hashes(hud.game, *PATHS, qa.A)
     assert all(before[rel] != changed[rel] for rel in before)
     current = _current(hud)
-    assert current["different"] == [] and current["components"] == design["components"]
+    combined = {**now["components"], **design["components"]}
+    assert current["different"] == [] and current["components"] == combined
     assert _current(hud, origin="history", id=written["id"])["sha"] == now["sha"]
     partial = hud.run("stage", items=[_row(hud, current, restore=["face"])])
     assert partial["count"] == 13 and "h14.file" not in partial["ids"]
     _apply(hud, [p.split(".")[0] for p in partial["ids"]])
     recovered = _current(hud)
-    assert recovered["components"] == {**design["components"], "face": now["components"]["face"]}
+    assert recovered["components"] == {**combined, "face": now["components"]["face"]}
     _apply(hud, KEYS, **{"from": "scheme", "id": start["id"]})
     assert qa.hashes(hud.game, *PATHS) == {k: before[k] for k in PATHS}
     _apply(hud, KEYS, **{"from": "scheme", "id": after["id"]})

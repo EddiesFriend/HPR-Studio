@@ -13,11 +13,12 @@ import pytest
 
 from hpr import catalog, discovery, stock
 from hpr.snapshot import GAME_EXE, Snapshot
-from hpr.vault import RESOURCE, DASHBOARD_KEYS
+from hpr.vault import RESOURCE, DASHBOARD_KEYS, PLATE_KEYS
 from research.stock.audit import encode
 from research.stock.manifest import BUILD, DEPOT, GID, NotPlaintext, definition, installed, parse
 
 ROOT = Path(__file__).resolve().parents[1]
+EXTRA = set(DASHBOARD_KEYS) | set(PLATE_KEYS) | {"UI/UICONFIG.BNDL"}
 FOLDER = ROOT / "RESOURCE_MAP"
 REFERENCE = FOLDER / "stock.json"
 CAPTURE = ROOT / "backup" / "2027-01-01"
@@ -73,8 +74,8 @@ def test_pinned_reference_contains_no_private_paths_or_non_targets():
     assert set(d) == {"schema", "appid", "build", "source", "exe", "resources"}
     assert set(d["source"]) == {"depot", "manifest", "manifest_sha256", "created_utc"}
     assert d["exe"]["path"] == GAME_EXE
-    assert len(d["resources"]) == 1197 + len(DASHBOARD_KEYS) and CUSTOM.upper() not in d["resources"]
-    assert set(DASHBOARD_KEYS).issubset(d["resources"])
+    assert len(d["resources"]) == 1197 + len(EXTRA) and CUSTOM.upper() not in d["resources"]
+    assert EXTRA.issubset(d["resources"])
     assert all(RESOURCE.fullmatch(rel) and rel == rel.upper() and set(row) == {"size", "sha1"}
                and len(bytes.fromhex(row["sha1"])) == 20 and row["size"] > 0
                for rel, row in d["resources"].items())
@@ -125,7 +126,7 @@ def test_damaged_or_ineligible_depot_cannot_generate_reference(bad, depotcache):
 
 
 def test_verified_backup_and_custom_addition(checked, base, sample):
-    assert checked.available and checked.count == 1197 + len(DASHBOARD_KEYS)
+    assert checked.available and checked.count == 1197 + len(EXTRA)
     assert checked.reason == "" and checked.build == BUILD
     assert checked.matches(FIVE, sample) is True
     assert checked.matches(FIVE.lower().replace("/", "\\"), sample) is True
@@ -280,7 +281,7 @@ def original_audit_reference_sha256():
     # The first takeover reports deliberately predate Dashboard Designer.
     # Reconstruct the *exact* audited table without rewriting their evidence.
     original = json.loads(REFERENCE.read_bytes())
-    for rel in DASHBOARD_KEYS:
+    for rel in EXTRA:
         original["resources"].pop(rel)
     return hashlib.sha256(encode(original)).hexdigest()
 

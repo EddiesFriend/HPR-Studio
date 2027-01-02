@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import stat
 
-from .vault import DASHBOARD_KEYS
+from .vault import DASHBOARD_KEYS, PLATE_KEYS
 
 
 # Event metadata used by event_check, plus the two event-selection screens.
@@ -33,7 +33,7 @@ _RESOURCE = re.compile(
     r"DECALLIBRARY/(?:TEX_[0-9]+_[0-9]+_DL|(?:CAT|ICO)_[A-Z0-9_]+)\.BIN"
     r"|UI/LOADING/[0-9]+\.BNDL|UI/MOVIES(?:_4K)?/[0-9]+\.BIK|UI/MOVIES/[0-9]+\.SPS"
 )
-_BRANCHES = {"DECALLIBRARY", "GAMELOGIC", "UI", "UI/LANGUAGE", "UI/LAYOUTS",
+_BRANCHES = {"DECALLIBRARY", "VEHICLES", "GAMELOGIC", "UI", "UI/LANGUAGE", "UI/LAYOUTS",
              "UI/LOADING", "UI/MOVIES", "UI/MOVIES_4K", "UI/SCREENS", "UI/GROUPS"}
 
 
@@ -67,7 +67,7 @@ def inspect(root: Path) -> dict:
                     name = child.name.upper()
                     rel = prefix + name
                     if not (rel in _BRANCHES or rel in _EVENT or rel in _LAYOUTS or rel in _SCREENS
-                            or rel in DASHBOARD_KEYS or _RESOURCE.fullmatch(rel) or (folder == root and name == "UPDATE")):
+                            or rel in PLATE_KEYS or rel == "UI/UICONFIG.BNDL" or rel in DASHBOARD_KEYS or _RESOURCE.fullmatch(rel) or (folder == root and name == "UPDATE")):
                         continue
                     if name in found:
                         # A case-sensitive volume can have two names for one Windows key.
